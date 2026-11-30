@@ -15,6 +15,8 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+/* o atributo hidden vence qualquer display (label e .btn têm display próprio; sem isto « Nombre d'heures » aparecia em toda missão) */
+[hidden]{display:none!important}
 html{overflow-x:hidden}
 main,header,footer{overflow-x:clip}
 img{max-width:100%;height:auto}

@@ -1,11 +1,11 @@
 # Message aux clients privés de Julien — 18/11/2026
 
-Card COMPASSO T-20261109-0015 (porta 3 do plano v4: quem já é cliente). O Julien envia, do número novo da marca, só a
+Card COMPASSO T-20261109-0015 (porta 3 do plano v4: quem já é cliente). O Julien envia, do número dele (+33 7 81 93 72 70, que vale como número da marca até o chip novo chegar; decisão do Márlon em 30/11), só a
 quem já é cliente dele. Registro « vous » (é mensagem comercial a cliente que paga; o « tu » fica para as redes).
 Prazo de resposta, disponibilidade e desconto: nenhum. Toda reserva com o nome de quem embarca.
 
 **Antes de enviar (não enviar antes):**
-- Número novo da marca ativo no WhatsApp Business (card do Lucas, T-20261109-0026). A mensagem sai DESSE número.
+- Número: o do Julien, +33 7 81 93 72 70, até o chip novo chegar (decisão do Márlon, 30/11). A mensagem sai DESSE número, do WhatsApp dele.
 - `theworldkeys.com/ride` no ar com os 5 preços (card T-20261109-0025). Se não estiver, apagar a linha do link e mandar os preços no corpo (versão B).
 - Lista de clientes já na planilha (card T-20261116-0013), para o Julien não mandar duas vezes à mesma pessoa.
 - `{{Prénom}}` é o nome de cada cliente: uma mensagem por pessoa, nunca lista de transmissão.

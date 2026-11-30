@@ -29,6 +29,7 @@ export function iniciarFormulario() {
     depart: $('depart'), arrivee: $('arrivee'), nom: $('nom'), tel: $('tel'), msg: $('msg'), img: $('img'),
     total: $('total'), totalpp: $('total-pp'), bubble: $('bubble'), reply: $('reply'), wa: $('wa'), refout: $('refout'),
     toast: $('toast'), jours: $('jours'), dispo: $('dispo'), submit: $('submit'), numout: $('numout'), form: $('form'), copy: $('copy'),
+    avis: $('avis'), waForm: $('wa-form'),
   };
   if (!el.form) return;
   const hoje = hojeParis();
@@ -43,8 +44,33 @@ export function iniciarFormulario() {
   el.heure.appendChild(frag);
   el.date.value = hoje; el.date.min = hoje; el.date.max = somarDias(hoje, 90);
 
-  const aviso = (texto, ok) => { el.toast.style.color = ok ? 'var(--ok)' : 'var(--warn)'; el.toast.textContent = texto; };
+  // O aviso aparece em dois lugares: ao lado da prévia (desktop) e logo abaixo do botão do formulário (celular, onde a
+  // prévia fica uma tela abaixo e o cliente não via resultado nenhum; auditoria de 30/11).
+  const aviso = (texto, ok) => {
+    for (const a of [el.toast, el.avis]) { if (!a) continue; a.style.color = ok ? 'var(--ok)' : 'var(--warn)'; a.textContent = texto; }
+  };
   const horas = () => Math.max(2, parseInt(el.heures.value || '2', 10));
+  /** Mesmo critério do servidor (reservas.js, normalizarWhatsapp): "06 12 34 56 78", "0033…" ou "+33 6 12 34 56 78". */
+  const telValido = (v) => {
+    let s = String(v || '').replace(/\(0\)/g, '').replace(/[\s().-]/g, '');
+    if (s.startsWith('00')) s = '+' + s.slice(2);
+    return /^0\d{9}$/.test(s) || /^\+\d{8,15}$/.test(s);
+  };
+  /** Erro escrito junto do campo (o foco vai para ele, então é ali que o cliente está olhando). Some ao digitar. */
+  function erroCampo(campo, texto) {
+    const rotulo = campo.closest('label'); if (!rotulo) return;
+    let e = rotulo.querySelector('.erro-campo');
+    if (!texto) { if (e) e.remove(); campo.removeAttribute('aria-invalid'); return; }
+    if (!e) { e = document.createElement('small'); e.className = 'erro-campo'; rotulo.appendChild(e); }
+    e.textContent = texto; campo.setAttribute('aria-invalid', 'true');
+  }
+  /** Depois de gravar: o botão do WhatsApp aparece no lugar do botão do formulário, à vista. */
+  function mostrarEnvio() {
+    el.reply.hidden = false;
+    if (!el.waForm) return;
+    el.submit.hidden = true; el.waForm.hidden = false;
+    el.waForm.scrollIntoView({ block: 'center' }); el.waForm.focus({ preventScroll: true }); // sem animação: a rolagem suave pode ser interrompida e deixar o botão fora da tela
+  }
 
   // ---------------------------------------------------------------- agenda
   function pintarDias() {
@@ -115,6 +141,7 @@ export function iniciarFormulario() {
     const t = document.createElement('span'); t.className = 't'; t.textContent = 'maintenant'; el.bubble.appendChild(t);
     el.bubble.dataset.text = texto;
     el.wa.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
+    if (el.waForm) el.waForm.href = el.wa.href;
     el.reply.textContent = `Bonjour, c'est confirmé pour ${dataLonga(el.date.value)} ${el.heure.value}, au nom de ${el.nom.value.trim() || '…'}. ${m} €${p.plus || ''} pour la voiture. Réf ${ref}. Portes ouvertes à l'heure dite.`;
     const t2 = document.createElement('span'); t2.className = 't'; t2.textContent = 'exemple de réponse de Julien'; el.reply.appendChild(t2);
   }
@@ -160,18 +187,27 @@ export function iniciarFormulario() {
   }));
   el.form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    if (!el.nom.value.trim()) { aviso('Pas de nom, pas de mission : écrivez qui monte à bord.', false); el.nom.focus(); return; }
+    const semNome = 'Pas de nom, pas de mission : écrivez qui monte à bord.';
+    const semTel = "Écrivez votre numéro WhatsApp (ex. +33 6 12 34 56 78) : c'est là que Julien confirme.";
+    if (!el.nom.value.trim()) { aviso(semNome, false); erroCampo(el.nom, semNome); el.nom.focus(); return; }
+    // Sem o WhatsApp, um pedido gravado cuja mensagem o cliente não envia fica sem jeito de ser retomado (auditoria de 30/11).
+    if (!telValido(el.tel.value)) { aviso(semTel, false); erroCampo(el.tel, semTel); el.tel.focus(); return; }
     render(); el.submit.disabled = true; aviso('Un instant, on enregistre la demande…', true);
     const r = await gravar();
     el.submit.disabled = false;
-    if (r.ok) { el.reply.hidden = false; aviso(`Demande enregistrée (réf ${ref}). Ouvrez WhatsApp pour l'envoyer à Julien.`, true); return; }
-    if (r.status === 409) { aviso(MENSAGENS_409[r.motivo] || MENSAGENS_409.ocupado, false); await recarregarAgenda(); el.heure.focus(); return; }
-    if (r.status === 400 && /WhatsApp/i.test(r.erro || '')) { aviso('Vérifiez le numéro WhatsApp (format +33 6 12 34 56 78).', false); el.tel.focus(); return; }
-    if (r.status === 400 && /nome|nom/i.test(r.erro || '')) { aviso('Écrivez le prénom et le nom de la personne qui monte à bord.', false); el.nom.focus(); return; }
+    if (r.ok) { aviso(`Demande enregistrée (réf ${ref}). Dernier geste : envoyez le message à Julien sur WhatsApp.`, true); mostrarEnvio(); return; }
+    if (r.status === 409) {
+      const m = MENSAGENS_409[r.motivo] || MENSAGENS_409.ocupado;
+      aviso(m, false); await recarregarAgenda(); if (!el.dispo.textContent) el.dispo.textContent = m; el.heure.focus(); return;
+    }
+    if (r.status === 400 && /WhatsApp/i.test(r.erro || '')) { const m = 'Vérifiez le numéro WhatsApp (format +33 6 12 34 56 78).'; aviso(m, false); erroCampo(el.tel, m); el.tel.focus(); return; }
+    if (r.status === 400 && /nome|nom/i.test(r.erro || '')) { const m = 'Écrivez le prénom et le nom de la personne qui monte à bord.'; aviso(m, false); erroCampo(el.nom, m); el.nom.focus(); return; }
     // rede ou servidor: não trava o cliente, a referência vai na mensagem de todo jeito
-    el.reply.hidden = false; aviso(`Le message est prêt. Ouvrez WhatsApp : Julien reçoit la demande avec la référence ${ref}.`, true);
+    aviso(`Le message est prêt. Envoyez-le sur WhatsApp : Julien reçoit la demande avec la référence ${ref}.`, true); mostrarEnvio();
   });
+  for (const c of [el.nom, el.tel]) c.addEventListener('input', () => erroCampo(c, ''));
   el.wa.addEventListener('click', () => { if (!gravada && el.nom.value.trim()) gravar(); });
+  if (el.waForm) el.waForm.addEventListener('click', () => { if (!gravada && el.nom.value.trim()) gravar(); }); // nova tentativa se a rede falhou antes
   el.copy.addEventListener('click', () => {
     if (!gravada && el.nom.value.trim()) gravar();
     const t = el.bubble.dataset.text || '';

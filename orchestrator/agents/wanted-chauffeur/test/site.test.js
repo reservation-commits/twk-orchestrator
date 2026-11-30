@@ -19,7 +19,7 @@ test('index.html: todo arquivo local citado existe, por caminho relativo (raiz d
   assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'script embutido não roda com a CSP da Central');
   assert.ok(!/\sstyle="[^"]*"/.test(html), 'estilo fica nos arquivos css');
   assert.ok(!/value="Léa Martin"|value="Place du Capitole"|value="2026-/.test(html), 'nada preenchido de exemplo');
-  for (const id of ['form', 'produit', 'heures', 'date', 'heure', 'seg', 'jours', 'dispo', 'depart', 'arrivee', 'nom', 'tel', 'msg', 'img', 'total', 'submit', 'bubble', 'wa', 'copy', 'refout', 'numout', 'toast', 'menu', 'menubtn']) {
+  for (const id of ['form', 'produit', 'heures', 'date', 'heure', 'seg', 'jours', 'dispo', 'depart', 'arrivee', 'nom', 'tel', 'msg', 'img', 'total', 'submit', 'bubble', 'wa', 'copy', 'refout', 'numout', 'toast', 'avis', 'wa-form', 'menu', 'menubtn']) {
     assert.ok(html.includes(`id="${id}"`), `index.html precisa do id ${id} (formulario.js usa)`);
   }
 });

@@ -1,0 +1,2427 @@
+{
+ "gerado_em": "2026-11-25T21:28:11.171Z",
+ "cidade": "Toulouse",
+ "dedupe": "NAO_RODOU: banco inacessível; conferir contra o catálogo antes de qualquer INSERT",
+ "parametros": {
+  "TEMAS": [
+   "restaurant gastronomique",
+   "bistronomie",
+   "restaurant chic",
+   "meilleur restaurant"
+  ],
+  "PAGINAS": 2,
+  "MIN_RATING": 4.5,
+  "MIN_REVIEWS": 100,
+  "PRECO_MIN": 2
+ },
+ "funil": {
+  "casas_distintas": 198,
+  "passaram_na_busca": 124,
+  "detalhadas": 124,
+  "chegaram_as_fotos": 26,
+  "aprovadas": 8,
+  "sem_processar_por_teto": 0
+ },
+ "descartes": {
+  "nota abaixo de 4.5": 31,
+  "fora de Toulouse": 9,
+  "preço abaixo de 2": 20,
+  "menos de 100 avaliações": 14,
+  "só e-mail pessoal": 29,
+  "site sem e-mail": 32,
+  "horários ausentes ou genéricos": 2,
+  "site não responde": 7,
+  "site de terceiro, sem site próprio": 14,
+  "sem telefone internacional": 3,
+  "site já usado por outra casa": 2,
+  "sem site": 6,
+  "preço não verificado": 3,
+  "nenhuma imagem em alta resolução": 8,
+  "sem capa em alta resolução/paisagem": 8,
+  "sem ambiente/prato qualificado": 2
+ },
+ "gasto": {
+  "buscas": 48,
+  "detalhes": 124,
+  "fotos": 26
+ },
+ "uso_visao": {
+  "chamadas": 11,
+  "entrada": 65110,
+  "saida": 1180
+ },
+ "custo": {
+  "busca_usd": 1.54,
+  "detalhe_usd": 3.1,
+  "visao_usd": 0.071,
+  "total_usd": 4.71
+ },
+ "aprovadas": [
+  {
+   "parece_no_catalogo": true,
+   "place_id": "ChIJN5UmzGe7rhIRnmeYt85tFYc",
+   "name": "Restaurant Michel Sarran",
+   "address": "21 Bd Armand Duportal, 31000 Toulouse, France",
+   "phone": "+33561123232",
+   "email": "contact@michel-sarran.com",
+   "email_source": "https://www.michel-sarran.com/fr/mentions-legales/",
+   "site_url": "http://www.michel-sarran.com",
+   "latitude": 43.6072539,
+   "longitude": 1.4345366,
+   "price_range_id": 4,
+   "rating": 4.8,
+   "reviews": 1653,
+   "horarios": [
+    {
+     "dia": 1,
+     "abre": "20:00",
+     "fecha": "21:45"
+    },
+    {
+     "dia": 2,
+     "abre": "12:00",
+     "fecha": "13:45"
+    },
+    {
+     "dia": 2,
+     "abre": "20:00",
+     "fecha": "21:45"
+    },
+    {
+     "dia": 3,
+     "abre": "20:00",
+     "fecha": "21:45"
+    },
+    {
+     "dia": 4,
+     "abre": "12:00",
+     "fecha": "13:45"
+    },
+    {
+     "dia": 4,
+     "abre": "20:00",
+     "fecha": "21:45"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "13:45"
+    },
+    {
+     "dia": 5,
+     "abre": "20:00",
+     "fecha": "21:45"
+    }
+   ],
+   "foto_tipo": "AMBIENTE",
+   "capa_px": "2000x1300",
+   "n_galeria": 3,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "Restaurant Michel Sarran",
+     "filename": "01.jpg",
+     "source_url": "https://www.michel-sarran.com/media/images/backgrounds/home/01.jpg"
+    },
+    "slider": [
+     {
+      "id": null,
+      "alt_text": "Restaurant Michel Sarran",
+      "filename": "02.jpg",
+      "source_url": "https://www.michel-sarran.com/media/images/backgrounds/home/02.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "Restaurant Michel Sarran",
+      "filename": "04.jpg",
+      "source_url": "https://www.michel-sarran.com/media/images/backgrounds/home/04.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "Restaurant Michel Sarran",
+      "filename": "05.jpg",
+      "source_url": "https://www.michel-sarran.com/media/images/backgrounds/home/05.jpg"
+     }
+    ]
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJ-_73VJu7rhIRrksmIjBR0rQ",
+   "name": "Gueuleton - Toulouse",
+   "address": "40 Rue Peyrolières, 31000 Toulouse, France",
+   "phone": "+33974640736",
+   "email": "contact@gueuleton.fr",
+   "email_source": "https://www.gueuleton.fr/mentions-legales/",
+   "site_url": "https://www.gueuleton.fr/restaurant/gueuleton-toulouse",
+   "latitude": 43.601409,
+   "longitude": 1.4407249,
+   "price_range_id": 3,
+   "rating": 4.6,
+   "reviews": 1804,
+   "horarios": [
+    {
+     "dia": 0,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 0,
+     "abre": "19:00",
+     "fecha": "22:00"
+    },
+    {
+     "dia": 1,
+     "abre": "19:00",
+     "fecha": "22:00"
+    },
+    {
+     "dia": 2,
+     "abre": "19:00",
+     "fecha": "22:00"
+    },
+    {
+     "dia": 3,
+     "abre": "19:00",
+     "fecha": "22:00"
+    },
+    {
+     "dia": 4,
+     "abre": "19:00",
+     "fecha": "22:00"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 5,
+     "abre": "19:00",
+     "fecha": "22:00"
+    },
+    {
+     "dia": 6,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 6,
+     "abre": "19:00",
+     "fecha": "22:00"
+    }
+   ],
+   "foto_tipo": "prato",
+   "capa_px": "2400x1350",
+   "n_galeria": 0,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "Gueuleton - Toulouse",
+     "filename": "gueuleton-toulouse-cote-de-boeuf-flammes-grill.webp",
+     "source_url": "https://uploads.gueuleton.fr/wp-media-folder-gueuleton/var/www/html/web/app/uploads/2026/11/gueuleton-toulouse-cote-de-boeuf-flammes-grill.webp"
+    },
+    "slider": []
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJ0Y_9oYK8rhIRu1BnGjsVdrk",
+   "name": "La Verrière",
+   "address": "7 Rue Joutx Aigues 7, 31000 Toulouse, France",
+   "phone": "+33561472835",
+   "email": "contact@laverriere-toulouse.fr",
+   "email_source": "https://www.laverriere-toulouse.fr/",
+   "site_url": "https://www.laverriere-toulouse.fr",
+   "latitude": 43.59848969999999,
+   "longitude": 1.4438143,
+   "price_range_id": 3,
+   "rating": 4.6,
+   "reviews": 912,
+   "horarios": [
+    {
+     "dia": 2,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 2,
+     "abre": "19:30",
+     "fecha": "21:30"
+    },
+    {
+     "dia": 3,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 3,
+     "abre": "19:30",
+     "fecha": "21:30"
+    },
+    {
+     "dia": 4,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 4,
+     "abre": "19:30",
+     "fecha": "21:30"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 5,
+     "abre": "19:30",
+     "fecha": "21:30"
+    },
+    {
+     "dia": 6,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 6,
+     "abre": "19:30",
+     "fecha": "21:30"
+    }
+   ],
+   "foto_tipo": "prato",
+   "capa_px": "2048x2048",
+   "n_galeria": 4,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "La Verrière",
+     "filename": "309272677_594772925579459_337689153116340683_n-1.jpeg",
+     "source_url": "https://laverriere-toulouse.fr/wp-content/uploads/2023/01/309272677_594772925579459_337689153116340683_n-1.jpeg"
+    },
+    "slider": [
+     {
+      "id": null,
+      "alt_text": "La Verrière",
+      "filename": "2dd67294-505b-43bc-af66-ecb35fab957c.jpg",
+      "source_url": "https://laverriere-toulouse.fr/wp-content/uploads/2024/12/2dd67294-505b-43bc-af66-ecb35fab957c.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "La Verrière",
+      "filename": "f4f19659-3bc0-4c0f-a3f8-ea5039b33049.jpg",
+      "source_url": "https://laverriere-toulouse.fr/wp-content/uploads/2024/12/f4f19659-3bc0-4c0f-a3f8-ea5039b33049.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "La Verrière",
+      "filename": "0288f45b-40e6-4cec-a477-afc073144e08.jpg",
+      "source_url": "https://laverriere-toulouse.fr/wp-content/uploads/2024/12/0288f45b-40e6-4cec-a477-afc073144e08.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "La Verrière",
+      "filename": "ae076ea0-452c-4851-80e3-8fc5a4ad6656.jpg",
+      "source_url": "https://laverriere-toulouse.fr/wp-content/uploads/2024/12/ae076ea0-452c-4851-80e3-8fc5a4ad6656.jpg"
+     }
+    ]
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJ9QigdIm7rhIRhbfmYhHvRxE",
+   "name": "Prima Lova",
+   "address": "1 Pl. de la Bourse, 31000 Toulouse, France",
+   "phone": "+33567687719",
+   "email": "recrutement@primafamily.fr",
+   "email_source": "http://lova.primafamily.fr/",
+   "site_url": "http://lova.primafamily.fr",
+   "latitude": 43.6014681,
+   "longitude": 1.4421433,
+   "price_range_id": 2,
+   "rating": 4.8,
+   "reviews": 8520,
+   "horarios": [
+    {
+     "dia": 0,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 0,
+     "abre": "19:00",
+     "fecha": "23:00"
+    },
+    {
+     "dia": 1,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 1,
+     "abre": "19:00",
+     "fecha": "23:00"
+    },
+    {
+     "dia": 2,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 2,
+     "abre": "19:00",
+     "fecha": "23:00"
+    },
+    {
+     "dia": 3,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 3,
+     "abre": "19:00",
+     "fecha": "23:00"
+    },
+    {
+     "dia": 4,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 4,
+     "abre": "19:00",
+     "fecha": "23:00"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 5,
+     "abre": "19:00",
+     "fecha": "23:00"
+    },
+    {
+     "dia": 6,
+     "abre": "12:00",
+     "fecha": "15:00"
+    },
+    {
+     "dia": 6,
+     "abre": "19:00",
+     "fecha": "23:00"
+    }
+   ],
+   "foto_tipo": "AMBIENTE",
+   "capa_px": "1921x900",
+   "n_galeria": 2,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "Prima Lova",
+     "filename": "home.webp",
+     "source_url": "https://lova.primafamily.fr/assets/img/home.webp"
+    },
+    "slider": [
+     {
+      "id": null,
+      "alt_text": "Prima Lova",
+      "filename": "graphicElement_3x.webp",
+      "source_url": "http://lova.primafamily.fr/assets/img/graphicElement_3x.webp"
+     },
+     {
+      "id": null,
+      "alt_text": "Prima Lova",
+      "filename": "home.webp",
+      "source_url": "http://lova.primafamily.fr/assets/img/home.webp"
+     }
+    ]
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJqRnPef-6rhIRj7UfkBeB7ws",
+   "name": "The Hippi'curian",
+   "address": "62 Chem. des Courses, 31100 Toulouse, France",
+   "phone": "+33561318843",
+   "email": "contact@lhippicurien.com",
+   "email_source": "http://lhippicurien.com/",
+   "site_url": "http://lhippicurien.com",
+   "latitude": 43.5909764,
+   "longitude": 1.4022821,
+   "price_range_id": 2,
+   "rating": 4.7,
+   "reviews": 569,
+   "horarios": [
+    {
+     "dia": 1,
+     "abre": "12:00",
+     "fecha": "13:30"
+    },
+    {
+     "dia": 2,
+     "abre": "12:00",
+     "fecha": "13:30"
+    },
+    {
+     "dia": 2,
+     "abre": "19:30",
+     "fecha": "21:15"
+    },
+    {
+     "dia": 3,
+     "abre": "12:00",
+     "fecha": "13:30"
+    },
+    {
+     "dia": 3,
+     "abre": "19:30",
+     "fecha": "21:15"
+    },
+    {
+     "dia": 4,
+     "abre": "12:00",
+     "fecha": "13:30"
+    },
+    {
+     "dia": 4,
+     "abre": "19:30",
+     "fecha": "21:15"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "13:30"
+    },
+    {
+     "dia": 5,
+     "abre": "19:30",
+     "fecha": "21:15"
+    }
+   ],
+   "foto_tipo": "AMBIENTE",
+   "capa_px": "1500x430",
+   "n_galeria": 0,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "The Hippi'curian",
+     "filename": "restaurant-2662988_1920-1500x430.jpg",
+     "source_url": "https://lhippicurien.com/wp-content/uploads/2017/10/restaurant-2662988_1920-1500x430.jpg"
+    },
+    "slider": []
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJA9i7jLa7rhIRjgHkr6aUmH8",
+   "name": "Chez Mika",
+   "address": "10 Rue du Général Lionel de Marmier, 31300 Toulouse, France",
+   "phone": "+33562857206",
+   "email": "contact@restaurantchezmika.fr",
+   "email_source": "https://restaurantchezmika.fr/",
+   "site_url": "https://restaurantchezmika.fr",
+   "latitude": 43.60167149999999,
+   "longitude": 1.3914905,
+   "price_range_id": 2,
+   "rating": 4.7,
+   "reviews": 281,
+   "horarios": [
+    {
+     "dia": 1,
+     "abre": "12:00",
+     "fecha": "14:30"
+    },
+    {
+     "dia": 2,
+     "abre": "12:00",
+     "fecha": "14:30"
+    },
+    {
+     "dia": 3,
+     "abre": "12:00",
+     "fecha": "14:30"
+    },
+    {
+     "dia": 4,
+     "abre": "12:00",
+     "fecha": "14:30"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "14:30"
+    }
+   ],
+   "foto_tipo": "AMBIENTE",
+   "capa_px": "1717x916",
+   "n_galeria": 1,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "Chez Mika",
+     "filename": "tiktok-chezmika-pc.png",
+     "source_url": "https://restaurantchezmika.fr/wp-content/uploads/2026/08/tiktok-chezmika-pc.png"
+    },
+    "slider": [
+     {
+      "id": null,
+      "alt_text": "Chez Mika",
+      "filename": "restaurant-lardenne-chez-mika.png",
+      "source_url": "https://restaurantchezmika.fr/wp-content/uploads/2024/07/restaurant-lardenne-chez-mika.png"
+     }
+    ]
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJvS31HQ67rhIRmyxmaWnCf1I",
+   "name": "Les Halles d'Adrien",
+   "address": "98 Rte de Seysses, 31100 Toulouse, France",
+   "phone": "+33534565946",
+   "email": "contact@leshallesdadrien.fr",
+   "email_source": "https://www.leshallesdadrien.fr/",
+   "site_url": "https://www.leshallesdadrien.fr",
+   "latitude": 43.554251,
+   "longitude": 1.398938,
+   "price_range_id": 2,
+   "rating": 4.5,
+   "reviews": 263,
+   "horarios": [
+    {
+     "dia": 1,
+     "abre": "10:00",
+     "fecha": "16:00"
+    },
+    {
+     "dia": 2,
+     "abre": "10:00",
+     "fecha": "16:00"
+    },
+    {
+     "dia": 3,
+     "abre": "10:00",
+     "fecha": "16:00"
+    },
+    {
+     "dia": 4,
+     "abre": "10:00",
+     "fecha": "21:00"
+    },
+    {
+     "dia": 5,
+     "abre": "10:00",
+     "fecha": "23:00"
+    }
+   ],
+   "foto_tipo": "AMBIENTE",
+   "capa_px": "1920x1200",
+   "n_galeria": 3,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "Les Halles d'Adrien",
+     "filename": "vin-1920H.jpg",
+     "source_url": "https://www.leshallesdadrien.fr/wp-content/uploads/2020/10/vin-1920H.jpg"
+    },
+    "slider": [
+     {
+      "id": null,
+      "alt_text": "Les Halles d'Adrien",
+      "filename": "verres-1920H.jpg",
+      "source_url": "https://www.leshallesdadrien.fr/wp-content/uploads/2020/10/verres-1920H.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "Les Halles d'Adrien",
+      "filename": "velo-1920H.jpg",
+      "source_url": "https://www.leshallesdadrien.fr/wp-content/uploads/2020/10/velo-1920H.jpg"
+     },
+     {
+      "id": null,
+      "alt_text": "Les Halles d'Adrien",
+      "filename": "salle-1920H.jpg",
+      "source_url": "https://www.leshallesdadrien.fr/wp-content/uploads/2020/10/salle-1920H.jpg"
+     }
+    ]
+   }
+  },
+  {
+   "parece_no_catalogo": false,
+   "place_id": "ChIJ1as327m7rhIRtU46oEXWf3U",
+   "name": "L' Assemblée Gourmande - Restaurant & Traiteur",
+   "address": "8 Rue Louis Courtois de Viçose, 31100 Toulouse, France",
+   "phone": "+33561726919",
+   "email": "contact@restaurant-ag-toulouse.fr",
+   "email_source": "https://www.restaurant-ag-toulouse.fr/",
+   "site_url": "https://www.restaurant-ag-toulouse.fr",
+   "latitude": 43.5704463,
+   "longitude": 1.4198502,
+   "price_range_id": 2,
+   "rating": 4.8,
+   "reviews": 235,
+   "horarios": [
+    {
+     "dia": 1,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 2,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 3,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 4,
+     "abre": "12:00",
+     "fecha": "14:00"
+    },
+    {
+     "dia": 5,
+     "abre": "12:00",
+     "fecha": "14:00"
+    }
+   ],
+   "foto_tipo": "AMBIENTE",
+   "capa_px": "1920x930",
+   "n_galeria": 0,
+   "images_json": {
+    "logo": null,
+    "cover": {
+     "id": null,
+     "alt_text": "L' Assemblée Gourmande - Restaurant & Traiteur",
+     "filename": "slider.jpg",
+     "source_url": "https://www.restaurant-ag-toulouse.fr/public/uploads/images/slider.jpg"
+    },
+    "slider": []
+   }
+  }
+ ],
+ "descartadas": [
+  {
+   "place_id": "ChIJ_W73_Z28rhIRawjDjp_IZD0",
+   "name": "Les Jardins de l'Opéra - Stéphane Tournié",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.1,
+   "avaliacoes": 843,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJ8xt9AGS7rhIRGFNusKgdAR4",
+   "name": "Solides - Restaurant gastronomique Toulouse",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 659,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJ6TOQhJ28rhIR_z6ZiILaAXA",
+   "name": "Restaurant Les Caves de la Maréchale",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 1203,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJX4AXyji3rhIRcoxlpOGOSxc",
+   "name": "Restaurant gastronomique Ciel à Table",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.7,
+   "avaliacoes": 761,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJAfSW9567rhIRzQeClKGQubM",
+   "name": "Petit Voyage - Restaurant Toulouse",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.9,
+   "avaliacoes": 1052,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ-YFCa2m5rhIR3YvXJi6PHfg",
+   "name": "The Prince's Mansion The Restaurant",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.8,
+   "avaliacoes": 406,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ_4HnYsWxrhIRkn020QJkxVc",
+   "name": "Restaurant BRUT",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.6,
+   "avaliacoes": 1796,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJ2Wmr7SCxrhIRSM8Q-tHC178",
+   "name": "Maison Pellestor Veyrier",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.8,
+   "avaliacoes": 559,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJffW_cmK6rhIRz1xmHpHzpsI",
+   "name": "La Pergola",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.1,
+   "avaliacoes": 1850,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJw0pOcCi6rhIRC-yJykY5a90",
+   "name": "Le Faubourg",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.3,
+   "avaliacoes": 330,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJUQPdx-O7rhIRlWG6GW3qHRM",
+   "name": "L'Écume Gourmande",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.3,
+   "avaliacoes": 433,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJZ2_84Sm7rhIRJGWLIkQWIXw",
+   "name": "Les Jardins de l'Olympe",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 3174,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJd5X94ZSlrhIRLkzKcgGOjfk",
+   "name": "GRELHA",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.8,
+   "avaliacoes": 2363,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ_VHUFGyjrhIRC5s3IYXkj1U",
+   "name": "La Cantine d'Horace",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.9,
+   "avaliacoes": 99,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ3RBL7n-ZrhIR02AfYI-RmhQ",
+   "name": "L'Auberge de la Forge",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.8,
+   "avaliacoes": 715,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJQ3FQWR29rhIR5_m3LzvoUlc",
+   "name": "Acte 2 Yannick Delpech",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.1,
+   "avaliacoes": 192,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJnagRL72irhIR80eaFwThzWg",
+   "name": "L'Aparté - Jérémy Morin",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.9,
+   "avaliacoes": 3216,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJIYwrNVS9rhIRfpE7ZqDOy9o",
+   "name": "Le Quatre - restaurant Busca Toulouse",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 5,
+   "avaliacoes": 47,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJsWtqpCa8rhIRQKCCkHvqjD8",
+   "name": "Restaurant Les Muriers",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.8,
+   "avaliacoes": 9,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ_W8C3FO5rhIRcg8UB_MqKCo",
+   "name": "Villa Clapotis",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 2764,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJo8njWua9rhIR5YxufODcCx0",
+   "name": "Restaurant binaire",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.9,
+   "avaliacoes": 237,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJq5m9INi9rhIRy93vG_vvxE0",
+   "name": "Restaurant Agapê",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.5,
+   "avaliacoes": 51,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJcR9JfmS7rhIREZWci6LCg4w",
+   "name": "Restaurant Monsieur Georges",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 6537,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJSxQ9OZy8rhIRT2QbUIYa6NQ",
+   "name": "Ma Biche sur Le Toit",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.1,
+   "avaliacoes": 8448,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ_6uuiWK7rhIRoDObP7OEeU8",
+   "name": "Le MAY",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 2758,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJV0Y_ekS6rhIRoRYEqOHgvHA",
+   "name": "Folles Saisons",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 699,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ7TmERYC5rhIRVPvzlEK5WlQ",
+   "name": "La mammina",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.6,
+   "avaliacoes": 323,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJO0N9lW25rhIRG4xTjlbsriE",
+   "name": "CAMA'OR",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.8,
+   "avaliacoes": 52,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJW5uivJG5rhIRmzz7AA9iETE",
+   "name": "Pit’House",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.8,
+   "avaliacoes": 277,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJUQwLQw-6rhIRj_Ivd5WYCq0",
+   "name": "La Brasserie Saint Simon : Terrasse & Jardin",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 328,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJWaspwoi5rhIRDdbtbpujjJI",
+   "name": "La Table de l'Initial Toulouse",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 5,
+   "avaliacoes": 2,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJayAhb0a7rhIRhF2ihB3gVM4",
+   "name": "La Brasserie du Levant",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.8,
+   "avaliacoes": 87,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJCaNvyH67rhIRHAPyPp2-KPI",
+   "name": "Urban Corp resto",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.9,
+   "avaliacoes": 44,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ903NGIa5rhIRzFSZrYu1jgc",
+   "name": "Hotel L'initial - Toulouse",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 326,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJz1szWVC7rhIRNhj1FIZre74",
+   "name": "La Mignardise",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.7,
+   "avaliacoes": 275,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJy2wYM-O7rhIR8-X1FtXMoBQ",
+   "name": "La Table des Générations",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 5,
+   "avaliacoes": 59,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJq1vVhTejrhIR4FeKn1-WovM",
+   "name": "Si ma cantine m'était contée",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.9,
+   "avaliacoes": 74,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJq6o6b1q7rhIRDwJZQZf8hRs",
+   "name": "CAFÉ Ginette - Bistrot des Faubourgs",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 1809,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJJTro-k2lrhIRucexVCr_598",
+   "name": "Le FAR du MIN",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 5,
+   "avaliacoes": 20,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJyaTCjE2jrhIRXZt09c34ikE",
+   "name": "La Noria.",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 445,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJF6wmu8KlrhIRyK_M_8O3qHw",
+   "name": "La Planque - Bar / Restaurant [Les Affranchis]",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.8,
+   "avaliacoes": 199,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJWfRyda6lrhIRaSs3yQLcZcI",
+   "name": "Mood Restaurant",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.3,
+   "avaliacoes": 1719,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJB6YCMwC7rhIRBN_i-Fkbq0s",
+   "name": "Minimum",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.5,
+   "avaliacoes": 157,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJmbh8Nbq7rhIRCZLWsTkHCfM",
+   "name": "Les 500",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 518,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ-7MZkTe7rhIR3RPAWMm2Y88",
+   "name": "SEVENBISTRO – Bar",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.5,
+   "avaliacoes": 59,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJeRQZXkS7rhIRAx58OC9uMSI",
+   "name": "LE RIAD DES DELICES",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.9,
+   "avaliacoes": 159,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ393iXue7rhIRFsJIGIouaUQ",
+   "name": "Les Munitionnettes – Brasserie & Viandes sur Pierre de Lave",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.3,
+   "avaliacoes": 588,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJYbGbfwu7rhIR6XLIYsm9J00",
+   "name": "Restaurant Les Brochettes",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.5,
+   "avaliacoes": 1024,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJxQ68o3C8rhIRD8X5SPPANxw",
+   "name": "Restaurant Ravigote",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.8,
+   "avaliacoes": 314,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJXwWCDIW9rhIReRjtsFB93Aw",
+   "name": "Bistro Régent Montaudran",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.1,
+   "avaliacoes": 579,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJrXQ7ztq8rhIRD8Snx5OHG8A",
+   "name": "Café A La Une",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 1624,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJazOmTTO9rhIR031HfgPUdJs",
+   "name": "bistrot ducoin",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.9,
+   "avaliacoes": 77,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJu7LyKCu9rhIRmsump3YX6Hk",
+   "name": "Mam Street Food.",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 5,
+   "avaliacoes": 403,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJK1ASnuC9rhIRZ2qXr3yEVqY",
+   "name": "LE QG - L' AFRIQUE À TABLE",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 144,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJKVg6tsu9rhIRCfCvzd6b7yg",
+   "name": "Museau Musette",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 739,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJjRrZNaa9rhIR4eQWQJSGkkI",
+   "name": "Comme à la maison",
+   "etapa": "busca",
+   "motivo": "menos de 100 avaliações",
+   "nota": 4.9,
+   "avaliacoes": 86,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ0SUZiJa8rhIRFrA2quIXBEw",
+   "name": "Les Tilleuls",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 1070,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJh0pAVqa7rhIR6cZjVNZPxHk",
+   "name": "Le Bibent",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 2244,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJ8y0VW0W6rhIRwYBSiKKJjbE",
+   "name": "STEAKHOUSE GRILL Toulouse",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 1497,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJaaYgiqm5rhIRrsN8e-MwZcM",
+   "name": "Royal Buffet Toulouse Route d'Espagne",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.5,
+   "avaliacoes": 9652,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJI3145Sm7rhIR2CVZQGKhXYI",
+   "name": "Les Chimères",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.3,
+   "avaliacoes": 2028,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ7-ciko27rhIRxpCIJpac31U",
+   "name": "La Grande Brasserie",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.2,
+   "avaliacoes": 867,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJUZt7H5i9rhIRSfl_d1A8ztY",
+   "name": "Le Sylva",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.8,
+   "avaliacoes": 386,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJe781L2K7rhIRT6-B8qg9_hs",
+   "name": "Au Gascon Toulouse",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.4,
+   "avaliacoes": 3138,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJc1BdBlO7rhIRG1hTGxYonDQ",
+   "name": "VietNam Délices",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.8,
+   "avaliacoes": 493,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJLTwsh-ejrhIRbTS2gdpnM4o",
+   "name": "Le Ghymnos",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.9,
+   "avaliacoes": 366,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ9Zt0FQK7rhIR4rpZWz4opMs",
+   "name": "Au Vieux Pékin",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.7,
+   "avaliacoes": 690,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJfUiv_T2lrhIRfQ-sVISt4pI",
+   "name": "BANGKOK BOL",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.8,
+   "avaliacoes": 865,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJjTmBk5C7rhIRCR0noPxuUic",
+   "name": "BASTA",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.9,
+   "avaliacoes": 264,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJYc6IHNS7rhIRzQKZ0kh9fqo",
+   "name": "Au Cœur de Tunis St Cyprien",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.7,
+   "avaliacoes": 484,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJldr0mXq7rhIRfsoJwuVb7Xk",
+   "name": "Carson City",
+   "etapa": "busca",
+   "motivo": "nota abaixo de 4.5",
+   "nota": 4.1,
+   "avaliacoes": 2574,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJZf-kxbG9rhIRQxej9BQH0MQ",
+   "name": "The Viet Kitchen",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.9,
+   "avaliacoes": 277,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJUY-yvwO9rhIRpgDwN6LNGgY",
+   "name": "Chez Marcel",
+   "etapa": "busca",
+   "motivo": "preço abaixo de 2",
+   "nota": 4.7,
+   "avaliacoes": 350,
+   "preco": 1
+  },
+  {
+   "place_id": "ChIJ2atK6he9rhIRzsd4lDe03HQ",
+   "name": "Amafolia Restaurant Balma - Brasserie Méditerranéenne",
+   "etapa": "busca",
+   "motivo": "fora de Toulouse",
+   "nota": 4.5,
+   "avaliacoes": 4754,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ0UcJQ327rhIRCbI2BX68yQM",
+   "name": "Py-r",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.6,
+   "avaliacoes": 976,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJLeMXMn27rhIRZn0_esCL1KU",
+   "name": "Restaurant Le Cénacle",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 737,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJFeNlemC7rhIRr38XYpIyhA0",
+   "name": "SEPT",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.6,
+   "avaliacoes": 523,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJ3-ovNB-7rhIRXDlOKT-yoaM",
+   "name": "Au Pois Gourmand restaurant gastronomique",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 8096,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJyYHAxFS9rhIRMv6zkymgveE",
+   "name": "Les Volets Rouges",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 794,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJ31sWfoO8rhIRoEI15xVqakc",
+   "name": "L'Émulsion",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 887,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJn1vSp6q7rhIR9btl0Fhl2Ng",
+   "name": "Les Petits Crus Toulouse",
+   "etapa": "detalhe",
+   "motivo": "horários ausentes ou genéricos",
+   "nota": 4.8,
+   "avaliacoes": 636,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJdTl1dlm7rhIRdFuOx2UBDqg",
+   "name": "Les Planeurs",
+   "etapa": "detalhe",
+   "motivo": "horários ausentes ou genéricos",
+   "nota": 4.7,
+   "avaliacoes": 527,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJv1VHdoO8rhIRSY1oGV2UjGk",
+   "name": "M by Mo BACHIR",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.6,
+   "avaliacoes": 424,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJIyALj168rhIRl9RqBxAVSlA",
+   "name": "Source",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 336,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJ3824VKO9rhIR_r4pM6UYhAQ",
+   "name": "In The Dark Restaurant - Toulouse",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 750,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJ-Xuw0s-9rhIRRQrtCzSzP1U",
+   "name": "AGAPES",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 5,
+   "avaliacoes": 492,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJi09rLmS7rhIRvg1CVeSPnzE",
+   "name": "Bistroquet Toulouse",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.7,
+   "avaliacoes": 8980,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJjUO8IUu9rhIRfFKWyKjHH2A",
+   "name": "La Friche Montaudran | Restaurant Bar & Guinguette à Toulouse",
+   "etapa": "detalhe",
+   "motivo": "sem telefone internacional",
+   "nota": 4.6,
+   "avaliacoes": 5260,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJFYe8vbCkrhIROWzE3A3vBBM",
+   "name": "Le Buffet du Grand Marché",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.8,
+   "avaliacoes": 4872,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJvUjRgOm7rhIRnRk5KhNraEI",
+   "name": "Prima Circus",
+   "etapa": "detalhe",
+   "motivo": "site já usado por outra casa",
+   "nota": 4.7,
+   "avaliacoes": 4799,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJda5JZJy8rhIR3e92iXyyv4w",
+   "name": "Prima Fabbrica",
+   "etapa": "detalhe",
+   "motivo": "site já usado por outra casa",
+   "nota": 4.6,
+   "avaliacoes": 4790,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ9Tu7gr27rhIRm6cCodfj-rM",
+   "name": "Reflets Toulouse",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 272,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJh65MooO8rhIR_GRGza_t73o",
+   "name": "Restaurant Une Table à Deux",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.8,
+   "avaliacoes": 1212,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJlYGzRpm7rhIRMVF6DGJ_gUE",
+   "name": "Le Troquet Garonne",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 3917,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJkxS84pq9rhIR1nwdsqfPgiE",
+   "name": "Oh la vache !",
+   "etapa": "detalhe",
+   "motivo": "sem site",
+   "nota": 4.7,
+   "avaliacoes": 2219,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJE3eRTUO8rhIRO4CYUJcpQug",
+   "name": "Le Bus 111",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.6,
+   "avaliacoes": 2540,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ_ZmPvpG8rhIRnVDkzn6qdio",
+   "name": "Les Copains D'abord",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 2092,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJQThGbpe8rhIRlFfEKpLtJDA",
+   "name": "Les Sales Gosses",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 2086,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJJVG1yI-krhIRHg0g-oZVtcU",
+   "name": "La Table d'Emile & Fernand",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 3219,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJV7YEMp-8rhIR2siGCpsaIzA",
+   "name": "Le Grenier de Pépé",
+   "etapa": "detalhe",
+   "motivo": "sem site",
+   "nota": 4.8,
+   "avaliacoes": 1923,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJi-QXglK7rhIREtChRIn38DQ",
+   "name": "Le Pavé des Minimes",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 2047,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJU_68E6-9rhIRdxW0a6v0Ock",
+   "name": "Cécile",
+   "etapa": "detalhe",
+   "motivo": "sem telefone internacional",
+   "nota": 4.8,
+   "avaliacoes": 1711,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJH7bsZAqlrhIRw_hslRUQJaA",
+   "name": "La Table du Boucher Toulouse",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.8,
+   "avaliacoes": 1797,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJgUaLaH27rhIRuGM2DUAqNL0",
+   "name": "Le Point D'ogre",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.7,
+   "avaliacoes": 1561,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJE8Pk8Z68rhIRIwQ3R_hOxQM",
+   "name": "La Gourmandine - Côté Marché",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 2083,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJlfVjSKC8rhIR_hhxUZIlaaY",
+   "name": "L'Os à Moëlle Toulouse",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.5,
+   "avaliacoes": 1550,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ7QJlYZy8rhIRODmSbGY9fvM",
+   "name": "Restaurant Emile",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 1688,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ1RoXidSjrhIRHN-IUxSVVs4",
+   "name": "Restaurant du 101",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 1548,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ9_fFn9-9rhIRtBt7N6Qysbo",
+   "name": "La Villa Restaurant",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 1518,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJCdS-a2m7rhIRWkxt2f9DuFE",
+   "name": "LES PASSIONNES",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.5,
+   "avaliacoes": 1119,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJVxVJA167rhIRB4exYgvHTpY",
+   "name": "Le Soulier",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.8,
+   "avaliacoes": 1121,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ3S5hoL-6rhIRYVTUs3zKHXM",
+   "name": "Restaurant Le Cantou",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.6,
+   "avaliacoes": 1289,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJU-dCH2O7rhIRpB5i-VJ4qoE",
+   "name": "Restaurant Le Restaurant",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.8,
+   "avaliacoes": 1032,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJVfqPx967rhIR5nN97GiBtPs",
+   "name": "La Cuisine À Mémé",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 996,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJW3msdEqjrhIR4TmUQawSAwQ",
+   "name": "Au Gai Pecheur",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.6,
+   "avaliacoes": 913,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJfd7T0dq8rhIRcU9MHut2R1w",
+   "name": "Bar à la Une",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.5,
+   "avaliacoes": 913,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJOewwUetv5kcRPiZN2ukTJlw",
+   "name": "Le Bistrot de l'Étoile",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 913,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ3Sdq3WC7rhIRzIXKzQM4wXw",
+   "name": "Midday Midnight",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.5,
+   "avaliacoes": 902,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ_UZZJwC7rhIRv16WSumgsuQ",
+   "name": "LES JARDINS DE LA CEPIERE",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.5,
+   "avaliacoes": 1133,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ-T13C2O7rhIRhE0p7gUwBV0",
+   "name": "La Santine",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 912,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ2xRBBZ28rhIRtT9zbHqv2nU",
+   "name": "Le Genty Magre",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 870,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJCRp69X29rhIRqOuHlbhf3Rs",
+   "name": "Chez Marco",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.7,
+   "avaliacoes": 848,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJD0I_mfC9rhIRx1k1oCpob8s",
+   "name": "L' Air de Famille",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 860,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJY8Fz9YK8rhIRK7_Xct6bhcg",
+   "name": "L'Arpète",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 826,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ71BNz-G8rhIRDKKnpXn9J_w",
+   "name": "Zenazia Toulouse Balma",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 881,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJoXjtiV68rhIRgyJyrJ9PMCQ",
+   "name": "Tantina de la Playa Toulouse",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 862,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJqwCNrXK9rhIRQ9d77Nsv1ek",
+   "name": "Chez TETA",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 823,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJh_9NUB-7rhIR822GKTYzdy4",
+   "name": "Mayumi",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.8,
+   "avaliacoes": 767,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ8VgCIrqkrhIRUD6dT4vnjZA",
+   "name": "Café Francis",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.5,
+   "avaliacoes": 764,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJw-XHlKO7rhIRCABAaJW-7zQ",
+   "name": "Le Saint Sauvage",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 780,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJL8v7T1q7rhIRPeGNtAg3jhE",
+   "name": "Bistrô XIII Toulouse - Restaurant- Guiness Pub - Rugby - Cassoulet maison",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 823,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJIb72eBK7rhIRL0CYFkpGHbM",
+   "name": "Le Bistrot des Galopins",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.8,
+   "avaliacoes": 785,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJcd00NSO9rhIR82EzmrSUGow",
+   "name": "LE TÔT OU TARD",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 630,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJcbrUU76krhIR3qoTCVSx50E",
+   "name": "L'Atelier des Plats",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.5,
+   "avaliacoes": 624,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJNygTZG68rhIR-PfcQFSqKOs",
+   "name": "La Cuisine de Jean",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.6,
+   "avaliacoes": 640,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ5fgjw4C8rhIRuA843g4pDw0",
+   "name": "La Marmite Restaurant",
+   "etapa": "detalhe",
+   "motivo": "sem site",
+   "nota": 4.6,
+   "avaliacoes": 551,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJc0kwTFq7rhIRW9l6zUTkoNc",
+   "name": "Les Tontons Flingueuses",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.7,
+   "avaliacoes": 466,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJwbUzFZa8rhIRiQIw68nFb04",
+   "name": "La Mesa de Lola",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 566,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJtd3Pe7e7rhIR8kcbQUAVWlk",
+   "name": "Abuelo",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.7,
+   "avaliacoes": 450,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJDXwzbnS7rhIRotpzKNvgzTA",
+   "name": "Le court circuit",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.9,
+   "avaliacoes": 464,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJr_aUPZG8rhIRjBfmFxASp4I",
+   "name": "La Couleur du Renard",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 504,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJMQLnTPy9rhIRXJpJJecB5qY",
+   "name": "Hope! Restaurant Toulouse",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.9,
+   "avaliacoes": 419,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJjUxFWQC9rhIRB8leJT52ykE",
+   "name": "Restaurant Pépère",
+   "etapa": "detalhe",
+   "motivo": "sem site",
+   "nota": 4.9,
+   "avaliacoes": 375,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJpXOVnFC7rhIR1w7yiVYCO1s",
+   "name": "Les Mascareignes",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 439,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJxfF86nq7rhIRcobtJQIhf04",
+   "name": "Le P'tit Louis",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.9,
+   "avaliacoes": 629,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJs6l5T7KkrhIRPk18WZlUeOs",
+   "name": "Ô Jardin Gourmand",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 369,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ1duEdle9rhIRfogYiTcCTpM",
+   "name": "L’instinct Restaurant",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 348,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ-7bakly7rhIRu84M0QDXCFQ",
+   "name": "Les Impulsifs",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 370,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJZ2_Unpq9rhIR6utHsU0EQyg",
+   "name": "Bistrot August",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.9,
+   "avaliacoes": 314,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJN_d-qQW7rhIRJ7RV3abuoqg",
+   "name": "Tête en l'air",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.7,
+   "avaliacoes": 328,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJz253COW9rhIRlT5DNuHnuTA",
+   "name": "Restaurant Chez Nicole",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 298,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJq6q2kZG8rhIRhW7uwsrrOK8",
+   "name": "Bàcaro",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 287,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ3WIlRpi7rhIRkmmw0KG9P0o",
+   "name": "Chez Jean & Gabi",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 262,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJrY-PU5q8rhIRapceQ39CUCw",
+   "name": "La Gazette",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.8,
+   "avaliacoes": 251,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJqxWf7EG5rhIRkMIyfCLDR14",
+   "name": "Restaurant NUMERO 33",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 254,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJf3MxyWS9rhIRWyFD31GV758",
+   "name": "Restaurant Champêtre",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.8,
+   "avaliacoes": 311,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ0TYRXYa9rhIRBEbYZ0tu2QE",
+   "name": "Chez Rosine",
+   "etapa": "detalhe",
+   "motivo": "site de terceiro, sem site próprio",
+   "nota": 4.8,
+   "avaliacoes": 194,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJd0vyaRS7rhIRn_VNHmlY41M",
+   "name": "Les Chafouins",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.9,
+   "avaliacoes": 157,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJjSLkVQC9rhIRaA8RT3COopA",
+   "name": "La compagnie Française Busca",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.8,
+   "avaliacoes": 226,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJIV4BCse9rhIR1MBNdnGD-9w",
+   "name": "Alegria",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 192,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJMfJl6rClrhIRPIs1uamYegE",
+   "name": "BOHO",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 145,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJuYsls_6jrhIRmeXCvZ7G_qg",
+   "name": "VellaRosa",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.7,
+   "avaliacoes": 119,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJWRJdEQC9rhIRMkPUjgHbqPQ",
+   "name": "Les petites marguerites",
+   "etapa": "detalhe",
+   "motivo": "sem site",
+   "nota": 5,
+   "avaliacoes": 114,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJRZwUHhC9rhIR-Q5o1I32lY0",
+   "name": "La raffinerie des copains",
+   "etapa": "site",
+   "motivo": "site não responde",
+   "nota": 4.8,
+   "avaliacoes": 100,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJDYAr5Y-7rhIR8XILDFaUD6A",
+   "name": "L'Écorce",
+   "etapa": "detalhe",
+   "motivo": "preço não verificado",
+   "nota": 4.9,
+   "avaliacoes": 637,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJYW2I-u-7rhIRSjzx3JJ4TNc",
+   "name": "Mme Pompette",
+   "etapa": "site",
+   "motivo": "só e-mail pessoal",
+   "nota": 4.8,
+   "avaliacoes": 126,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ91Cu3Ni9rhIRMRhXULvdu1A",
+   "name": "Fogo",
+   "etapa": "detalhe",
+   "motivo": "preço não verificado",
+   "nota": 4.9,
+   "avaliacoes": 495,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJP8kjz1q9rhIR3KYJHEj53YA",
+   "name": "GALINETTE -Restaurant- Rôtisserie à Toulouse -Caviste-Traiteur-Concept Store -",
+   "etapa": "detalhe",
+   "motivo": "preço não verificado",
+   "nota": 4.7,
+   "avaliacoes": 190,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJB94YjVW7rhIRxxuW_2i96ZM",
+   "name": "Le Boulis",
+   "etapa": "detalhe",
+   "motivo": "sem site",
+   "nota": 4.6,
+   "avaliacoes": 241,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJ3QyeRSa7rhIRDVz0EFnjb7o",
+   "name": "La Source, école de cuisine & restaurant d'application",
+   "etapa": "detalhe",
+   "motivo": "sem telefone internacional",
+   "nota": 4.9,
+   "avaliacoes": 165,
+   "preco": null
+  },
+  {
+   "place_id": "ChIJJSAWFsKkrhIR2C80r6RobZg",
+   "name": "Chik'R restaurant",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.7,
+   "avaliacoes": 141,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJg_YD1R27rhIRZVO9xa8cQsE",
+   "name": "Les Acolytes",
+   "etapa": "site",
+   "motivo": "site sem e-mail",
+   "nota": 4.6,
+   "avaliacoes": 223,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJnzo_ozq9rhIRvCJ7bqIloXk",
+   "name": "The Cannery",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.9,
+   "avaliacoes": 427,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJh8lPdaC9rhIRalUJQWFeRhg",
+   "name": "Hortùs Toulouse",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.9,
+   "avaliacoes": 937,
+   "preco": 4
+  },
+  {
+   "place_id": "ChIJoV8GW4q9rhIRfSPhluMhu0A",
+   "name": "Gaïa",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.5,
+   "avaliacoes": 4685,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJyxx4HF67rhIR14SO1PAhf8o",
+   "name": "Aux Pieds Sous la Table",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.7,
+   "avaliacoes": 3461,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJuceYkq69rhIRFI2uHANPdEo",
+   "name": "Vivants toulouse",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.7,
+   "avaliacoes": 637,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJU2HnIbC7rhIRJm-09JBfen0",
+   "name": "Faire sens",
+   "etapa": "fotos",
+   "motivo": "sem ambiente/prato qualificado",
+   "nota": 4.7,
+   "avaliacoes": 126,
+   "preco": 3
+  },
+  {
+   "place_id": "ChIJndNKjni7rhIR8MkAn0u2Mgg",
+   "name": "Émulation Nautique Restaurant",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.5,
+   "avaliacoes": 1182,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJo-bR7zS9rhIRpV-QZJWZ7-s",
+   "name": "MAMA RESTAURANT TOULOUSE",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.6,
+   "avaliacoes": 2241,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJs_wBBTS9rhIR5h-NA0dzyyA",
+   "name": "Mantesino",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.8,
+   "avaliacoes": 982,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJm0ZpNNO7rhIR1Cditmh97-k",
+   "name": "L' Atrium - Restaurant Toulouse",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.6,
+   "avaliacoes": 1169,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ7aICZoK8rhIRfwdtqra0QMw",
+   "name": "La Braisière",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.6,
+   "avaliacoes": 5351,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJO0k90da9rhIRIZwkEw8MOaY",
+   "name": "Restaurant Sapiens La Cité",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.9,
+   "avaliacoes": 560,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ5QXzA-q9rhIRnffTcICSSGk",
+   "name": "Bistro Le Coq en Pâte",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.8,
+   "avaliacoes": 507,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJCV1PDRu8rhIRcoERTd1DMsA",
+   "name": "Le Mas De Dardagna",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.5,
+   "avaliacoes": 677,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJZ1UKDk67rhIRCCsCyXXxJYQ",
+   "name": "MADO",
+   "etapa": "fotos",
+   "motivo": "nenhuma imagem em alta resolução",
+   "nota": 4.9,
+   "avaliacoes": 327,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJbdgH8-a9rhIRYDhe7KDSPQQ",
+   "name": "Mordus",
+   "etapa": "fotos",
+   "motivo": "sem ambiente/prato qualificado",
+   "nota": 4.8,
+   "avaliacoes": 442,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJ0_3qkB67rhIRG72EQXGXGmc",
+   "name": "Chez Loustic",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.8,
+   "avaliacoes": 320,
+   "preco": 2
+  },
+  {
+   "place_id": "ChIJp2qoSh-7rhIRBhqjSVD8H-w",
+   "name": "Le Bon Saint Simon",
+   "etapa": "fotos",
+   "motivo": "sem capa em alta resolução/paisagem",
+   "nota": 4.6,
+   "avaliacoes": 342,
+   "preco": 2
+  }
+ ],
+ "sem_processar": []
+}

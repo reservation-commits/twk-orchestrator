@@ -5,7 +5,7 @@ está no balcão (recepção, maître, concierge, FBO, bureau de congressos) e o
 Mesma carta dos 5 hotéis (`message-hotels-toulouse-2026-11-17.md`), trocando a saudação e o gancho da data.
 
 **Ordem sugerida:** restaurantes e Palladia antes de 1/12 (Aeromart no MEETT), resto depois da 1ª resposta de hotel.
-**Regra:** nada sai antes do número novo da marca (card do Lucas, 18/11). Todo contato abaixo veio de site oficial
+**Regra (atualizada em 30/11):** o número usado é o do Julien, +33 7 81 93 72 70, até o chip novo chegar (decisão do Márlon). A segunda leva só sai depois da primeira resposta de hotel. Todo contato abaixo veio de site oficial
 ou diretório; o que está marcado « a confirmar » se confere por telefone antes do e-mail.
 
 ## Hotéis 4★ do centro e de negócios (6)

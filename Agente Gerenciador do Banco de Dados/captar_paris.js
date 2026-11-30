@@ -52,13 +52,23 @@ const KEY = (() => {
   return m[1].trim();
 })();
 const PLACES = 'https://maps.googleapis.com/maps/api/place';
-const CEPS = val('ceps', '') ? val('ceps', '').split(',').map((s) => s.trim()) : [...Array.from({ length: 20 }, (_, i) => `750${String(i + 1).padStart(2, '0')}`), '75116'];
-const CAIXA = { lat: [48.80, 48.91], lng: [2.22, 2.47] };
+// Cidades: CEPs da busca, caixa de coordenadas e formato do endereço. Paris segue sendo o padrão.
+const CIDADES = {
+  Paris: { ceps: [...Array.from({ length: 20 }, (_, i) => `750${String(i + 1).padStart(2, '0')}`), '75116'], caixa: { lat: [48.80, 48.91], lng: [2.22, 2.47] }, endereco: /\b75\d{3}\s+Paris\b/i },
+  Toulouse: { ceps: ['31000', '31100', '31200', '31300', '31400', '31500'], caixa: { lat: [43.53, 43.67], lng: [1.35, 1.52] }, endereco: /\b31\d{3}\s+Toulouse\b/i },
+};
+const CIDADE = val('cidade', 'Paris');
+if (!CIDADES[CIDADE]) { console.error(`FALHA: cidade sem configuração: ${CIDADE}. Disponíveis: ${Object.keys(CIDADES).join(', ')}`); process.exit(1); }
+const CEPS = val('ceps', '') ? val('ceps', '').split(',').map((s) => s.trim()) : CIDADES[CIDADE].ceps;
+const CAIXA = CIDADES[CIDADE].caixa;
+// --sem-banco <csv com colunas name e city>: quando o banco não responde, o dedupe NÃO roda. A casa que parece
+// estar no catálogo pelo nome não é descartada, só marcada, e a saída declara que o dedupe ficou por fazer.
+const SEM_BANCO = val('sem-banco', '');
 const SITE_DE_TERCEIRO = /(^|\.)(facebook|instagram|linktr|tripadvisor|thefork|lafourchette|zenchef|sevenrooms|opentable|resy|ubereats|deliveroo|google|yelp|wixsite|business\.site)\./i;
 const FECHAMENTO = /ferm[ée]e?\s+(d[ée]finitivement|pour\s+(r[ée]novation|travaux)|temporairement)|temporairement\s+ferm[ée]e?|fermeture\s+d[ée]finitive|r[ée]ouverture\s+prochaine|closed\s+for\s+renovation|permanently\s+closed|temporarily\s+closed/i;
 
 const norm = (s) => (s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-const nomeChave = (s) => norm(s).replace(/\b(restaurant|restaurante|paris|le|la|les|l)\b/g, ' ').replace(/[^a-z0-9]/g, '');
+const nomeChave = (s) => norm(s).replace(/\b(restaurant|restaurante|paris|toulouse|le|la|les|l)\b/g, ' ').replace(/[^a-z0-9]/g, '');
 const telChave = (s) => String(s || '').replace(/[^\d+]/g, '');
 const dominio = (u) => { try { return registrableDomain(new URL(/^https?:/i.test(u) ? u : `https://${u}`).hostname); } catch { return ''; } };
 const limparSite = (u) => { try { const x = new URL(u); x.search = ''; x.hash = ''; return x.href.replace(/\/+$/, ''); } catch { return null; } };
@@ -101,11 +111,21 @@ const periodos = (ps) => (Array.isArray(ps) ? ps.filter((p) => p.open && p.open.
 
 (async () => {
   const t0 = Date.now();
-  const cat = await comClienteRo(async (c) => (await c.query(`select name, city, place_id, telephone_of_the_establishment tel, site_url from db_restaurants`)).rows, { timeoutMs: 60000 });
+  const nomesLocais = new Set();
+  let cat = [];
+  if (SEM_BANCO) {
+    for (const linha of fs.readFileSync(SEM_BANCO, 'utf8').split(/\r?\n/).slice(1)) {
+      const m = linha.match(/^[^,]*,("([^"]*)"|[^,]*),([^,]*),/);
+      if (m && m[3].trim() === CIDADE) nomesLocais.add(nomeChave(m[2] ?? m[1]));
+    }
+    console.log(`AVISO: banco não consultado. Dedupe NÃO rodou; ${nomesLocais.size} nomes de ${CIDADE} lidos de ${path.basename(SEM_BANCO)} só para marcar.`);
+  } else {
+    cat = await comClienteRo(async (c) => (await c.query(`select name, city, place_id, telephone_of_the_establishment tel, site_url from db_restaurants`)).rows, { timeoutMs: 60000 });
+  }
   const noCatalogo = { place: new Set(), nome: new Set(), tel: new Set(), site: new Set() };
   for (const r of cat) {
     if (r.place_id) noCatalogo.place.add(r.place_id);
-    if (r.city !== 'Paris') continue;
+    if (r.city !== CIDADE) continue;
     noCatalogo.nome.add(nomeChave(r.name));
     if (r.tel) noCatalogo.tel.add(telChave(r.tel));
     const d = dominio(r.site_url || ''); if (d) noCatalogo.site.add(d);
@@ -122,7 +142,7 @@ const periodos = (ps) => (Array.isArray(ps) ? ps.filter((p) => p.open && p.open.
     for (const cep of CEPS) {
       let token = null; let pag = 0;
       do {
-        const data = await buscar(`${tema} ${cep} Paris`, token);
+        const data = await buscar(`${tema} ${cep} ${CIDADE}`, token);
         if (!data) break;
         for (const r of data.results || []) if (!vistas.has(r.place_id)) vistas.set(r.place_id, r);
         token = data.next_page_token || null; pag++;
@@ -134,7 +154,7 @@ const periodos = (ps) => (Array.isArray(ps) ? ps.filter((p) => p.open && p.open.
   const fila = [];
   for (const r of vistas.values()) {
     if (noCatalogo.place.has(r.place_id) || noCatalogo.nome.has(nomeChave(r.name))) { descartar(r, 'busca', 'já no catálogo'); continue; }
-    if (!/\b75\d{3}\s+Paris\b/i.test(r.formatted_address || '')) { descartar(r, 'busca', 'fora de Paris'); continue; }
+    if (!CIDADES[CIDADE].endereco.test(r.formatted_address || '')) { descartar(r, 'busca', `fora de ${CIDADE}`); continue; }
     if (r.business_status && r.business_status !== 'OPERATIONAL') { descartar(r, 'busca', 'não está aberta'); continue; }
     if ((r.rating || 0) < MIN_RATING) { descartar(r, 'busca', `nota abaixo de ${MIN_RATING}`); continue; }
     if ((r.user_ratings_total || 0) < MIN_REVIEWS) { descartar(r, 'busca', `menos de ${MIN_REVIEWS} avaliações`); continue; }
@@ -171,7 +191,7 @@ const periodos = (ps) => (Array.isArray(ps) ? ps.filter((p) => p.open && p.open.
         if (pl == null) { descartar(base, 'detalhe', 'preço não verificado'); continue; }
         if (pl < PRECO_MIN) { descartar(base, 'detalhe', `preço abaixo de ${PRECO_MIN}`); continue; }
         const lat = d.geometry?.location?.lat; const lng = d.geometry?.location?.lng;
-        if (!(lat >= CAIXA.lat[0] && lat <= CAIXA.lat[1] && lng >= CAIXA.lng[0] && lng <= CAIXA.lng[1])) { descartar(base, 'detalhe', 'coordenadas fora de Paris'); continue; }
+        if (!(lat >= CAIXA.lat[0] && lat <= CAIXA.lat[1] && lng >= CAIXA.lng[0] && lng <= CAIXA.lng[1])) { descartar(base, 'detalhe', `coordenadas fora de ${CIDADE}`); continue; }
         const horarios = periodos(d.opening_hours?.periods);
         if (horariosGenericos(horarios).generico) { descartar(base, 'detalhe', 'horários ausentes ou genéricos'); continue; }
 
@@ -186,6 +206,7 @@ const periodos = (ps) => (Array.isArray(ps) ? ps.filter((p) => p.open && p.open.
 
         nestaExecucao.tel.add(tel); nestaExecucao.site.add(dom);
         fotosFila.push({
+          ...(SEM_BANCO ? { parece_no_catalogo: nomesLocais.has(nomeChave(d.name || r.name)) } : {}),
           place_id: r.place_id, name: (d.name || r.name).split('|')[0].trim(), address: d.formatted_address, phone: tel,
           email: em.email, email_source: em.source, site_url: site, latitude: lat, longitude: lng,
           price_range_id: pl, rating: d.rating, reviews: d.user_ratings_total, horarios, price_level: pl, user_ratings_total: d.user_ratings_total,
@@ -225,7 +246,7 @@ const periodos = (ps) => (Array.isArray(ps) ? ps.filter((p) => p.open && p.open.
     casas_distintas: brutos, passaram_na_busca: fila.length, detalhadas: gasto.detalhes,
     chegaram_as_fotos: gasto.fotos, aprovadas: aprovadas.length, sem_processar_por_teto: semProcessar.length,
   };
-  fs.writeFileSync(OUT, JSON.stringify({ gerado_em: new Date().toISOString(), parametros: { TEMAS, PAGINAS, MIN_RATING, MIN_REVIEWS, PRECO_MIN }, funil, descartes: conta, gasto, uso_visao: usoVisao, custo, aprovadas, descartadas, sem_processar: semProcessar }, null, 1));
+  fs.writeFileSync(OUT, JSON.stringify({ gerado_em: new Date().toISOString(), cidade: CIDADE, dedupe: SEM_BANCO ? 'NAO_RODOU: banco inacessível; conferir contra o catálogo antes de qualquer INSERT' : 'catalogo (twk_ro)', parametros: { TEMAS, PAGINAS, MIN_RATING, MIN_REVIEWS, PRECO_MIN }, funil, descartes: conta, gasto, uso_visao: usoVisao, custo, aprovadas, descartadas, sem_processar: semProcessar }, null, 1));
 
   console.log('\n──────── FUNIL ────────');
   for (const [k, v] of Object.entries(funil)) console.log(`${k.padEnd(26)} ${v}`);
