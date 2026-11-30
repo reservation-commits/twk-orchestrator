@@ -16,6 +16,14 @@ Este arquivo é para ser editado: quando o fundador decidir, troque o rótulo.
 - **FATO** Promessa: **« Vous jouez. On conduit. »** A mesma frase em toda bio, capa e último segundo de vídeo.
 - **FATO** O que o carro vende, nesta ordem: a entrada (porta Falcon abrindo), o tempo a bordo, o destino.
 
+## As duas portas (FATO, Márlon, 30/11/2026)
+
+- **A empresa é The World Keys; o carro é Wanted Chauffeur.** Uma casa, duas portas, um só serviço: mesmo carro, mesmo Julien, mesmo número, mesma tabela.
+- **Porta clássica** (página /chauffeur-prive, e-mails a hotéis e conciergeries, cartão frente): assina The World Keys, registro « vous », sem personagem nem visual de jogo. A Wanted entra só como linha de produto (Night Ride, Game Night) num bloco escuro: « La nuit, la voiture s'appelle Wanted Chauffeur ».
+- **Porta irreverente** (Instagram, /ride, cartão verso): Wanted Chauffeur, registro « tu », personagens; a empresa aparece no « by The World Keys » da bio e no rodapé da /ride.
+- Frase-ponte: « Le chauffeur privé de The World Keys à Toulouse. La nuit, la voiture s'appelle Wanted. »
+- Fugitivo e Agente nunca fixados no perfil; nada da porta Wanted vai a hotel além do bloco escuro.
+
 ## Idioma
 
 - **FATO** (fundador, 09/11) A conta publica em **francês**.
