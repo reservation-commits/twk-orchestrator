@@ -24,11 +24,12 @@ const analyst = require('./analyst.js');
 const plataforma = require('./plataforma.js'); // Panorama: leitura unificada da frota (somente leitura)
 const whatsapp = require('./whatsapp.js'); // Sala do WhatsApp: o canal ao vivo (somente leitura, cache 30 s)
 const chauffeurMod = require('./chauffeur.js');
+const emailsMod = require('./emails.js'); // 1/12: rastreio de CLIQUES dos e-mails enviados (/r/<id>/<chave>, /api/emails, página /emails)
 const estudioMod = require('./estudio.js'); // Estúdio Viral: o pacote de conteúdo do dia do @wantedchauffeur (página do Julien /studio/<dia>?t=, API /api/estudio) // Wanted Chauffeur: a página /ride, as reservas (agents/wanted-chauffeur/reservas.js) e o painel /chauffeur
 
 // Carimbo de build: aparece em /health e no rodapé do painel.
 // Serve para responder, em 1 segundo, "a versão que subi é a que está no ar?".
-const BUILD = '4.15.0-corridas-no-studio-20261126';
+const BUILD = '4.16.0-cliques-email-20261201';
 
 const PORT = Number(process.env.PORT || 8787);
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
@@ -58,6 +59,7 @@ const AGENTS = [
 const guardiao = require('./guardiao.js');
 const chauffeur = chauffeurMod.criar({ stateDir: STATE_DIR, sentinels });
 const estudio = estudioMod.criar({ stateDir: STATE_DIR });
+const emails = emailsMod.criar({ stateDir: STATE_DIR });
 
 // ---------- util ----------
 function timingSafeEq(a, b) {
@@ -361,6 +363,7 @@ const server = http.createServer(async (req, res) => {
       })(),
       rotinas: rotinas.saude(),
       wanted_chauffeur: chauffeur.saude(),
+      emails: emails.saude(),
       auth: CENTER_TOKEN ? 'token' : (IS_PROD ? 'FAIL-CLOSED (sem token em producao)' : 'dev-aberto'),
       agents_configurados: AGENTS.filter((a) => a.url || (a.local && (healthCache.get(a.id) || {}).configured)).length,
       brain: brain.brainEnabled() ? `on (${brain.MODEL_STANDARD} / complexo: ${brain.MODEL_COMPLEX})` : 'off',
@@ -382,6 +385,8 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/api/ingest' && req.method === 'POST') return handleIngest(req, res);
   // Reserva vinda da página /ride (navegador do cliente): sem chave, com origem permitida, formato estrito e teto por endereço.
   if (chauffeur.tratarPublico(req, res, u, json)) return;
+  // Clique num link de e-mail marcado (/r/<id>/<chave>): grava e redireciona, sem chave.
+  if (emails.tratarPublico(req, res)) return;
   // Página do Julien com o pacote do dia: link assinado (HMAC do dia), sem chave.
   if (estudio.tratarPublico(req, res, u, json)) return;
   if (u.pathname === '/api/inbox/consume' && req.method === 'POST') {
@@ -502,6 +507,7 @@ const server = http.createServer(async (req, res) => {
     if (instagram.tratar(req, res, u, json)) return;
     if (chauffeur.tratar(req, res, u, json)) return;
     if (estudio.tratar(req, res, u, json)) return;
+    if (emails.tratar(req, res, u, json)) return;
     if (u.pathname === '/api/rotinas' && req.method === 'GET') return json(res, 200, { saude: rotinas.saude(), ultima: rotinas.estado() });
     // 23/11: o log de uma rotina sem entrar no container. ?job=retencao&dia=20261123&linhas=120 (dia padrão: hoje).
     if (u.pathname === '/api/rotinas/log' && req.method === 'GET') {
@@ -730,6 +736,8 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/chauffeur' || u.pathname === '/chauffeur/') { req.url = '/chauffeur/index.html'; }
   // Studio do Wanted Chauffeur: o painel do pacote de conteúdo do dia (a página do Julien é /studio/<dia>?t=, tratada acima).
   if (u.pathname === '/estudio' || u.pathname === '/estudio/') { req.url = '/estudio/index.html'; }
+  // Cliques dos e-mails enviados: o painel por destinatário e campanha (1/12).
+  if (u.pathname === '/emails' || u.pathname === '/emails/') { req.url = '/emails/index.html'; }
   // Wanted Chauffeur: a página pública de reserva (theworldkeys.com/ride faz rewrite para cá, ou ride.theworldkeys.com aponta direto).
   if (u.pathname === '/ride') { res.writeHead(301, { location: '/ride/' + u.search }); return res.end(); } // os caminhos do site são relativos
   if (u.pathname.startsWith('/ride/')) return serveSiteRide(u, res);

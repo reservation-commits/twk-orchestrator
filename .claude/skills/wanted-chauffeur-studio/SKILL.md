@@ -88,9 +88,10 @@ ordem e sem mais nada:
 
 Antes de entregar, rode `accroche` na primeira frase falada e `garde` na tela e na legenda; se bloquear, reescreva.
 Fontes das ideias: `docs/estrategia/wanted-chauffeur/` (roteiros, ideias e material do plano). O banco de 20 ideias
-para Toulouse prometido para 21/11 **ainda não existe**: enquanto faltar, improvise a partir dos pilares da semana e das
-cinco datas de `voix.md` (GTA 6 em 19/11, Game Night de 24/11, Marché de Noël do Capitole, Aeromart no MEETT, Stade
-Toulousain), sem inventar número, cliente ou história. Lugares de Toulouse reconhecidos pela ferramenta: Capitole,
+para Toulouse existe desde 30/11 em `banque-20-idees-toulouse-2026-11-30.md` (roteiro de 12 s, tela, fala, legenda e
+medida de cada uma): **comece por ele** e só improvise quando o pedido não couber em nenhuma das 20, a partir dos pilares
+da semana e das datas ainda válidas de `voix.md` (Marché de Noël do Capitole até 27/12, Stade Toulousain em 5/12 e
+26/12; a oferta da Aeromart foi cancelada em 29/11), sem inventar número, cliente ou história. Lugares de Toulouse reconhecidos pela ferramenta: Capitole,
 Blagnac, MEETT, Ernest-Wallon, Saint-Sernin, Pont-Neuf, quais de la Garonne, la Daurade, les Carmes, Saint-Cyprien,
 Jean-Jaurès, Matabiau, Compans-Caffarelli, Airbus, la Ville rose.
 
