@@ -1,6 +1,6 @@
 {
   "_doc": "Tabela de escalonamento do CLAUDE.md como código (08/10/2026). Cada política cobre UMA classe de ação. status=ativa é o que já foi aprovado em ADR; status=proposta é o que o fundador ainda não aprovou — o motor NUNCA aplica uma proposta: devolve requer_aprovacao_humana e nomeia a proposta que cobriria. As classes em CLASSES_SEMPRE_HUMANO (em avaliar.js) não aceitam política nenhuma. condicoes: atributo ausente = condição não atendida (falhar alto). orcamento_mensal = execuções por mês civil (Europe/Paris) acima das quais a decisão cai para requer_aprovacao_orquestrador.",
-  "versao": "2026-11-23",
+  "versao": "2026-11-24",
   "politicas": [
     {
       "id": "POL-001",
@@ -277,6 +277,76 @@
       },
       "desfazer": "reabrir à mão na Central (status aberta/pendente) ou deixar a vigia/analista reabrir; audit evento zelador_acoes",
       "orcamento_mensal": 2000
+    },
+    {
+      "id": "POL-011",
+      "classe": "casa_exige_telefone_cliente",
+      "status": "ativa",
+      "fundamento": "ADR-022 (2026-12-02) — Márlon: \"só quero que escale em caso jurídico ou de risco jurídico; qualquer outra questão é solucionável pelos agentes\"",
+      "decisao": "autonomo_com_log",
+      "condicoes": {
+        "reserva_identificada": true,
+        "casa_pediu_telefone": true,
+        "opt_out_consultado": true,
+        "opt_out_ativo": false,
+        "idioma_da_casa": true,
+        "passou_outbound_gate": true,
+        "juridico": false
+      },
+      "desfazer": "não há (telefone enviado à casa da própria reserva); registro em aria_outbound_log com motivo casa_exige_telefone",
+      "orcamento_mensal": 500
+    },
+    {
+      "id": "POL-012",
+      "classe": "ficha_da_reserva_a_casa_sem_link",
+      "status": "ativa",
+      "fundamento": "ADR-022 (2026-12-02) — Márlon: \"só quero que escale em caso jurídico ou de risco jurídico; qualquer outra questão é solucionável pelos agentes\"",
+      "decisao": "autonomo_com_log",
+      "condicoes": {
+        "reserva_identificada": true,
+        "casa_sem_link": true,
+        "opt_out_consultado": true,
+        "opt_out_ativo": false,
+        "idioma_da_casa": true,
+        "passou_outbound_gate": true,
+        "promete_prazo_de_terceiro": false
+      },
+      "desfazer": "não há (ficha enviada); correção = nova ficha pelo mesmo canal",
+      "orcamento_mensal": 1000
+    },
+    {
+      "id": "POL-013",
+      "classe": "resposta_da_casa_vira_desfecho_ao_cliente",
+      "status": "ativa",
+      "fundamento": "ADR-022 (2026-12-02) — Márlon: \"só quero que escale em caso jurídico ou de risco jurídico; qualquer outra questão é solucionável pelos agentes\"",
+      "decisao": "autonomo_com_log",
+      "condicoes": {
+        "reserva_identificada": true,
+        "resposta_da_casa_classificada": true,
+        "motivo_da_casa_citado": true,
+        "idioma_do_cliente": true,
+        "passou_outbound_gate": true,
+        "valor_ao_cliente_cents": {
+          "max": 0
+        },
+        "promete_prazo_de_terceiro": false,
+        "juridico": false
+      },
+      "desfazer": "não há (cliente avisado); o booking_status é da plataforma e não é escrito pela Aria; desfecho em aria_reservation_outcomes",
+      "orcamento_mensal": 3000
+    },
+    {
+      "id": "POL-014",
+      "classe": "escalacao_a_fila_humana",
+      "status": "ativa",
+      "fundamento": "ADR-022 (2026-12-02) — Márlon: \"só quero que escale em caso jurídico ou de risco jurídico; qualquer outra questão é solucionável pelos agentes\"",
+      "decisao": "requer_aprovacao_humana",
+      "condicoes": {
+        "juridico": true
+      },
+      "desfazer": "escalação encerrada com nota; o caso volta aos agentes",
+      "orcamento_mensal": 50,
+      "nota": "Só abre com juridico=true (tag JURIDICO). Qualquer escalação sem esse atributo é violação desta política, não uma decisão."
     }
   ]
 }

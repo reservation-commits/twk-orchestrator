@@ -95,6 +95,19 @@ const CHECAGENS = [
     const ok = seq && silencio && pol && guard;
     return { ok, detalhe: ok ? 'porta antes do compromisso; silêncio = decisão; POL-008/009 ativas; Guardião --autonomo e casa_whatsapp' : `porta_antes_compromisso=${seq} silencio=${silencio} politicas=${pol} guardiao=${guard}` };
   } },
+  { id: 'A18_adr022_so_juridico', sev: 'hard', regra: 'ADR-022: toda escalação passa por decidirEscalacao; só JURIDICO/PAGAMENTO abrem fila humana; ficha à casa e recusa com motivo existem; POL-011..014 ativas', run: (raiz) => {
+    const regra = ler(raiz, 'Agente de Suporte e Concierge/src/escalacaoRegra.ts') || '';
+    const db = ler(raiz, 'Agente de Suporte e Concierge/src/db.ts') || '';
+    const tools = ler(raiz, 'Agente de Suporte e Concierge/src/tools.ts') || '';
+    const humanas = /TAGS_HUMANAS = \["JURIDICO", "PAGAMENTO"\] as const/.test(regra) && /export function motivoJuridico/.test(regra);
+    const porta = (db.match(/decidirEscalacao\(/g) || []).length >= 3 && /INSERT INTO public\.aria_escalations[\s\S]{0,400}resolution_note/.test(db);
+    const ficha = /case "send_reservation_details_to_venue"/.test(tools) && /avisarClienteDaRecusa\(/.test(tools) && /include_phone === true/.test(tools);
+    const { carregarPoliticas } = require(path.join(raiz, 'orchestrator/politicas/avaliar.js'));
+    const cfg = carregarPoliticas(path.join(raiz, 'orchestrator/politicas/politicas.json'));
+    const pol = ['POL-011', 'POL-012', 'POL-013', 'POL-014'].every((id) => cfg.politicas.some((p) => p.id === id && p.status === 'ativa'));
+    const ok = humanas && porta && ficha && pol;
+    return { ok, detalhe: ok ? 'só JURIDICO/PAGAMENTO humanas; 3 inserções pela regra; ficha e recusa com motivo; POL-011..014 ativas' : `humanas=${humanas} porta=${porta} ficha=${ficha} politicas=${pol}` };
+  } },
   { id: 'A12_porta_recente', sev: 'soft', regra: 'Porta de Qualidade verde nos últimos 7 dias', run: (raiz) => {
     const p = JSON.parse(ler(raiz, 'orchestrator/state/porta-qualidade.json') || 'null'); if (!p) return { ok: false, detalhe: 'porta-qualidade.json ausente' };
     const idadeH = (Date.now() - new Date(p.rodou_em).getTime()) / 3600_000;
