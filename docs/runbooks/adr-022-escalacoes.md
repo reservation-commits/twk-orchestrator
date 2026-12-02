@@ -19,7 +19,7 @@ agentes, abertas fora da regra (anteriores ao ADR) e encerradas. O badge conta s
 
 ## Passo a passo (Easypanel, serviço da Aria)
 
-1. **Subir o zip da v28**: `Agente de Suporte e Concierge/aria_agent_whatsapp-2026-12-02-v28.zip`. Mesma composição do zip da v27
+1. **Subir o zip da v28**: `Agente de Suporte e Concierge/aria_agent_whatsapp-2026-12-02-v28.1.zip`. Mesma composição do zip da v27
    (fontes, `public/`, `package.json`, `tsconfig`, `Dockerfile`; sem `node_modules` nem `dist`).
 2. **Environment** — acrescentar:
    ```
@@ -27,7 +27,7 @@ agentes, abertas fora da regra (anteriores ao ADR) e encerradas. O badge conta s
    ```
    Opcionais: `CARTAO_EXIGIDO=humano` (volta o cartão exigido ao ADR-019). As variáveis da v27 (`TEAM_ALERT_*`) continuam
    valendo e entram na mesma rodada se ainda não estiverem lá (runbook `olheiro-instagram.md`, passo 3).
-3. **Deploy.** Pronto quando `/health` mostra `build: 2026-12-02-v28-adr022-agentes-resolvem`.
+3. **Deploy.** Pronto quando `/health` mostra `build: 2026-12-02-v28.1-adr022-sugestoes-abertas`.
 4. **Conferir a fila**: no painel, aba Escalações, o grupo « Para uma pessoa » deve estar vazio ou só com JURIDICO/PAGAMENTO; os
    casos de remoção (Kitchen6) ficam em « Casos em execução pelos agentes ». Se algo antigo ainda aparecer em « Abertas fora da
    regra », o botão « Encerrar todas as abertas » resolve (admin).
