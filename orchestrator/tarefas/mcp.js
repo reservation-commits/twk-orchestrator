@@ -17,7 +17,7 @@
  */
 const VERSOES = ['2025-06-18', '2025-11-25', '2025-03-26', '2024-11-05'];
 
-function criar({ db, store, planejador, sugestoesAtuais, assumirSugestao, auditar, build, instagram = null }) {
+function criar({ db, store, planejador, sugestoesAtuais, assumirSugestao, auditar, build, instagram = null, avisador = null }) {
   const PESSOAS = Object.keys(store.PESSOAS);
   const nomeDe = (id) => store.PESSOAS[id] || id;
   const fmtData = (d) => (d ? d.split('-').reverse().join('/') : 'sem prazo');
@@ -45,6 +45,8 @@ function criar({ db, store, planejador, sugestoesAtuais, assumirSugestao, audita
   ];
 
   const INSTRUCOES = `COMPASSO Tarefas é o quadro de tarefas da The World Keys para Márlon, Lucas e Julien. Toda tarefa precisa de um dono entre os três: se a pessoa não disse quem assume, pergunte antes de criar. Só informe prazo (vence_em) quando a pessoa o deu; nunca invente datas. Escreva títulos começando por verbo e etapas concretas, na ordem de execução, em português. Seja claro e explicativo: quem lê o card pode não conhecer termos técnicos, então cada etapa diz em palavras simples o que fazer, onde e como saber que ficou pronto; sigla, nome de sistema ou de tabela só com a explicação ao lado. O card existe para facilitar o entendimento e a execução. Nada aqui envia mensagens para fora: criar um card não avisa ninguém. Depois de criar ou mudar algo, responda com o id do card.${instagram ? ` ${instagram.INSTRUCOES}` : ''}`;
+  // 1.3.0: avisos no WhatsApp da própria pessoa (o dia às 8:00 AM, card passado, menção) — ligar ou desligar pelo chat.
+  if (avisador) FERRAMENTAS.push({ name: 'avisos_whatsapp', title: 'Avisos no WhatsApp', annotations: { ...ESCRITA, idempotentHint: true }, description: 'Liga ou desliga, para a pessoa que está falando, os avisos do COMPASSO no WhatsApp (o dia às 8:00 AM de Paris, card passado a ela, menção). Sem "ligado", só mostra como está. Só mensagens à equipe; nunca a clientes ou casas.', inputSchema: { type: 'object', properties: { ligado: { type: 'boolean', description: 'true liga, false desliga; omitido = consultar' } }, additionalProperties: false } });
   // Instagram do @wantedchauffeur (14/11): ferramentas de leitura vindas da Central, no mesmo conector.
   if (instagram) FERRAMENTAS.push(...instagram.FERRAMENTAS);
 
@@ -52,6 +54,13 @@ function criar({ db, store, planejador, sugestoesAtuais, assumirSugestao, audita
     if (instagram && instagram.nomes.has(nome)) return instagram.executar(nome, a);
     const quem = `${ident.id} via Claude`;
     const origem = { tipo: 'mcp', ref: ident.cliente || '' };
+    if (nome === 'avisos_whatsapp') {
+      if (!avisador) return { erro: 'Avisos não disponíveis neste servidor.' };
+      if (!PESSOAS.includes(ident.id)) return { erro: 'Os avisos são por pessoa da equipe (marlon, lucas ou julien); o admin não recebe.' };
+      const p = typeof a.ligado === 'boolean' ? avisador.definir(ident.id, a.ligado, quem) : avisador.preferencia(ident.id);
+      const texto = !p.canal_ligado ? `Avisos no WhatsApp ainda não ligados no servidor (${p.motivo}).` : `Avisos no WhatsApp para ${nomeDe(ident.id)}: ${p.ligado ? `ligados (o dia às ${p.hora}:00 de Paris, card passado, menção)` : 'desligados'}.`;
+      return { texto, dados: p };
+    }
     if (nome === 'resumo') {
       const t = await db.listar({ arquivadas: 'todas' }); const r = store.resumo(t);
       const pp = PESSOAS.map((p) => `${nomeDe(p)}: ${r.por_pessoa[p].abertas} abertas${r.por_pessoa[p].atrasadas ? `, ${r.por_pessoa[p].atrasadas} atrasadas` : ''}`).join(' · ');

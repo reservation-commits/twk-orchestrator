@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toulouse em cinco degraus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Source+Sans+3:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Página escura única, como o site /ride: um plano de noite. Acentos da marca só em rótulos e números. */
+  --bg:#0f0d14; --panel:#17141f; --line:#2a2535;
+  --ink:#ece7f2; --muted:#a79fb6;
+  --violet:#8b6cf0; --rose:#f06aa8; --sky:#6fd3ff; --gold:#e6c87a;
+  --ok:#5ecf8a; --warn:#f0b35a;
+  --display:"Barlow Condensed","Arial Narrow",Impact,sans-serif;
+  --body:"Source Sans 3","Segoe UI",Helvetica,Arial,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.5}
+a{color:var(--sky)}
+.wrap{max-width:900px;margin:0 auto;padding:40px 20px 80px}
+header{display:grid;gap:14px;padding-bottom:28px;border-bottom:1px solid var(--line)}
+.eyebrow{font-family:var(--display);font-weight:600;letter-spacing:.12em;text-transform:uppercase;font-size:14px;color:var(--rose)}
+h1{font-family:var(--display);font-weight:700;font-size:clamp(40px,7vw,64px);line-height:.95;margin:0;text-wrap:balance}
+h1 span{color:var(--violet)}
+.lead{font-size:20px;color:var(--muted);max-width:62ch;margin:0}
+.tags{display:flex;flex-wrap:wrap;gap:8px}
+.tag{font-size:13px;padding:3px 10px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.tag b{color:var(--ink);font-weight:600}
+h2{font-family:var(--display);font-weight:700;font-size:34px;line-height:1;margin:48px 0 14px;text-wrap:balance}
+h2 small{display:block;font-family:var(--body);font-weight:400;font-size:15px;color:var(--muted);letter-spacing:0;margin-top:6px}
+h3{font-family:var(--display);font-weight:600;font-size:22px;margin:26px 0 8px;color:var(--sky)}
+p{margin:0 0 12px;max-width:68ch}
+ul,ol{margin:0 0 12px;padding-left:22px;max-width:68ch}
+li{margin-bottom:6px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:18px 20px;margin:14px 0}
+.motor{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:14px 0}
+.motor .panel{margin:0}
+.motor .n{font-family:var(--display);font-size:30px;color:var(--rose);line-height:1}
+.motor p{font-size:15px;margin:6px 0 0;color:var(--muted)}
+.motor b{color:var(--ink)}
+.degrau{border-left:4px solid var(--violet);padding-left:18px;margin-top:40px}
+.degrau.d1{border-color:var(--sky)} .degrau.d2{border-color:var(--rose)} .degrau.d3{border-color:var(--gold)} .degrau.d4{border-color:var(--ok)}
+.gate{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}
+.gate .panel{margin:0}
+.gate .k{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);font-family:var(--display);font-weight:600}
+.gate .v{font-size:19px;font-weight:600;margin-top:4px}
+.ex{background:#120f1b;border:1px dashed var(--line);border-radius:8px;padding:16px 18px;margin:14px 0}
+.ex .k{font-family:var(--display);font-weight:600;letter-spacing:.1em;text-transform:uppercase;font-size:12px;color:var(--gold)}
+.ex p{margin-top:6px}
+.bubble{display:inline-block;background:#1f3a2a;color:#d7f5e2;border-radius:14px 14px 14px 4px;padding:8px 12px;margin:6px 0;max-width:60ch;font-size:15px}
+.bubble.me{background:#2b2342;color:#efe9ff;border-radius:14px 14px 4px 14px}
+.tbl{overflow-x:auto;margin:12px 0}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:var(--display);font-weight:600;letter-spacing:.06em;text-transform:uppercase;font-size:13px;color:var(--muted)}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.lab{font-size:12px;font-weight:600;letter-spacing:.08em;padding:1px 6px;border-radius:3px;vertical-align:middle}
+.fato{background:#163a2a;color:#9be3b8}
+.prop{background:#3a2a16;color:#f0cf8a}
+.lac{background:#3a1626;color:#f5a2c3}
+.risco{counter-reset:r}
+.risco .panel{display:grid;grid-template-columns:44px 1fr;gap:12px}
+.risco .n{font-family:var(--display);font-size:30px;color:var(--warn);line-height:1}
+.risco p{margin:0}
+.risco b{color:var(--ink)}
+.rules{font-size:15px;color:var(--muted)}
+footer{margin-top:50px;padding-top:18px;border-top:1px solid var(--line);font-size:14px;color:var(--muted)}
+:focus-visible{outline:2px solid var(--sky);outline-offset:2px}
+@media (max-width:560px){.gate{grid-template-columns:1fr}.wrap{padding:28px 16px 60px}}
+@media (prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="eyebrow">Wanted Chauffeur · The World Keys · 06/12/2026</div>
+  <h1>Toulouse em <span>cinco degraus</span></h1>
+  <p class="lead">Um carro, um motorista, cinco preços aprovados. O plano cresce por degraus: cada um tem uma meta contada em corridas pagas, e só o resultado medido abre o seguinte. Nada custa dinheiro antes de o degrau anterior ter pago.</p>
+  <div class="tags">
+    <span class="tag"><span class="lab fato">FATO</span> verificado ou decidido pelo fundador</span>
+    <span class="tag"><span class="lab prop">PROPOSTA</span> minha, espera o sim</span>
+    <span class="tag"><span class="lab lac">LACUNA</span> a conferir</span>
+  </div>
+</header>
+
+<h2>O que é « infalível » aqui<small>Nenhuma aposta acerta sempre. O motor, sim.</small></h2>
+<div class="motor">
+  <div class="panel"><div class="n">1</div><p><b>Toda corrida tem código de origem</b> (WTD-porta-XXXX, já gravado). Em 30 dias sabemos qual porta paga.</p></div>
+  <div class="panel"><div class="n">2</div><p><b>Nenhum euro antes da prova.</b> Anúncio, cartão, chip, segundo carro: cada um tem o número que destrava.</p></div>
+  <div class="panel"><div class="n">3</div><p><b>Segunda, 10 minutos, 5 números:</b> corridas pagas, euros, « c'est combien ? », recusas por agenda, seguidores novos.</p></div>
+  <div class="panel"><div class="n">4</div><p><b>Porta que não produz em 30 dias é trocada.</b> Porta que produz recebe o dobro de atenção.</p></div>
+</div>
+<p>É o que uma agência cobraria caro para montar. O nosso já está construído: página de reserva com agenda, aviso ao Julien, confirmação e lembrete ao cliente pela Meta, estúdio diário de conteúdo, leitor do Instagram, rastreio de cliques do e-mail, carta aos hotéis aprovada. Falta ligar e vender.</p>
+
+<h2>Onde estamos<small><span class="lab fato">FATO</span> em 06/12</small></h2>
+<div class="tbl"><table>
+<tr><th>Peça</th><th>Estado</th></tr>
+<tr><td>Carro, Julien, carta VTC, empresa</td><td>prontos, em Toulouse</td></tr>
+<tr><td>Preços</td><td>Transfer 80 € · Mise à disposition 90 €/h (mín. 2 h) · Night Ride 250 € · Game Night 350 € · Soirée 390 € + jantar. Por carro, até 6</td></tr>
+<tr><td>Carta aos hotéis</td><td>4 enviadas em 30/11 (Cour des Consuls, Grand Hôtel de l'Opéra, Grand Balcon, Mama Shelter). FirstName pendente. 10 % ao concierge por corrida</td></tr>
+<tr><td>Página /ride</td><td>corrigida no repositório; <b>só na prévia da Central</b>; ride.theworldkeys.com sem DNS; link da bio ainda é o wa.me do Julien</td></tr>
+<tr><td>Número da marca</td><td>o do Julien até o chip chegar</td></tr>
+<tr><td>Estúdio Viral</td><td>um pacote por dia desde 20/11; <b>o Julien não recebe o link</b> (variáveis no Easypanel)</td></tr>
+<tr><td>Olheiro do Instagram</td><td>construído, desligado</td></tr>
+<tr><td>Corridas com código</td><td><b>zero</b>. Corridas privadas do Julien fora do sistema: <span class="lab lac">LACUNA</span></td></tr>
+</table></div>
+<p>Tradução: a fábrica está montada e a loja está com a porta fechada. O Degrau 0 é abrir a porta.</p>
+
+<section class="degrau d0">
+<h2>Degrau 0 · Abrir a porta<small>6 a 31 de dezembro · custo 0 €</small></h2>
+<div class="gate">
+  <div class="panel"><div class="k">Meta</div><div class="v">10 corridas pagas com código até 10/01, ou 2.500 €</div></div>
+  <div class="panel"><div class="k">Destrava</div><div class="v">o Degrau 1</div></div>
+</div>
+<div class="tbl"><table>
+<tr><th>Quem</th><th>O quê</th><th>Pronto quando</th></tr>
+<tr><td>Fundador</td><td>Variáveis no Easypanel e Deploy da Central</td><td>o Julien recebe o primeiro link do Estúdio</td></tr>
+<tr><td>Lucas / dev</td><td>DNS de ride.theworldkeys.com</td><td>a página abre no celular fora da Central</td></tr>
+<tr><td>Márlon</td><td>Link da bio e do e-mail para a /ride; telefonema aos 4 hotéis; e-mail ao FirstName; aviso da Noël Ride</td><td>cada hotel com uma linha: respondeu / pediu / silêncio</td></tr>
+<tr><td>Julien</td><td>Cartão com QR nas 5 recepções; 1 Reel por dia às 7:00 PM; WhatsApp com nome, hora e valor</td><td>7 Reels publicados, cada pedido com código</td></tr>
+<tr><td>Márlon</td><td>Perfil Google Business « Wanted Chauffeur · chauffeur privé Toulouse », 5 preços, fotos, link</td><td>aparece em « chauffeur privé Toulouse » no Maps</td></tr>
+</table></div>
+<p><b>Por que o Google antes de qualquer anúncio.</b> Quem procura « chauffeur privé Toulouse » às 11 da noite está com o cartão na mão. É de graça e cada corrida vira uma avaliação com o nome da cidade. É a porta que trabalha enquanto o Julien dirige.</p>
+<h3>Três datas de dezembro que vendem sozinhas</h3>
+<ul>
+<li>Marché de Noël do Capitole até 27/12 → <b>Noël Ride</b>, 250 € o carro, 42 € por pessoa a 6. Peças prontas.</li>
+<li>Stade Toulousain × Toulon, 26/12 → <b>Match Day</b>, 90 €/h, mín. 2 h. Vídeo pronto.</li>
+<li><b>Réveillon 31/12</b> → Night Ride das 10:00 PM à 1:00 AM. <span class="lab prop">PROPOSTA</span> 600 € por 3 h, 100 € por pessoa a 6.</li>
+</ul>
+<div class="ex"><div class="k">Exemplo · a primeira corrida</div>
+<p>Quinta 18/12, 6:40 PM. A recepção do Grand Balcon escreve:</p>
+<div class="bubble">Bonsoir, une famille de 5 voudrait la Noël Ride ce soir vers 9:00 PM, au nom de Mme Lefèvre.</div><br>
+<div class="bubble me">Confirmé : Noël Ride, 9:00 PM devant l'hôtel, au nom de Mme Lefèvre, 250 € la voiture. Référence WTD-H-7K2M.</div>
+<p>O Julien registra no painel com origem H. Segunda-feira a planilha mostra: 1 corrida, 250 €, porta hotel, 25 € ao Grand Balcon. É a primeira linha de um negócio.</p></div>
+<p><b>Bon cadeau de Noël</b> <span class="lab prop">PROPOSTA</span>: um « bon » Game Night ou Noël Ride vendido antes do Natal, pago por link Stripe. Vende em dezembro o que o Julien só dirige em janeiro, o mês mais frio. Validade 6 meses, nome de quem embarca no bon.</p>
+<p><b>Se não bater:</b> não paramos, diagnosticamos por porta. 20 vídeos e zero « c'est combien ? » → o Estúdio troca o pilar. 5 hotéis e zero pedido → telefone, e o Julien visita a recepção com o carro na porta. Zero busca no Google → fotos e avaliações.</p>
+</section>
+
+<section class="degrau d1">
+<h2>Degrau 1 · Uma corrida por dia<small>janeiro e fevereiro de 2027 · custo ≤ 150 €</small></h2>
+<div class="gate">
+  <div class="panel"><div class="k">Meta</div><div class="v">30 corridas/mês, dois meses seguidos, duas portas produzindo</div></div>
+  <div class="panel"><div class="k">Destrava</div><div class="v">5 €/dia no Reel campeão · 200 cartões A6 · chip da marca</div></div>
+</div>
+<p>Janeiro e fevereiro são os meses mais fracos para noite e turismo. É de propósito: construímos as portas que não dependem da estação.</p>
+<h3>Porta 1 · Redes</h3>
+<p>1 Reel por dia, Trial Reels para formato novo, o mesmo vídeo no TikTok (o Julien cria a conta; nós escrevemos a bio). Olheiro ligado: toda segunda sabemos quais 3 Reels trouxeram pedidos. Prova em duas semanas: repetir os 2 formatos com mais « c'est combien ? », cortar o que não deu nenhum.</p>
+<h3>Porta 2 · Hotéis, de 5 para 15</h3>
+<p>Mesma carta aprovada, um por um, cada mensagem aprovada pelo fundador. Alvos <span class="lab lac">LACUNA</span> de contatos: Albert 1er, des Beaux-Arts, Crowne Plaza, Garonne, Mercure Wilson, Novotel Compans-Caffarelli, de Brienne, Innes, NH Toulouse Airport, Le Capitole. Nos de aeroporto a oferta é o Transfer de 80 €: vendemos o carro, não o trajeto (6 lugares, bagagem, pancarta com o nome).</p>
+<h3>Porta 3 · Restaurantes das Carmes e Victor Hugo</h3>
+<p>Cinco casas recebem um cartão para a mesa: « Après le dîner, la voiture attend dehors. » É a Soirée (390 € + jantar) e a única porta em que a The World Keys entra com o que já sabe fazer: reservar a mesa. <span class="lab lac">LACUNA</span>: quantas casas de Toulouse estão no catálogo e confirmam pedidos.</p>
+<h3>Porta 4 · Contas de empresa</h3>
+<p>Três contas-piloto com fatura mensal: uma agência de eventos, um hotel de negócios de Blagnac que recebe fornecedores do setor aeronáutico, uma empresa que traz visitantes toda semana. Transfer 80 € e Mise à disposition 90 €/h, nome do passageiro em cada corrida. <span class="lab prop">PROPOSTA</span>: conta de empresa paga depois da corrida; avulso paga no dia.</p>
+<h3>Porta 5 · Grupos</h3>
+<p>Toulouse é cidade universitária (mais de 100 mil estudantes, <span class="lab lac">LACUNA</span> o número exato). A Game Night é o único produto da cidade para 6 amigos com PS5 em movimento: aniversário, EVG/EVJF, fim de prova. Um carrossel « Combien à six ? » por semana e resposta pronta com os 3 horários livres da agenda.</p>
+<p><b>Data do degrau:</b> Saint-Valentin, 14/02 → Night Ride a dois, mesmo preço. Peça sai em 1/02.</p>
+<div class="ex"><div class="k">Exemplo · uma semana boa de fevereiro</div>
+<p>Segunda: Transfer Blagnac → Cour des Consuls, 80 €, origem H. Terça: nada. Quarta: Game Night de aniversário vinda do Reel « Qui joue en premier ? », 350 €, origem I. Quinta: Mise à disposition 3 h para uma agência em Colomiers, 270 €, origem E. Sexta: Night Ride de casal, 250 €, origem G (Google). Sábado: Soirée aos Carmes com mesa reservada pela TWK, 390 €, origem R. Domingo: Transfer de volta, 80 €.</p>
+<p><b>Sete dias, 6 corridas, 1.420 €, cinco portas diferentes.</b> Isso é « uma por dia ».</p></div>
+</section>
+
+<section class="degrau d2">
+<h2>Degrau 2 · Carro cheio<small>março a junho de 2027 · custo ≤ 300 €/mês</small></h2>
+<div class="gate">
+  <div class="panel"><div class="k">Meta</div><div class="v">60 corridas/mês e ≥ 15 pedidos/mês recusados por agenda</div></div>
+  <div class="panel"><div class="k">Destrava</div><div class="v">o segundo carro, pela conta, não pela vontade</div></div>
+</div>
+<p>O segundo número é o importante. Carro cheio não é o fim: é a prova de que existe demanda para o segundo. A agenda já recusa sozinha quando o horário está tomado e registra o pedido como perdido por agenda. É esse contador que decide o Degrau 3.</p>
+<ul>
+<li><b>A Aria atende o WhatsApp do Wanted em primeira linha</b> <span class="lab prop">PROPOSTA</span>: preço, horários livres, como funciona a bordo, em francês e inglês, pela mesma porta de saída que ela já usa. O pedido cai na reserva; o Julien só confirma pelo link. Hoje o gargalo das 7:00 PM é o Julien responder enquanto dirige.</li>
+<li><b>Congressos</b> do MEETT e do Pierre Baudis: lotes de Transfer e Mise à disposition para palestrantes, fatura única. <span class="lab lac">LACUNA</span>: calendário 2027.</li>
+<li><b>Casamentos</b> (maio a setembro): carro dos noivos e navette dos convidados, devis a 90 €/h. Um Reel por mês com o carro de portas abertas diante de uma igreja, sem casal.</li>
+<li><b>Marketplaces de experiência</b> <span class="lab prop">PROPOSTA</span>: listar a Game Night. Custa comissão por venda (20 a 25 %), nunca fixo. Vale se o custo por corrida ficar abaixo do do Instagram.</li>
+<li><b>Parrainage</b> <span class="lab prop">PROPOSTA</span>, é valor a cliente: quem indica ganha 10 % na próxima corrida. O código do cliente já existe.</li>
+<li><b>Verão:</b> Fête de la musique 21/06, Rio Loco, finais do Top 14 (conferir datas).</li>
+</ul>
+<div class="ex"><div class="k">Exemplo · um sábado cheio em maio</div>
+<p>10:00 AM transfer de casamento, 80 €. 2:00 PM Mise à disposition 3 h com os noivos para fotos, 270 €. 7:00 PM Soirée para 6 aos Carmes, 390 €. 11:00 PM pedido de Night Ride recusado: agenda tomada, registrado como perdido.</p>
+<p><b>Dia: 740 €, uma recusa contada.</b> Vinte sábados assim e o segundo carro deixa de ser sonho e vira conta.</p></div>
+</section>
+
+<section class="degrau d3">
+<h2>Degrau 3 · Segundo carro<small>quando o contador mandar · previsão 2.º semestre de 2027</small></h2>
+<div class="gate">
+  <div class="panel"><div class="k">Conta que decide</div><div class="v">recusas do mês × ticket médio ≥ custo mensal do 2.º carro</div></div>
+  <div class="panel"><div class="k">Meta</div><div class="v">100 corridas/mês com dois carros, por três meses</div></div>
+</div>
+<ul>
+<li><b>Dois modelos de motorista</b>, decisão jurídica antes de qualquer anúncio: funcionário da SAS (simples, fatura única) ou VTC parceiro sob a marca, o que transforma a TWK em centrale de réservation (declaração anual à DGITM).</li>
+<li><b>Divisão de produto:</b> carro 1 fica com a noite (Game Night, Night Ride, Soirée), carro 2 com o dia (Transfer, Mise à disposition, empresas). Não competem pela mesma hora.</li>
+<li>Tudo o que o Degrau 0 ligou já serve ao segundo carro sem novo código.</li>
+</ul>
+</section>
+
+<section class="degrau d4">
+<h2>Degrau 4 · Segunda cidade<small>2028 · onde moram os milhões</small></h2>
+<div class="gate">
+  <div class="panel"><div class="k">Destravado por</div><div class="v">dois carros a 100 corridas/mês por três meses</div></div>
+  <div class="panel"><div class="k">Meta</div><div class="v">o mesmo motor numa segunda cidade, sem refazer nada</div></div>
+</div>
+<p>O que a The World Keys tem de valioso não é o carro: é o motor. Página com agenda, confirmação pela Meta, estúdio que aprende com a conta, carta aos hotéis, Aria, contador de origem. Isso se replica por cidade em dias.</p>
+<ul>
+<li><b>Modelo</b> <span class="lab prop">PROPOSTA</span>: em cada cidade, um motorista-CEO local com o próprio carro, sob a marca e o motor da TWK. A TWK vende, confirma, faz o conteúdo e cuida dos hotéis; fica com 20 a 25 % de cada corrida (take rate padrão do mercado, verificado em 08/10).</li>
+<li><b>Critério de cidade:</b> aeroporto com voos de negócios, hotéis 4 e 5 estrelas no centro, estádio ou arena, universidade grande, noite a pé. Bordeaux primeiro; depois Montpellier e Lyon. <span class="lab lac">LACUNA</span>: tudo por verificar.</li>
+<li><b>A conta, como hipótese declarada:</b> 10 cidades × 2 carros × 60 corridas × 150 € de ticket médio = <b>2,16 M€ por ano de volume</b>, dos quais 20 a 25 % ficam com a TWK. Não é meta; é o tamanho do que o motor permite se cada degrau bater. Ninguém promete esse valor antes do Degrau 3 fechar.</li>
+</ul>
+</section>
+
+<h2>A conta por degrau<small>exemplo com os preços aprovados, não meta de caixa</small></h2>
+<div class="tbl"><table>
+<tr><th>Degrau</th><th>Período</th><th class="num">Corridas/mês</th><th class="num">Faturamento/mês</th><th>Gasto novo</th></tr>
+<tr><td>0</td><td>dez/26</td><td class="num">10 no total</td><td class="num">2.500 €</td><td>0 €</td></tr>
+<tr><td>1</td><td>jan–fev/27</td><td class="num">30</td><td class="num">4.500 a 5.500 €</td><td>≤ 150 €</td></tr>
+<tr><td>2</td><td>mar–jun/27</td><td class="num">60</td><td class="num">9.000 a 11.000 €</td><td>≤ 300 €/mês</td></tr>
+<tr><td>3</td><td>2.º sem/27</td><td class="num">100 (2 carros)</td><td class="num">15.000 a 18.000 €</td><td>2.º carro, pago pelas recusas</td></tr>
+<tr><td>4</td><td>2028</td><td class="num">60 por carro e cidade</td><td class="num">2,16 M€/ano a 10 cidades</td><td>motorista-CEO local</td></tr>
+</table></div>
+<p class="rules">Fixo do Julien e da empresa não está aqui (<span class="lab lac">LACUNA</span> para Toulouse). A planilha de margem é tarefa do Atlas quando houver 30 corridas registradas.</p>
+
+<h2>Calendário de demanda<small>conferir cada data na véspera</small></h2>
+<div class="tbl"><table>
+<tr><th>Quando</th><th>O quê</th><th>Produto</th><th>Peça</th></tr>
+<tr><td>até 27/12</td><td>Marché de Noël do Capitole</td><td>Noël Ride 250 €</td><td>pronta</td></tr>
+<tr><td>26/12</td><td>Stade Toulousain × Toulon</td><td>Match Day 90 €/h</td><td>pronta</td></tr>
+<tr><td>31/12</td><td>Réveillon</td><td>Night Ride especial</td><td>a escrever</td></tr>
+<tr><td>jan–jun</td><td>Top 14 e Champions Cup em casa</td><td>Match Day</td><td>1 Reel por jogo</td></tr>
+<tr><td>14/02</td><td>Saint-Valentin</td><td>Night Ride a dois</td><td>a escrever em 1/02</td></tr>
+<tr><td>mar–jun</td><td>congressos MEETT e Pierre Baudis</td><td>Transfer em lote</td><td>carta ao organizador</td></tr>
+<tr><td>mai–set</td><td>casamentos</td><td>devis 90 €/h</td><td>1 Reel/mês</td></tr>
+<tr><td>21/06</td><td>Fête de la musique</td><td>Night Ride</td><td>a escrever</td></tr>
+<tr><td>set</td><td>rentrée estudantil</td><td>Game Night</td><td>carrossel « Combien à six ? »</td></tr>
+<tr><td>nov–dez/27</td><td>Toulouse Game Show e Marché de Noël</td><td>Game Night, Noël Ride</td><td>repetir 2026 com números</td></tr>
+</table></div>
+
+<h2>Cinco riscos que matam o plano<small>e o antídoto de cada um</small></h2>
+<div class="risco">
+<div class="panel"><div class="n">1</div><p><b>Uma pessoa faz tudo.</b> Antídoto: o Estúdio entrega o vídeo pronto para filmar, a Aria assume o WhatsApp no Degrau 2, a agenda recusa sozinha. O Julien só dirige, filma 12 segundos e confirma por link.</p></div>
+<div class="panel"><div class="n">2</div><p><b>A página fora do ar.</b> Dezoito legendas dizem « lien en bio » e o link ainda é um wa.me sem código. Antídoto: DNS e Deploy são a primeira linha do Degrau 0.</p></div>
+<div class="panel"><div class="n">3</div><p><b>Janeiro vazio.</b> Antídoto: bon cadeau vendido em dezembro, contas de empresa e Transfer de aeroporto, que não têm estação.</p></div>
+<div class="panel"><div class="n">4</div><p><b>Silêncio dos hotéis.</b> Antídoto: telefone no dia seguinte, cartão na recepção pelo Julien, 10 % pagos corrida a corrida e mostrados na primeira fatura.</p></div>
+<div class="panel"><div class="n">5</div><p><b>Dependência de uma rede.</b> Antídoto: cinco portas desde o Degrau 1; nenhuma passa de 50 % das corridas sem que as outras cresçam.</p></div>
+</div>
+<p class="rules">Regras que valem em toda peça: nunca prometer prazo de resposta; nome de quem embarca em toda reserva; LEDs só com o carro parado; nunca o nome do jogo; nenhuma compra de seguidor; hora em AM/PM; reembolso, desconto ou cortesia é sempre decisão do fundador.</p>
+
+<h2>Decisões suas<small>fundador</small></h2>
+<div class="tbl"><table>
+<tr><th>#</th><th>Decisão</th><th>Degrau</th><th>Recomendação</th></tr>
+<tr><td>1</td><td>Variáveis no Easypanel + Deploy da Central</td><td>0</td><td>esta semana; sem isso nada é medido</td></tr>
+<tr><td>2</td><td>DNS de ride.theworldkeys.com (Lucas/dev)</td><td>0</td><td>esta semana</td></tr>
+<tr><td>3</td><td>Bon cadeau de Noël pago por link Stripe</td><td>0</td><td>sim, validade 6 meses</td></tr>
+<tr><td>4</td><td>Preço do Réveillon</td><td>0</td><td>600 € por 3 h (proposta)</td></tr>
+<tr><td>5</td><td>Perfil Google Business em nome do Julien</td><td>0</td><td>sim, com os 5 preços</td></tr>
+<tr><td>6</td><td>Conta de empresa paga depois da corrida</td><td>1</td><td>sim, só com fatura mensal</td></tr>
+<tr><td>7</td><td>Conta TikTok criada pelo Julien</td><td>1</td><td>sim, mesmo vídeo</td></tr>
+<tr><td>8</td><td>Aria na primeira linha do WhatsApp do Wanted</td><td>2</td><td>sim</td></tr>
+<tr><td>9</td><td>Parrainage 10 % (valor a cliente)</td><td>2</td><td>sim, após 30 corridas/mês</td></tr>
+<tr><td>10</td><td>Marketplaces de experiência</td><td>2</td><td>testar uma, 60 dias</td></tr>
+<tr><td>11</td><td>Funcionário ou VTC parceiro no 2.º carro</td><td>3</td><td>advogado antes</td></tr>
+<tr><td>12</td><td>Modelo de cidade (motorista-CEO sob a marca)</td><td>4</td><td>só depois do Degrau 3</td></tr>
+</table></div>
+
+<footer>Fonte dos números: preços e decisões do fundador (16/11 e 30/11), reservas.js e agenda.js para corridas e recusas, Olheiro para seguidores, premissa de 08/10 para take rate e jurídico. Nada deste plano foi enviado nem publicado. Versão em Markdown: docs/estrategia/wanted-chauffeur/plano-vendas-progressivo-toulouse-2026-12-06.md</footer>
+</div>
+</body>
+</html>

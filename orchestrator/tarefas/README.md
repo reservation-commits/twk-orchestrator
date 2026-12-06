@@ -52,6 +52,7 @@ Serviço próprio. **Build Path `/orchestrator`, Dockerfile `tarefas/Dockerfile`
 | `CENTRAL_STATE_DIR`, `COMPROMISSOS_PATH` | não | reserva: onde ler os mesmos arquivos do disco quando não há `CENTER_URL` ou a API falhou |
 | `TAREFAS_MARCO_ZERO` | não | **marco zero** (`AAAA-MM-DD`, decisão do fundador em 03/11): sinais nascidos antes da data não viram sugestão. O registro de origem não é tocado |
 | `TAREFAS_URL` | recomendada | endereço público, usado como *issuer* do OAuth do conector MCP |
+| `TAREFAS_AVISO` | não | `on` liga os **avisos à equipe no WhatsApp** (1.3.0, 4/12/2026): o dia de cada pessoa às `TAREFAS_AVISO_HORA` (padrão 8, hora de Paris), card passado a alguém, menção em comentário. Exige `ARIA_URL` (endereço da Aria) e `ARIA_TEAM_ALERT_SECRET` (o `TEAM_ALERT_SECRET` da Aria). As pessoas precisam estar em `TEAM_ALERT_WHATSAPP` na Aria. `TAREFAS_AVISO_PESSOAS` limita a quem (padrão as três). Cada pessoa liga ou desliga os seus em Hoje › avisos ou pelo conector (`avisos_whatsapp`); a preferência fica em `state/avisos.json`. **Só mensagens à equipe, nunca a cliente ou casa**; o Julien recebe em francês |
 
 A DDL e o papel `twk_plan` exigem a frase do fundador (tabela de escalonamento). Até lá o serviço roda com o livro em arquivo.
 

@@ -26,7 +26,7 @@ const oauthMod = require('./oauth.js');
 const mcpMod = require('./mcp.js');
 const nucleo = store.nucleo;
 
-const BUILD = '1.2.1-etapa-modal-20261109';
+const BUILD = '1.3.0-avisos-equipe-20261204';
 const PORT = Number(process.env.PORT || 8790);
 const IS_PROD = process.env.NODE_ENV === 'production';
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
@@ -58,7 +58,9 @@ const TAREFAS_URL = String(process.env.TAREFAS_URL || '').replace(/\/+$/, '');
 const oauth = oauthMod.criar({ auth, stateDir: STATE_DIR, urlPublica: TAREFAS_URL, auditar, freio: freioLogin, ipDe });
 // Instagram do @wantedchauffeur: só quando a Central está ligada (CENTER_URL); sem ela, as ferramentas não aparecem.
 const instagramMcp = CENTER_URL ? require('./mcp-instagram.js').criar({ centerUrl: CENTER_URL, centerToken: CENTER_TOKEN }) : null;
-const mcp = mcpMod.criar({ db, store, planejador, sugestoesAtuais, assumirSugestao, auditar, build: BUILD, instagram: instagramMcp });
+// 1.3.0 (4/12/2026): avisos à EQUIPE pelo WhatsApp da Aria — o dia às 8:00 AM, card passado, menção. Nunca para fora da equipe.
+const avisador = require('./avisos.js').criarAvisador({ db, store, stateDir: STATE_DIR, auditar, log: console.log });
+const mcp = mcpMod.criar({ db, store, planejador, sugestoesAtuais, assumirSugestao, auditar, build: BUILD, instagram: instagramMcp, avisador });
 
 // ---------- util ----------
 function json(res, code, obj, extra) {
@@ -291,6 +293,13 @@ async function api(req, res, url) {
   const quem = sessao.id;
   const donoPadrao = store.PESSOAS[quem] ? quem : null; // admin não é dono de tarefa: precisa escolher alguém
 
+  // 1.3.0: a preferência de avisos no WhatsApp da própria pessoa (o admin não é pessoa da equipe: 404).
+  if (rota === '/api/avisos') {
+    if (!store.PESSOAS[quem]) return erro(res, 404, 'avisos são por pessoa da equipe');
+    if (req.method === 'GET') return json(res, 200, avisador.preferencia(quem));
+    if (req.method === 'PUT') { const b = await lerCorpo(req); return json(res, 200, avisador.definir(quem, b.ligado !== false, quem)); }
+    return erro(res, 405, 'GET ou PUT');
+  }
   if (rota === '/api/logout' && req.method === 'POST') { auditar({ tipo: 'logout', quem }); return json(res, 200, { ok: true }, { 'set-cookie': auth.cookieSair(seguro(req)) }); }
 
   // Trocar a senha: com a atual, sempre; na senha provisória, é a única coisa que o app deixa fazer.
@@ -443,7 +452,7 @@ async function atender(req, res) {
     const aviso = livroFatal || db.saude().recuperado || ignorados.length ? true : false;
     // Quantos logins existem já é público (a tela de entrada os lista); o número de ignorados deixa o defeito à vista sem login.
     // "modelo" diz só se o planejador tem modelo (ligado) ou usa o leitor de frases (heurística): não revela chave nem nome.
-    const publico = { ok: !livroFatal, build: BUILD, operacional: auth.operacional, alerta: aviso, logins: auth.usuarios.length, modelo: planejador.modeloLigado() ? 'ligado' : 'heurística', ...(ignorados.length ? { logins_ignorados: ignorados.length } : {}), mcp: { rota: '/mcp', ferramentas: mcp.FERRAMENTAS.length } };
+    const publico = { ok: !livroFatal, build: BUILD, operacional: auth.operacional, alerta: aviso, logins: auth.usuarios.length, modelo: planejador.modeloLigado() ? 'ligado' : 'heurística', ...avisador.saude(), ...(ignorados.length ? { logins_ignorados: ignorados.length } : {}), mcp: { rota: '/mcp', ferramentas: mcp.FERRAMENTAS.length } };
     if (!chaveCentralOk(req) && !auth.sessaoDe(req)) return json(res, livroFatal ? 503 : 200, publico);
     return json(res, livroFatal ? 503 : 200, { ...publico, usuarios_ignorados: ignorados, motor: db.motor, modelo: planejador.modeloLigado() ? 'ligado' : 'heurística', fuso: store.FUSO, conexoes_ao_vivo: conexoes.size, leitura: { central: CENTER_URL ? 'api' : 'arquivo', banco: !!process.env.DATABASE_URL_RO, marco_zero: MARCO_ZERO }, mcp: { rota: '/mcp', issuer: TAREFAS_URL || 'derivado do host', ferramentas: mcp.FERRAMENTAS.length }, durabilidade: durabilidade() });
   }
@@ -490,6 +499,14 @@ function iniciar() {
       if (d.aviso) console.error('[tarefas] AVISO:', d.aviso);
       const c = copiaDeSeguranca(); if (c) console.log(`[tarefas] cópia de segurança ${c.dia}: ${c.arquivos} arquivos`);
       setInterval(copiaDeSeguranca, 6 * 3600 * 1000).unref();
+      // 1.3.0: o dia de cada pessoa no WhatsApp (a partir da hora de Paris configurada, uma vez por dia) e os avisos de card passado e menção.
+      console.log(`[tarefas] avisos à equipe: ${avisador.saude().avisos_equipe}`);
+      if (avisador.ligado()) {
+        db.assinar((m) => avisador.aoMudar(m));
+        const diario = () => avisador.rodarDiario().catch((e) => console.error('[avisos] o dia não saiu:', e.message));
+        setTimeout(diario, 15000).unref();
+        setInterval(diario, 60 * 1000).unref();
+      }
     });
   });
 }

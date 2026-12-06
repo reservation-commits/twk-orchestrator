@@ -237,6 +237,15 @@
     const nome = S.who !== 'all' ? PESSOAS()[S.who] : (PESSOAS()[S.eu.id] || '');
     const d = dataDe(S.hoje);
     $('#diaCab').innerHTML = `<h1>${esc(ola)}${nome ? `, ${esc(nome)}` : ''}</h1><p>${esc(I18N[LANG]._weekdaysLong[d.getDay()])}, ${d.getDate()} ${esc(I18N[LANG]._monthsLong[d.getMonth()])} · ${esc(t('sum_line', { a: f.agora.length, h: f.hoje.length, c: f.cobrar.length }))}</p>`;
+    // 1.3.0: a linha dos avisos no WhatsApp (só para a própria pessoa; o admin não recebe)
+    const minha = S.eu && PESSOAS()[S.eu.id] && (S.who === 'all' || S.who === S.eu.id);
+    if (minha && S.avisos) {
+      const a = S.avisos;
+      const txt = !a.canal_ligado ? t('wa_unavailable') : a.ligado ? t('wa_line_on', { h: a.hora }) : t('wa_line_off');
+      const botao = a.canal_ligado ? ` <button class="linkbtn" type="button" id="waToggle">${esc(a.ligado ? t('wa_turn_off') : t('wa_turn_on'))}</button>` : '';
+      $('#diaCab').insertAdjacentHTML('beforeend', `<p class="avisos">${esc(txt)}${botao}</p>`);
+      const b = $('#waToggle'); if (b) b.addEventListener('click', () => alternarAvisos(!a.ligado));
+    }
     const comDono = S.who === 'all';
     const secao = (classe, titulo, sub, lista) => (lista.length ? `<section class="secao ${classe}"><h2>${esc(titulo)} <i>${lista.length}</i>${sub ? ` <small>${esc(sub)}</small>` : ''}</h2><div class="linhas">${lista.map((x) => linhaHtml(x, comDono)).join('')}</div></section>` : '');
     const html = [secao('agora', t('sec_now'), t('sec_now_sub'), f.agora), secao('', t('sec_chase'), t('sec_chase_sub'), f.cobrar), secao('', t('sec_today'), '', f.hoje), secao('', t('sec_doing'), '', f.andamento), secao('', t('sec_next'), '', f.aSeguir), secao('', t('sec_waiting'), t('sec_waiting_sub'), f.esperando)].join('');
@@ -762,6 +771,16 @@
     fecharGaveta();
     criarCard(corpo);
   }
+  // 1.3.0: preferência de avisos no WhatsApp da própria pessoa
+  async function carregarAvisos() {
+    if (!S.eu || !PESSOAS()[S.eu.id]) { S.avisos = null; return; }
+    try { S.avisos = await api('GET', '/api/avisos'); } catch { S.avisos = null; }
+  }
+  async function alternarAvisos(ligar) {
+    try { S.avisos = await api('PUT', '/api/avisos', { ligado: !!ligar }); toast(t('wa_changed', { s: t(S.avisos.ligado ? 'wa_on' : 'wa_off') })); }
+    catch (err) { toast(err.message); }
+    if (S.view === 'hoje') renderHoje();
+  }
   async function carregarAtividade() {
     if (!D.t || D.novo) return;
     const id = D.t.id;
@@ -1162,6 +1181,7 @@
     S.tarefas = r.tarefas.map((x) => locais.find((l) => l.id === x.id) || x);
     for (const l of locais) if (l._temp) S.tarefas.unshift(l);
     S.arquivadas = r.arquivadas || 0; S.resumo = r.resumo; S.seq = r.seq || S.seq; S.normalizados = new Set(r.normalizados || []);
+    if (S.avisos === undefined) await carregarAvisos();
     if (D.aberto && D.t && !D.novo) { const n = porId(D.t.id); if (n && n !== D.t) { D.t = n; sincronizarEditor(); } }
     guardarCache(); pintar();
   }
