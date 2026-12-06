@@ -19,6 +19,11 @@
  *   POST /api/estudio/quadro      { imagem: dataURL, dia?, reel? }           IA com visão: juiz do primeiro quadro (não grava a imagem)
  *   POST /api/estudio/criar       { formato: reel|post|carrossel|story, direcao, dia?, pilier? }  IA: peça sob medida, medida, salva em pacote.pecas
  *   POST /api/estudio/peca/remover { dia, id }
+ *   POST /api/estudio/peca/do-pacote { dia, tipo: carrousel|story }       sem modelo: o carrossel/story do pacote vira peça desenhável
+ *   GET  /api/estudio/prevoo?dia=&id=                                     lista de conferência de publicação de uma peça
+ *   GET  /api/estudio/midia | POST /api/estudio/midia { dataUrl, etiqueta, legenda?, autorisation_image?, largura?, altura? }
+ *   GET  /api/estudio/midia/arquivo?id=  (binário) | POST /api/estudio/midia/remover { id }     biblioteca de fotos (volume)
+ *   GET  /studio/<dia>/midia/<id>?t=     (público, link assinado) a foto que a página do Julien desenha por baixo da peça
  *
  * Nada aqui publica, comenta ou manda mensagem a cliente. O único envio é o aviso ao Julien, feito pela rotina (run.js --avisar).
  */
@@ -37,6 +42,7 @@ const labMod = A('laboratorio.js');
 const iaMod = A('ia.js');
 const desempenhoMod = A('desempenho.js');
 const pecasMod = A('pecas.js');
+const midiaMod = A('midia.js');
 const llmMod = A('llm.js');
 const sincMod = A('sincronizar-skill.js');
 
@@ -47,6 +53,7 @@ const txt = (v, max) => String(v == null ? '' : v).replace(/\u0000/g, '').slice(
 function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
   const dir = path.join(stateDir, 'agents', 'estudio-viral');
   const est = estadoMod.abrir(dir);
+  const mid = midiaMod.abrir(dir);
   let skill = null; let lab = null; let llm = llmInjetado;
   const getSkill = () => { if (!skill) { skill = contexto.carregarSkill(); lab = labMod.criar(skill); } return skill; };
   const getLab = () => { getSkill(); return lab; };
@@ -74,18 +81,35 @@ function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
   const veilleDe = (dia) => lerJson(path.join(dir, `veille-${dia}.json`));
   const timelines = (p) => Object.fromEntries((p.reels || []).map((r) => [r.id, timelineMod.construir(r)]));
 
+  /**
+   * Resolve a foto de cada quadro da peça sem mexer no arquivo: `photo` (id) explícito vale; senão a mais recente da
+   * etiqueta pedida (`photo_tag`); biblioteca vazia → sem foto (o navegador desenha o fundo da marca). Devolve cópia.
+   */
+  function comFotos(peca) {
+    const fotos = mid.listar(); if (!fotos.length) return peca;
+    const resolver = (q) => { if (!q || typeof q !== 'object') return q; if (q.photo && fotos.some((f) => f.id === q.photo)) return q; const f = q.photo_tag ? mid.escolher(q.photo_tag) : null; return f ? { ...q, photo: f.id } : q; };
+    const c = { ...peca };
+    if (c.image) c.image = resolver(c.image);
+    if (Array.isArray(c.frames)) c.frames = c.frames.map(resolver);
+    if (Array.isArray(c.slides)) c.slides = c.slides.map(resolver);
+    if (c.capa) c.capa = resolver(c.capa);
+    return c;
+  }
+  const prevooDe = (peca) => { try { return pecasMod.prevoo(peca, getSkill().wc, { fotosDisponiveis: mid.listar().length }); } catch (e) { return { pronto: false, itens: [{ id: 'erro', rotulo: 'Pré-voo não rodou', ok: false, detalhe: String(e.message).slice(0, 200) }], problemas: [], medidas: {} }; } };
+
   function montar(dia) {
     const p = ler(dia); if (!p) return null;
     const v = p._verificacao || {};
-    return { dia, pacote: p, timeline: timelines(p), estado: est.doDia(dia), veille: veilleDe(dia), link: runMod.link(dia, env), markdown: render.markdownFr(p, { medidas: v.medidas || {}, problemas: v.problemas || [], veille: veilleDe(dia) }) };
+    const pecas = (p.pecas || []).map((x) => { const c = comFotos(x); return { ...c, prevoo: prevooDe(c) }; });
+    return { dia, pacote: { ...p, pecas }, timeline: timelines(p), estado: est.doDia(dia), veille: veilleDe(dia), link: runMod.link(dia, env), midia: mid.listar(), markdown: render.markdownFr(p, { medidas: v.medidas || {}, problemas: v.problemas || [], veille: veilleDe(dia) }) };
   }
-  /** O que a página do Julien recebe: o conteúdo, a medida do gancho e os avisos. Nada interno. */
+  /** O que a página do Julien recebe: o conteúdo, a medida do gancho e os avisos. Nada interno (sem tradução, sem custo). */
   function paraJulien(dia) {
     const p = ler(dia); if (!p) return null;
     const v = p._verificacao || {}; const med = v.medidas || {};
     const reels = (p.reels || []).map((r) => ({ id: r.id, titre: r.titre, formule: r.formule, pilier: r.pilier, idee: r.idee, plans: r.plans, texte_ecran: r.texte_ecran, voix_off: r.voix_off || [], legende: r.legende, hashtags: r.hashtags || [], pourquoi: r.pourquoi, tournage: r.tournage || {}, accroches_alternatives: r.accroches_alternatives || [],
       note: med[r.id] && med[r.id].accroche ? med[r.id].accroche.note : null, a_verifier: (v.problemas || []).filter((x) => x.reel === r.id && x.tipo === 'aviso').length }));
-    const pecas = (p.pecas || []).map((x) => ({ id: x.id, formato: x.formato, titre: x.titre, image: x.image || null, slides: x.slides || null, sticker: x.sticker || null, legende: x.legende || '', hashtags: x.hashtags || [], reel: x.reel ? { ...x.reel, traduction_pt: undefined } : null }));
+    const pecas = (p.pecas || []).map((x0) => { const x = comFotos(x0); const pv = prevooDe(x); return { id: x.id, formato: x.formato, titre: x.titre, image: x.image || null, frames: x.frames || null, slides: x.slides || null, capa: x.capa || null, sticker: x.sticker || null, legende: x.legende || '', hashtags: x.hashtags || [], alt_text: x.alt_text || '', premier_commentaire: x.premier_commentaire || '', pret: pv.pronto, a_corriger: pv.itens.filter((i) => !i.ok && !i.opcional).map((i) => i.id), prevoo: pv, origem: x.origem || null, reel: x.reel ? { ...x.reel, traduction_pt: undefined } : null }; });
     return { date: p.date || dia, tendance_du_jour: p.tendance_du_jour || '', reels, pecas, story: p.story || null, carrousel: p.carrousel || null, reponses_commentaires: p.reponses_commentaires || [], a_eviter: p.a_eviter || [], timeline: timelines(p), etat: est.doDia(dia) };
   }
 
@@ -179,12 +203,13 @@ function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
 
   // ---------------------------------------------------------------- rotas públicas (link assinado)
   function tratarPublico(req, res, u, json) {
-    const m = /^\/studio\/(\d{4}-\d{2}-\d{2})(?:\/(data|etat|srt)(?:\/([A-Za-z0-9_-]{1,12}))?)?\/?$/.exec(u.pathname);
+    const m = /^\/studio\/(\d{4}-\d{2}-\d{2})(?:\/(data|etat|srt|midia)(?:\/([A-Za-z0-9_-]{1,40}))?)?\/?$/.exec(u.pathname);
     if (!m) return false;
     const [, dia, sub, reelId] = m; const t = u.searchParams.get('t');
     const nao = () => { res.writeHead(404, { 'content-type': 'text/html; charset=utf-8' }); res.end('<!doctype html><html lang="fr"><meta charset="utf-8"><title>Introuvable</title><p style="font-family:system-ui;padding:24px">Page introuvable.</p></html>'); return true; };
     if (!runMod.tokenValido(dia, t, env) || !ler(dia)) return nao();
     const j = json || ((r, c, o) => { r.writeHead(c, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' }); r.end(JSON.stringify(o)); });
+    if (sub === 'midia' && req.method === 'GET') return servirFoto(res, reelId, nao);
     if (!sub && req.method === 'GET') {
       let html; try { html = fs.readFileSync(path.join(PUBLIC_DIR, 'estudio', 'julien.html'), 'utf8'); } catch { html = render.html(ler(dia)); }
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'private, no-store', 'x-robots-tag': 'noindex' }); res.end(html); return true;
@@ -210,13 +235,23 @@ function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
     return nao();
   }
 
+  /** Serve uma foto da biblioteca pelo id do índice (nunca por caminho). `nao()` responde o 404 no formato de quem chamou. */
+  function servirFoto(res, id, nao) {
+    const f = mid.caminho(id); if (!f) return nao();
+    try { const buf = fs.readFileSync(f.caminho); res.writeHead(200, { 'content-type': f.mime, 'content-length': buf.length, 'cache-control': 'private, max-age=3600', 'x-robots-tag': 'noindex' }); res.end(buf); } catch { return nao(); }
+    return true;
+  }
+
   // ---------------------------------------------------------------- rotas com chave
   function tratar(req, res, u, json) {
     if (!u.pathname.startsWith('/api/estudio')) return false;
     const rota = u.pathname.slice('/api/estudio'.length).replace(/\/+$/, '') || '/';
-    const erro = (e) => json(res, /ausente|inválid|não está/.test(String(e.message)) ? 400 : 502, { error: String(e && e.message || e).slice(0, 400) });
+    const erro = (e) => json(res, /ausente|inválid|não está|envie uma|etiqueta|maior que|vazia/.test(String(e.message)) ? 400 : 502, { error: String(e && e.message || e).slice(0, 400) });
     if (req.method === 'GET') {
       if (rota === '/saude') return json(res, 200, saude()), true;
+      if (rota === '/midia') return json(res, 200, { fotos: mid.listar(), etiquetas: mid.ETIQUETAS, max_bytes: mid.MAX_BYTES }), true;
+      if (rota === '/midia/arquivo') return servirFoto(res, u.searchParams.get('id'), () => json(res, 404, { error: 'foto não encontrada' }));
+      if (rota === '/prevoo') { const p = ler(u.searchParams.get('dia')); const x = p && (p.pecas || []).find((y) => y.id === u.searchParams.get('id')); if (!x) { json(res, 404, { error: 'peça não encontrada' }); return true; } json(res, 200, { dia: u.searchParams.get('dia'), id: x.id, ...prevooDe(comFotos(x)) }); return true; }
       if (rota === '/dias') return json(res, 200, { dias: listarDias() }), true;
       if (rota === '/progresso') return json(res, 200, prog), true;
       if (rota === '/formulas') return json(res, 200, { formulas: getLab().formulas(), controles: labMod.ROTULO }), true;
@@ -228,10 +263,20 @@ function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
       json(res, 404, { error: 'rota desconhecida em /api/estudio' }); return true;
     }
     if (req.method !== 'POST') { json(res, 405, { error: 'método não aceito' }); return true; }
-    lerCorpo(req, rota === '/quadro' ? 8_000_000 : 64_000).then(async (c) => {
+    lerCorpo(req, rota === '/quadro' || rota === '/midia' ? 9_000_000 : 64_000).then(async (c) => {
       if (!c) return json(res, 400, { error: 'JSON inválido' });
-      if (c.__grande) return json(res, 413, { error: rota === '/quadro' ? 'imagem maior que 5 MB' : 'corpo grande demais' });
+      if (c.__grande) return json(res, 413, { error: rota === '/quadro' || rota === '/midia' ? 'imagem maior que 6 MB' : 'corpo grande demais' });
       try {
+        if (rota === '/midia') { const f = mid.guardar({ dataUrl: c.dataUrl, etiqueta: String(c.etiqueta || ''), legenda: txt(c.legenda, 160), autorisation_image: !!c.autorisation_image, largura: c.largura, altura: c.altura }); return json(res, 200, { ok: true, foto: f, fotos: mid.listar() }); }
+        if (rota === '/midia/remover') return json(res, mid.remover(String(c.id || '')) ? 200 : 404, { ok: true, fotos: mid.listar() });
+        if (rota === '/peca/do-pacote') {
+          if (!RE_DIA.test(String(c.dia))) return json(res, 400, { error: 'dia' });
+          const p = ler(c.dia); if (!p) return json(res, 404, { error: `sem pacote para ${c.dia}` });
+          const peca = pecasMod.doPacote(p, String(c.tipo || '')); if (peca && (p.pecas || []).some((x) => x.origem === peca.origem)) return json(res, 409, { error: `o ${c.tipo} do pacote já virou peça neste dia` }); if (!peca) return json(res, 400, { error: 'tipo: carrousel ou story, e o pacote precisa ter esse bloco' });
+          const v = pecasMod.verificar(peca, getSkill().wc); if (!v.ok) return json(res, 422, { error: 'as travas barraram o texto do pacote ao virar imagem', problemas: v.problemas });
+          const guardada = guardarPeca(c.dia, peca, { direcao: `do pacote do dia (${c.tipo})`, modelo: null, problemas: v.problemas, medidas: v.medidas });
+          const g = comFotos(guardada); return json(res, 200, { ok: true, dia: c.dia, peca: { ...g, prevoo: prevooDe(g) } });
+        }
         if (rota === '/medir') {
           const l = getLab();
           if (c.tipo === 'ganchos') return json(res, 200, { ganchos: l.ganchos(txt(c.texto, 8000)) });
@@ -257,10 +302,11 @@ function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
           if (!pecasMod.FORMATOS.includes(formato)) return json(res, 400, { error: `formato: ${pecasMod.FORMATOS.join(', ')}` });
           if (direcao.length < 8) return json(res, 400, { error: 'diga a direção da peça (uma ou duas frases: a ideia, o clima, o que mostrar)' });
           const dia = RE_DIA.test(String(c.dia || '')) ? c.dia : contexto.diaParis();
-          const r = await iaMod.criarPeca({ llm: l, ctx: ctxDe(dia), wc: getSkill().wc, formato, direcao, pilier: c.pilier ? txt(c.pilier, 20) : null });
+          const r = await iaMod.criarPeca({ llm: l, ctx: ctxDe(dia), wc: getSkill().wc, formato, direcao, pilier: c.pilier ? txt(c.pilier, 20) : null, fotos: mid.listar() });
           if (!r.ok) return json(res, 422, { error: 'as travas do projeto barraram a peça duas vezes; mude a direção', problemas: r.problemas, peca: r.peca });
           const guardada = guardarPeca(dia, r.peca, { direcao, modelo: r.modelo, problemas: r.problemas, medidas: r.medidas });
-          return json(res, 200, { ok: true, dia, peca: guardada, timeline: guardada.reel ? timelineMod.construir(guardada.reel) : null });
+          const g = comFotos(guardada);
+          return json(res, 200, { ok: true, dia, peca: { ...g, prevoo: prevooDe(g) }, timeline: guardada.reel ? timelineMod.construir(guardada.reel) : null });
         }
         if (rota === '/quadro') { const m = /^data:(image\/(?:jpeg|png|webp));base64,([A-Za-z0-9+/=]+)$/.exec(String(c.imagem || '')); if (!m) return json(res, 400, { error: 'envie uma imagem JPEG, PNG ou WebP' }); const p = c.dia ? ler(c.dia) : null; const reel = p ? (p.reels || []).find((x) => x.id === c.reel) || null : null; return json(res, 200, await iaMod.quadro({ llm: l, reel, base64: m[2], mediaType: m[1] })); }
         return json(res, 404, { error: 'rota desconhecida em /api/estudio' });
@@ -269,7 +315,7 @@ function criar({ stateDir, env = process.env, llm: llmInjetado = null } = {}) {
     return true;
   }
 
-  return { tratarPublico, tratar, dias, ler, montar, paraJulien, salvarReel, saude, dir, estado: est, _progresso: () => prog };
+  return { tratarPublico, tratar, dias, ler, montar, paraJulien, salvarReel, saude, dir, estado: est, midia: mid, _progresso: () => prog };
 }
 
 module.exports = { criar };

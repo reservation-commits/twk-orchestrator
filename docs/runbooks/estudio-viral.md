@@ -33,11 +33,7 @@ A página é só leitura, sem script e sem dado de cliente; o token vale só par
 
 Abra `https://<central>/estudio` (ou o botão « ▶ Studio » no topo da Central) e informe a chave da Central.
 
-**O caminho mais curto (área Criar):** escolha Post, Carrossel ou Story, escreva a ideia em uma frase, clique em
-« Criar com IA ». Em menos de um minuto a peça aparece desenhada; « Baixar » salva o PNG (1080×1350, ou 1080×1920 na
-story) e « Copiar » pega a legenda com hashtags. Para um Reel, o Studio entrega o roteiro, os textos de tela em PNG
-transparente e o `.srt`; o vídeo é o Julien quem filma. Toda peça passa pelas travas antes de aparecer e fica guardada
-no pacote do dia (área Hoje e página do Julien).
+**O caminho mais curto (área Criar, Estúdio 2.0 desde 06/12):** primeiro suba as fotos reais do carro (porta, interior, noite, Toulouse) na biblioteca no topo da área, com a etiqueta certa. Depois escolha Post, Carrossel, Story ou Reel, escreva a ideia em uma frase e clique em « Criar com IA ». Em menos de um minuto a peça aparece desenhada sobre a foto, com legenda, hashtags, texto alternativo, primeiro comentário e o **pré-voo** (a lista de conferência: verde = pronto para postar; o que falta vem escrito). « Baixar o kit (.zip) » entrega tudo de uma vez: imagens em PNG, legenda.txt, texto-alternativo.txt, primeiro-comentario.txt, stickers (story), roteiro + .srt (Reel) e a conferência, com um LEIA-ME na ordem de publicação. Na área Hoje, « Desenhar como carrossel pronto » e « Desenhar como story pronta » transformam o texto do pacote diário em peça desenhada, sem gastar modelo. A página do Julien mostra as mesmas peças, em francês, com o mesmo kit. Sem foto na biblioteca, o desenho usa o fundo da marca (o pré-voo avisa, sem barrar).
 
 - **Sem a chave da IA** o painel já serve: ler e editar o pacote, medir ganchos e legendas no Laboratório, baixar as legendas
   `.srt`, marcar o que foi filmado e publicado, ver o desempenho.

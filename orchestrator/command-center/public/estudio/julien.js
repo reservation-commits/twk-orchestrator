@@ -61,27 +61,42 @@
       <div class="volet">${volet(r)}</div>
       <div class="etat">${blocEtat(r)}</div></section>`;
   }
-  // ---- pièces prêtes (créées dans l'area Criar) : images dessinées ici, à télécharger et publier
+  // ---- pièces prêtes (créées dans l'area Criar ou tirées du pack) : dessinées ici sur la photo réelle, kit .zip à télécharger
   const FMT = { post: 'Post', carrossel: 'Carrousel', story: 'Story', reel: 'Reel' };
+  const urlPhoto = (id) => `${base}/midia/${encodeURIComponent(id)}${q}`;
+  const pieceDe = (id) => (D.pack.pecas || []).find((y) => y.id === id);
+  function preVol(x) {
+    const pv = x.prevoo; if (!pv || !pv.itens) return x.pret === false && (x.a_corriger || []).length ? `<p class="pret non">À corriger</p><p class="texte-sec">${x.a_corriger.map(esc).join(' · ')}</p>` : '';
+    const nok = pv.itens.filter((i) => !i.ok && !i.opcional);
+    return `<details class="prevol"><summary><span class="pret ${pv.pronto ? 'oui' : 'non'}">${pv.pronto ? 'Prêt à publier' : `À corriger · ${nok.length}`}</span> <small>${pv.itens.filter((i) => i.ok).length}/${pv.itens.length} vérifications</small></summary>
+      <ul class="eviter">${pv.itens.map((i) => `<li style="color:${i.ok ? 'var(--texto)' : i.opcional ? 'var(--atencao)' : 'var(--ruim)'}">${i.ok ? 'OK' : i.opcional ? 'FACULTATIF' : 'À FAIRE'} · ${esc(window.WCKit.ROTULO_FR[i.id] || i.rotulo)}${i.detalhe ? ` — ${esc(i.detalhe)}` : ''}</li>`).join('')}</ul></details>`;
+  }
   function cartePiece(x) {
-    const legende = `${x.legende || ''}\n${(x.hashtags || []).join(' ')}`.trim();
-    return `<div class="rep piece-j" data-piece="${esc(x.id)}"><h3>${esc(FMT[x.formato] || x.formato)}${x.formato === 'carrossel' ? ` · ${(x.slides || []).length} images` : ''}</h3><p><b>${esc(x.titre || (x.reel && x.reel.titre) || '')}</b></p>
-      <div class="piece-prev" data-prev="${esc(JSON.stringify({ formato: x.formato, image: x.image, slides: x.slides, reel: x.reel ? { texte_ecran: x.reel.texte_ecran } : null }))}"></div>
-      ${x.sticker ? `<p>Sticker : ${esc(x.sticker)}</p>` : ''}
+    const legende = `${x.legende || ''}\n${(x.hashtags || []).join(' ')}`.trim(); const qs = window.WCKit.quadrosDe(x);
+    return `<div class="rep piece-j" data-piece="${esc(x.id)}"><h3>${esc(FMT[x.formato] || x.formato)}${qs.length > 1 ? ` · ${qs.length} ${x.formato === 'story' ? 'écrans' : 'images'}` : ''}${qs.some((k) => k.photo) ? ' · photo réelle' : ''}</h3><p><b>${esc(x.titre || (x.reel && x.reel.titre) || '')}</b></p>
+      ${preVol(x)}
+      <div class="piece-prev" data-prev="${esc(x.id)}"></div>
+      ${x.formato === 'story' ? `<p class="texte-sec"><b>Stickers</b>${qs.map((k, i) => `${i + 1}. ${esc(k.sticker || 'aucun')}`).join(' · ')}</p>` : ''}
       ${x.reel ? `<p class="tournage">${(x.reel.plans || []).map((pl, i) => `${i + 1}. (${sec(pl.duree_s)} s) ${esc(pl.description)}`).join('<br>')}</p>${(x.reel.voix_off || []).filter(Boolean).map((v) => `<p class="voix">« ${esc(v)} »</p>`).join('')}` : ''}
-      <div class="ligne" style="justify-content:flex-start"><button class="btn petit pri" type="button" data-a="dl-piece">${x.formato === 'reel' ? 'Textes d’écran (PNG)' : x.formato === 'carrossel' ? 'Télécharger les images' : 'Télécharger l’image'}</button>${legende ? `<button class="btn petit" type="button" data-copier="${esc(legende)}">Copier la légende</button>` : ''}${x.reel ? `<a class="btn petit" href="${base}/srt/${encodeURIComponent(x.id)}${q}" download>.srt</a>` : ''}</div></div>`;
+      ${x.alt_text ? `<p class="texte-sec"><b>Texte alternatif</b>${esc(x.alt_text)}</p>` : ''}
+      ${x.premier_commentaire ? `<p class="texte-sec"><b>Premier commentaire</b>${esc(x.premier_commentaire)}</p>` : ''}
+      <div class="ligne" style="justify-content:flex-start;flex-wrap:wrap"><button class="btn petit pri" type="button" data-a="kit-piece">Télécharger le kit (.zip)</button><button class="btn petit" type="button" data-a="dl-piece">${x.formato === 'reel' ? 'PNG seuls' : qs.length > 1 ? 'Images seules' : 'Image seule'}</button>${legende ? `<button class="btn petit" type="button" data-copier="${esc(legende)}">Copier la légende</button>` : ''}${x.alt_text ? `<button class="btn petit" type="button" data-copier="${esc(x.alt_text)}">Copier l’alt</button>` : ''}${x.premier_commentaire ? `<button class="btn petit" type="button" data-copier="${esc(x.premier_commentaire)}">Copier le commentaire</button>` : ''}${x.reel ? `<a class="btn petit" href="${base}/srt/${encodeURIComponent(x.id)}${q}" download>.srt</a>` : ''}</div>
+      <p class="tournage">Le kit contient les images, la légende, le texte alternatif, le premier commentaire et la liste de vérification. Tu publies toi-même.</p></div>`;
   }
   async function dessinerPieces() {
-    const alvos = $$('.piece-prev'); if (!alvos.length || !window.WCRender) return;
-    await window.WCRender.prontas();
-    for (const el of alvos) { const x = JSON.parse(el.dataset.prev); const cvs = x.formato === 'reel' ? (x.reel.texte_ecran || []).map((t) => window.WCRender.overlay({ texte: t.texte })) : (x.formato === 'carrossel' ? x.slides : [x.image]).map((s, i) => window.WCRender.imagem({ ...s, formato: x.formato, contador: x.formato === 'carrossel' ? `${i + 1}/${x.slides.length}` : '', seed: i + 3 })); el.innerHTML = ''; for (const cv of cvs) { const img = document.createElement('img'); img.src = cv.toDataURL('image/jpeg', .8); img.alt = ''; el.appendChild(img); } }
+    const alvos = $$('.piece-prev'); if (!alvos.length || !window.WCKit) return;
+    for (const el of alvos) { const x = pieceDe(el.dataset.prev); if (!x) continue; try { const cvs = await window.WCKit.desenharPeca(x, urlPhoto); el.innerHTML = ''; for (const cv of cvs) { const img = document.createElement('img'); img.src = cv.toDataURL('image/jpeg', .8); img.alt = x.alt_text || ''; if (cv.height > cv.width * 1.5 && cvs.length > 1) img.className = 'v'; el.appendChild(img); } } catch { el.innerHTML = '<p class="tournage">Aperçu indisponible ici ; le kit se télécharge quand même.</p>'; } }
   }
   async function telechargerPiece(id) {
-    const x = (D.pack.pecas || []).find((y) => y.id === id); if (!x || !window.WCRender) return;
-    await window.WCRender.prontas();
-    const cvs = x.formato === 'reel' ? (x.reel.texte_ecran || []).map((t) => window.WCRender.overlay({ texte: t.texte })) : (x.formato === 'carrossel' ? x.slides : [x.image]).map((s, i) => window.WCRender.imagem({ ...s, formato: x.formato, contador: x.formato === 'carrossel' ? `${i + 1}/${x.slides.length}` : '', seed: i + 3 }));
+    const x = pieceDe(id); if (!x || !window.WCKit) return;
+    const cvs = await window.WCKit.desenharPeca(x, urlPhoto);
     for (let i = 0; i < cvs.length; i++) await window.WCRender.baixar(cvs[i], `wanted-chauffeur-${jour}-${id}-${String(i + 1).padStart(2, '0')}.png`);
     toast(cvs.length === 1 ? 'Image téléchargée' : `${cvs.length} images téléchargées`);
+  }
+  async function kitPiece(id) {
+    const x = pieceDe(id); if (!x || !window.WCKit) return; let srt = null;
+    if (x.formato === 'reel') { try { const r = await fetch(`${base}/srt/${encodeURIComponent(id)}${q}`); if (r.ok) srt = await r.text(); } catch { /* sans srt */ } }
+    await window.WCKit.baixar({ dia: jour, peca: x, urlFoto: urlPhoto, srt, prevoo: x.prevoo, idioma: 'fr', aoAvisar: (n) => toast(`Kit téléchargé : ${n} fichiers. Ouvre LISEZ-MOI.`) });
   }
   function peindre() {
     const p = D.pack;
@@ -89,8 +104,8 @@
         ${p.tendance_du_jour ? `<p class="jour">${esc(p.tendance_du_jour)}</p>` : ''}<p class="regle">Tout est brouillon : tu filmes, tu ajustes, tu publies à 7:00 PM. Caméra fixe, « TOULOUSE » dans les 2 premières secondes, LED seulement voiture à l’arrêt.</p></section>
       ${p.reels.map(carteReel).join('')}
       ${(p.pecas || []).length ? `<section class="piece"><p class="eyebrow">Pièces prêtes à publier</p>${p.pecas.map(cartePiece).join('')}</section>` : ''}
-      ${p.story ? `<section class="piece"><p class="eyebrow">Story${p.story.sticker ? ` · sticker ${esc(p.story.sticker)}` : ''}</p><p>${esc(p.story.texte)}</p><button class="btn petit" type="button" data-copier="${esc(p.story.texte)}" style="width:fit-content">Copier</button></section>` : ''}
-      ${p.carrousel && (p.carrousel.slides || []).length ? `<section class="piece"><p class="eyebrow">Carrousel · ${esc(p.carrousel.titre)}</p><div class="slides">${p.carrousel.slides.map((s, i) => `<div class="slide"><span>${i + 1}/${p.carrousel.slides.length}</span>${esc(s)}</div>`).join('')}</div><button class="btn petit" type="button" data-copier="${esc(p.carrousel.slides.map((s, i) => `${i + 1}. ${s}`).join('\n'))}" style="width:fit-content">Copier les textes</button></section>` : ''}
+      ${p.story && !(p.pecas || []).some((x) => x.origem === 'pacote-story') ? `<section class="piece"><p class="eyebrow">Story${p.story.sticker ? ` · sticker ${esc(p.story.sticker)}` : ''}</p><p>${esc(p.story.texte)}</p><button class="btn petit" type="button" data-copier="${esc(p.story.texte)}" style="width:fit-content">Copier</button></section>` : ''}
+      ${p.carrousel && (p.carrousel.slides || []).length && !(p.pecas || []).some((x) => x.origem === 'pacote-carrousel') ? `<section class="piece"><p class="eyebrow">Carrousel · ${esc(p.carrousel.titre)}</p><div class="slides">${p.carrousel.slides.map((s, i) => `<div class="slide"><span>${i + 1}/${p.carrousel.slides.length}</span>${esc(s)}</div>`).join('')}</div><button class="btn petit" type="button" data-copier="${esc(p.carrousel.slides.map((s, i) => `${i + 1}. ${s}`).join('\n'))}" style="width:fit-content">Copier les textes</button></section>` : ''}
       ${(p.reponses_commentaires || []).length ? `<section class="piece"><p class="eyebrow">Réponses aux commentaires</p>${p.reponses_commentaires.map((c) => `<div class="rep"><h3>${esc(c.situation)}</h3><p>${esc(c.reponse)}</p><button class="btn petit" type="button" data-copier="${esc(c.reponse)}" style="width:fit-content">Copier</button></div>`).join('')}</section>` : ''}
       ${(p.a_eviter || []).length ? `<section class="piece"><p class="eyebrow">À éviter aujourd’hui</p><ul class="eviter">${p.a_eviter.map((a) => `<li>${esc(a)}</li>`).join('')}</ul></section>` : ''}
       <p class="pied">Vous jouez. On conduit.</p>`;
@@ -133,6 +148,7 @@
     const b = ev.target.closest('button'); if (!b) return;
     if (b.dataset.copier !== undefined) return copier(b.dataset.copier);
     if (b.dataset.a === 'dl-piece') { const pj = b.closest('.piece-j'); b.disabled = true; telechargerPiece(pj.dataset.piece).finally(() => { b.disabled = false; }); return; }
+    if (b.dataset.a === 'kit-piece') { const pj = b.closest('.piece-j'); b.disabled = true; kitPiece(pj.dataset.piece).catch(() => toast('Le kit n’a pas pu être préparé, réessaie')).finally(() => { b.disabled = false; }); return; }
     const carte = b.closest('.reel'); if (!carte) return; const id = carte.dataset.reel; const r = D.pack.reels.find((x) => x.id === id);
     if (b.dataset.onglet) { D.onglet[id] = b.dataset.onglet; return repeindreReel(id); }
     if (b.dataset.etat) return marquer(id, b.dataset.etat);

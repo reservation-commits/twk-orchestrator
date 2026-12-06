@@ -102,3 +102,10 @@ main { position: relative; display: grid; gap: 22px; padding: 22px max(16px, env
 .piece-prev { display: flex; flex-wrap: wrap; gap: 6px; }
 .piece-prev img { width: calc(33.33% - 4px); border-radius: 10px; border: 1px solid var(--linha-2); }
 .piece-prev img:only-child { width: 60%; }
+
+/* ---- pièces prêtes (v2) : pré-vol et kit */
+.pret { display: inline-flex; align-items: center; gap: 6px; font-family: var(--mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border-radius: 999px; border: 1px solid; width: fit-content; }
+.pret.oui { color: var(--bom); border-color: rgba(94,242,176,.5); } .pret.non { color: var(--atencao); border-color: rgba(255,200,87,.5); }
+.piece-j .texte-sec { font-size: 13px; color: var(--mudo); line-height: 1.4; }
+.piece-j .texte-sec b { color: var(--texto); display: block; font-family: var(--mono); font-size: 10.5px; letter-spacing: .1em; text-transform: uppercase; margin-bottom: 2px; }
+.piece-prev img.v { width: calc(50% - 3px); }
