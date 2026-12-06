@@ -14,10 +14,10 @@
   const ETAPAS = [['veille', 'Pesquisa na web'], ['escrita', 'Escrita'], ['medida', 'Medida'], ['correcao', 'Correção'], ['pronto', 'Pronto']];
   const cor = (n) => (n == null ? 'var(--mudo)' : n >= 75 ? 'var(--bom)' : n >= 50 ? 'var(--atencao)' : 'var(--ruim)');
   const veredito = (n) => (n == null ? 'SEM VOZ' : n >= 75 ? 'FORTE' : n >= 50 ? 'CORRETO' : 'FRACO');
-  const diaLongo = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/-/g, '‑');
-  const diaCurto = (d) => { const s = new Date(`${d}T12:00:00Z`).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'UTC' }).replace(/\./g, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
-  const quando = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/Paris' }) : '—');
-  const n = (v) => (v == null ? '—' : Number(v).toLocaleString('pt-BR'));
+  const diaLongo = (d) => new Date(`${d}T12:00:00Z`).toLocaleDateString(window.WCIdioma.locale(), { weekday: 'long', day: 'numeric', month: 'long', timeZone: 'UTC' }).replace(/-/g, '‑');
+  const diaCurto = (d) => { const s = new Date(`${d}T12:00:00Z`).toLocaleDateString(window.WCIdioma.locale(), { weekday: 'short', day: '2-digit', month: 'short', timeZone: 'UTC' }).replace(/\./g, ''); return s.charAt(0).toUpperCase() + s.slice(1); };
+  const quando = (iso) => (iso ? new Date(iso).toLocaleString(window.WCIdioma.locale(), { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/Paris' }) : '—');
+  const n = (v) => (v == null ? '—' : Number(v).toLocaleString(window.WCIdioma.locale()));
   const seg = (v) => String(v).replace('.', ',');
   const formulaNome = (id) => { const f = (S.formulas || []).find((x) => x.id === id); return f ? f.nom : id || '—'; };
 
@@ -503,6 +503,7 @@
   $('#dia-ant').addEventListener('click', () => trocarDia(1)); $('#dia-prox').addEventListener('click', () => trocarDia(-1));
   function trocarDia(passo) { const i = S.dias.findIndex((d) => d.dia === S.dia); const alvo = S.dias[i + passo]; if (!alvo) return; if (S.sujo && !window.confirm('Há alterações não salvas. Descartar?')) return; S.dia = alvo.dia; S.dados = null; rota(); }
   $('#gate-form').addEventListener('submit', (e) => { e.preventDefault(); S.token = $('#gate-key').value.trim(); try { localStorage.setItem('mc_key', S.token); } catch { /* sem armazenamento */ } portao(false); iniciar(); });
+  document.addEventListener('wc:idioma', () => { if (!S.sujo) window.dispatchEvent(new HashChangeEvent('hashchange')); });
   window.addEventListener('hashchange', rota);
   window.addEventListener('beforeunload', (e) => { if (S.sujo) { e.preventDefault(); e.returnValue = ''; } });
 

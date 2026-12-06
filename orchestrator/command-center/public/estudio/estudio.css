@@ -54,6 +54,7 @@ svg { stroke: currentColor; fill: none; stroke-width: 1.7; stroke-linecap: round
 .topo { position: sticky; top: 0; z-index: 5; display: flex; align-items: center; gap: 16px; padding: 14px clamp(16px, 3vw, 36px); border-bottom: 1px solid var(--linha); background: rgba(11,7,20,.82); backdrop-filter: blur(12px); }
 .topo-t { font-size: 15px; font-weight: 700; }
 .topo-acoes { margin-left: auto; display: flex; gap: 10px; }
+.topo .seg.idioma { flex: none; }
 .dia { display: flex; align-items: center; gap: 6px; }
 .dia div { display: grid; min-width: 150px; text-align: center; line-height: 1.2; }
 .dia b { font-family: var(--display); font-size: 14px; font-weight: 700; }

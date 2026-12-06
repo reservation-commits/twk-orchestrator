@@ -13,8 +13,8 @@
   const ETIQUETA_NOME = { porte: 'A porta', interieur: 'Interior', nuit: 'Noite', ville: 'Toulouse', julien: 'Julien', detail: 'Detalhe', autre: 'Outra' };
   const LAYOUT_NOME = { titre: 'título', prix: 'preço', avis: 'cartaz', citation: 'citação', liste: 'lista', comparatif: 'comparativo' };
   // idioma de leitura das peças: FR = o original que vai ao Instagram; PT = tradução da IA, só para ler
-  const lerIdioma = () => { try { return localStorage.getItem('wc_idioma_peca') === 'pt' ? 'pt' : 'fr'; } catch { return 'fr'; } };
-  let idioma = lerIdioma();
+  // segue o idioma da página (seletor PT/FR no topo): em PT os textos da peça aparecem traduzidos; em FR, o original
+  let idioma = window.WCIdioma ? window.WCIdioma.lang : 'pt';
   const tr = (p) => (p.traduction_pt && typeof p.traduction_pt === 'object' ? p.traduction_pt : p.traduction_pt ? { legende: p.traduction_pt } : {});
   /** Bloco de texto com botão de copiar: em PT mostra a tradução (se houver) e o botão copia sempre o FRANCÊS, que é o que se publica. */
   function textoBloco(p, campo, rotulo, fr) {
@@ -77,7 +77,7 @@
     return `<article class="peca-c" data-peca="${esc(p.id)}">
       <div class="peca-prev" data-previa="${dadosPrevia(p)}"><div class="skel" style="height:220px;width:100%"></div></div>
       <div class="peca-info">
-        <div class="peca-topo"><p class="eyebrow">${esc(p.formato)}${qs.length > 1 ? ` · ${qs.length} ${p.formato === 'story' ? 'quadros' : 'imagens'}` : ''}${p.criado_em ? ` · ${esc(new Date(p.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/Paris' }))}` : ''}${p.modelo ? ` · ${esc(String(p.modelo).replace('claude-', ''))}` : ''}</p><div class="seg idioma" role="group" aria-label="Idioma de leitura"><button type="button" data-a="idioma" data-idioma="pt" class="${idioma === 'pt' ? 'on' : ''}" aria-pressed="${idioma === 'pt'}">PT</button><button type="button" data-a="idioma" data-idioma="fr" class="${idioma === 'fr' ? 'on' : ''}" aria-pressed="${idioma === 'fr'}">FR</button></div></div>
+        <div class="peca-topo"><p class="eyebrow">${esc(p.formato)}${qs.length > 1 ? ` · ${qs.length} ${p.formato === 'story' ? 'quadros' : 'imagens'}` : ''}${p.criado_em ? ` · ${esc(new Date(p.criado_em).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Europe/Paris' }))}` : ''}${p.modelo ? ` · ${esc(String(p.modelo).replace('claude-', ''))}` : ''}</p></div>
         <h3 lang="fr">${esc(p.titre || (p.reel && p.reel.titre) || 'Sem título')}</h3>
         ${p.direcao ? `<p class="pt" style="font-size:13px">Direção: ${esc(p.direcao)}</p>` : ''}
         <div class="linha">${layouts.map((l) => `<span class="chip v">${esc(LAYOUT_NOME[l] || l)}</span>`).join('')}<span class="chip ${comFoto ? 'c' : ''}">${comFoto ? `${comFoto} com foto real` : 'fundo da marca'}</span></div>
@@ -183,8 +183,11 @@
     const b = ev.target.closest('button, a'); if (!b || !H) return;
     if (b.dataset.sug !== undefined && $('#c-dir')) { const t = $('#c-dir'); t.value = t.value.trim() ? `${t.value.trim()}; ${b.dataset.sug}` : b.dataset.sug; t.focus(); return; }
     if (b.dataset.srt !== undefined) { ev.preventDefault(); try { const r = await fetch(b.getAttribute('href'), { headers: H.S.token ? { 'x-center-key': H.S.token } : {} }); if (!r.ok) throw new Error('não achei o Reel'); const url = URL.createObjectURL(new Blob([await r.text()], { type: 'application/x-subrip' })); const a = document.createElement('a'); a.href = url; a.download = `${b.getAttribute('href').split('reel=')[1]}.srt`; document.body.appendChild(a); a.click(); a.remove(); H.toast('Legendas baixadas'); } catch (e) { H.toast(e.message, true); } return; }
-    if (b.dataset.a === 'idioma') { idioma = b.dataset.idioma === 'pt' ? 'pt' : 'fr'; try { localStorage.setItem('wc_idioma_peca', idioma); } catch { /* sem storage */ } for (const card of $$('.peca-c')) { const p = completa(card.dataset.peca); if (!p) continue; const dia = (card.querySelector('[data-a="kit"]') || {}).dataset ? card.querySelector('[data-a="kit"]').dataset.dia : ''; const comRemover = !!card.querySelector('[data-a="remover-peca"]'); const prev = card.querySelector('.peca-prev'); const html = cartaoPeca(p, dia, { comRemover }); const tmp = document.createElement('div'); tmp.innerHTML = html; const novo = tmp.firstElementChild; if (prev && prev.dataset.feito) { novo.querySelector('.peca-prev').replaceWith(prev); } card.replaceWith(novo); } return; }
     if (b.dataset.a === 'desenhar-pacote') return desenharDoPacote(b.dataset.dia, b.dataset.tipo, b);
+  });
+  document.addEventListener('wc:idioma', (ev) => { idioma = ev.detail.lang; if (!H) return; for (const card of $$('.peca-c')) { const p = completa(card.dataset.peca); if (!p) continue; const dia = (card.querySelector('[data-a="kit"]') || {}).dataset ? card.querySelector('[data-a="kit"]').dataset.dia : ''; const comRemover = !!card.querySelector('[data-a="remover-peca"]'); const prev = card.querySelector('.peca-prev'); const html = cartaoPeca(p, dia, { comRemover }); const tmp = document.createElement('div'); tmp.innerHTML = html; const novo = tmp.firstElementChild; if (prev && prev.dataset.feito) { novo.querySelector('.peca-prev').replaceWith(prev); } card.replaceWith(novo); } });
+  document.addEventListener('click', async (ev) => {
+    const b = ev.target.closest('button, a'); if (!b || !H) return;
     if (b.dataset.a === 'remover-foto') { const fig = b.closest('.foto'); if (!window.confirm('Remover esta foto da biblioteca? As peças que a usam passam a desenhar o fundo.')) return; try { const j = await H.api('/api/estudio/midia/remover', { method: 'POST', body: { id: fig.dataset.foto } }); H.S.midia = j.fotos; fig.remove(); H.toast('Foto removida'); } catch (e) { H.toast(e.message, true); } return; }
     const card = b.closest('.peca-c'); if (!card) return; const p = completa(card.dataset.peca); if (!p) return; const a = b.dataset.a;
     if (a === 'kit') { b.disabled = true; try { await baixarKit(b.dataset.dia, p); } catch (e) { H.toast(e.message, true); } finally { b.disabled = false; } return; }

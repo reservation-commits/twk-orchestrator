@@ -31,6 +31,9 @@ A página é só leitura, sem script e sem dado de cliente; o token vale só par
 
 ## O painel
 
+**Idioma.** No topo à direita há o seletor PT / FR da página inteira: PT para a equipe no Brasil, FR para o Julien. A escolha fica no navegador de cada um. Em PT, as peças mostram a tradução dos textos; o botão « Copiar FR » copia sempre o original em francês, que é o que vai ao Instagram.
+
+
 Abra `https://<central>/estudio` (ou o botão « ▶ Studio » no topo da Central) e informe a chave da Central.
 
 **O caminho mais curto (área Criar, Estúdio 2.0 desde 06/12):** primeiro suba as fotos reais do carro (porta, interior, noite, Toulouse) na biblioteca no topo da área, com a etiqueta certa. Depois escolha Post, Carrossel, Story ou Reel, escreva a ideia em uma frase e clique em « Criar com IA ». Em menos de um minuto a peça aparece desenhada sobre a foto, com legenda, hashtags, texto alternativo, primeiro comentário e o **pré-voo** (a lista de conferência: verde = pronto para postar; o que falta vem escrito). « Baixar o kit (.zip) » entrega tudo de uma vez: imagens em PNG, legenda.txt, texto-alternativo.txt, primeiro-comentario.txt, stickers (story), roteiro + .srt (Reel) e a conferência, com um LEIA-ME na ordem de publicação. Na área Hoje, « Desenhar como carrossel pronto » e « Desenhar como story pronta » transformam o texto do pacote diário em peça desenhada, sem gastar modelo. A página do Julien mostra as mesmas peças, em francês, com o mesmo kit. Sem foto na biblioteca, o desenho usa o fundo da marca (o pré-voo avisa, sem barrar).
