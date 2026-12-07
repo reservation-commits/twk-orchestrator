@@ -47,11 +47,11 @@ Fase 2 (confirmação e lembrete ao cliente por template da Meta) vem depois.
    confirma → a confirmação chega no seu celular → o horário aparece ocupado na página. Marcar `cancelado` no painel depois.
 
 **Feito em 7/12/2026 no repositório (entra com o próximo Deploy da Central):** imagem de compartilhamento
- (JPG 1200 × 630, gerada da BD com sharp) e  apontando para o endereço da Central, que já responde;
-a carte esconde sozinha os eventos passados ( + ); botão « WhatsApp direct » no topo ();
-seção « À bord » mostra só o quadro do carro; seção « Hôtels » virou ponte para ;
- e  no rodapé; título, descrição e JSON-LD de chauffeur privé em Toulouse.
-**Quando  existir:** trocar o host de ,  e da  do JSON-LD no index.html.
+`img/partage.jpg` (JPG 1200 × 630, gerada da BD com sharp) e `og:image` apontando para o endereço da Central, que já responde;
+a carte esconde sozinha os eventos passados (`data-fin` + `js/eventos.js`); botão « WhatsApp direct » no topo (`js/atalho.js`);
+seção « À bord » mostra só o quadro do carro; seção « Hôtels » virou ponte para `theworldkeys.com/chauffeur-prive`;
+`mentions-legales.html` e `conditions.html` no rodapé; título, descrição e JSON-LD de chauffeur privé em Toulouse.
+**Quando `ride.theworldkeys.com` existir:** trocar o host de `og:image`, `twitter:image` e da `image` do JSON-LD no index.html.
 **Antes de divulgar:** completar as mentions légales (forma jurídica, sede, hébergeur, VTC e assureur do Julien) e validar com o
 advogado as regras propostas nas conditions (annulation 24 h, attente 15 min / 45 min no aeroporto, imagens não publicadas apagadas em 30 dias).
 
