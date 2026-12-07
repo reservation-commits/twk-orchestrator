@@ -16,7 +16,7 @@ test('index.html: todo arquivo local citado existe, por caminho relativo (raiz d
   assert.ok(!/(?:href|src)="\/(?:ride|css|js|img)\//.test(html), 'caminho absoluto quebra na raiz do subdomínio ou em /ride/');
   assert.ok(html.includes('href="https://ride.theworldkeys.com/"'), 'canonical no subdomínio');
   for (const r of refs) assert.ok(fs.existsSync(path.join(SITE, r)), `falta public/${r}`);
-  assert.ok(!/<script(?![^>]*\bsrc=)[^>]*>/.test(html), 'script embutido não roda com a CSP da Central');
+  assert.ok(!/<script(?![^>]*\bsrc=)(?![^>]*application\/ld\+json)[^>]*>/.test(html), 'script embutido não roda com a CSP da Central (só JSON-LD, que não executa)');
   assert.ok(!/\sstyle="[^"]*"/.test(html), 'estilo fica nos arquivos css');
   assert.ok(!/value="Léa Martin"|value="Place du Capitole"|value="2026-/.test(html), 'nada preenchido de exemplo');
   for (const id of ['form', 'produit', 'heures', 'date', 'heure', 'seg', 'jours', 'dispo', 'depart', 'arrivee', 'nom', 'tel', 'msg', 'img', 'total', 'submit', 'bubble', 'wa', 'copy', 'refout', 'numout', 'toast', 'avis', 'wa-form', 'menu', 'menubtn']) {
@@ -45,4 +45,29 @@ test('datas da página: AM/PM e dia por extenso iguais aos do servidor', async (
   assert.equal(D.horarios(5).length, 288); assert.equal(D.horarios(5)[252], '9:00 PM');
   assert.equal(D.dataLonga('2026-11-24'), 'mardi 24 novembre');
   assert.deepEqual(D.rotuloDia('2026-11-24'), { semana: 'mar.', dia: '24', mes: 'nov.' });
+});
+
+test('compartilhamento, carte e páginas legais (7/12): og:image JPG 1200×630 que existe; eventos com data-fin; rodapé com páginas reais', () => {
+  const og = html.match(/property="og:image" content="([^"]+)"/);
+  assert.ok(og && /^https:\/\/[^"]+\/img\/partage\.jpg$/.test(og[1]), 'og:image absoluta apontando para img/partage.jpg');
+  assert.ok(fs.existsSync(path.join(SITE, 'img', 'partage.jpg')), 'falta public/img/partage.jpg');
+  assert.ok(html.includes('og:image:width" content="1200"') && html.includes('og:image:height" content="630"'));
+  const evs = [...html.matchAll(/<div class="ev"([^>]*)>/g)];
+  assert.ok(evs.length >= 1, 'carte com ao menos um evento');
+  for (const ev of evs) assert.match(ev[1], /data-fin="\d{4}-\d{2}-\d{2}"/, 'todo evento da carte tem data-fin (eventos.js esconde o passado)');
+  assert.ok(html.includes('id="map-vide"') && html.includes('id="wa-direct"'));
+  for (const p of ['mentions-legales.html', 'conditions.html']) {
+    assert.ok(html.includes(`href="${p}"`), `rodapé aponta para ${p}`);
+    const legal = fs.readFileSync(path.join(SITE, p), 'utf8');
+    assert.ok(!/href="#"/.test(legal), `${p} sem link morto`);
+    assert.equal(legal.includes('901 268 326'), p === 'mentions-legales.html');
+    assert.ok(!/<script/.test(legal), `${p} sem script`);
+  }
+  assert.ok(!/href="#">(Mentions|Conditions)/.test(html), 'rodapé sem link morto');
+});
+
+test('eventos.js: esconde o que já passou no fuso de Paris', async () => {
+  const E = await import(pathToFileURL(path.join(SITE, 'js', 'eventos.js')).href);
+  assert.equal(E.hojeParis(new Date('2026-12-07T23:30:00Z')), '2026-12-08');
+  assert.equal(E.hojeParis(new Date('2026-12-07T12:00:00Z')), '2026-12-07');
 });

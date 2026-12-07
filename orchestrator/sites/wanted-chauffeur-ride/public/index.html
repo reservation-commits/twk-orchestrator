@@ -3,14 +3,26 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Wanted Chauffeur · Toulouse</title>
-<meta name="description" content="Wanted Chauffeur · Toulouse. Tesla Model X, PS5 à bord, 6 passagers, un prix par voiture. Transfer, Night Ride, Game Night, Soirée. Confirmation écrite sur WhatsApp.">
+<title>Wanted Chauffeur · Chauffeur privé à Toulouse en Tesla Model X</title>
+<meta name="description" content="Chauffeur privé à Toulouse : Tesla Model X, PS5 à bord, jusqu'à 6 passagers, un prix par voiture. Transfer aéroport de Blagnac, Night Ride, Game Night, Soirée. Réservation par écrit, confirmation sur WhatsApp.">
 <link rel="canonical" href="https://ride.theworldkeys.com/">
 <meta name="theme-color" content="#0b0618">
 <meta property="og:type" content="website">
-<meta property="og:title" content="Wanted Chauffeur · Toulouse">
-<meta property="og:description" content="Vous jouez. On conduit. Tesla Model X, PS5 à bord, jusqu'à 6 passagers.">
-<meta property="og:image" content="https://ride.theworldkeys.com/img/bd.webp">
+<meta property="og:title" content="Wanted Chauffeur · Chauffeur privé à Toulouse">
+<meta property="og:description" content="Vous jouez. On conduit. Tesla Model X, PS5 à bord, jusqu'à 6 passagers, un prix par voiture.">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:site_name" content="Wanted Chauffeur">
+<!-- Imagem de compartilhamento (WhatsApp, Instagram, iMessage): JPG 1200 × 630, endereço absoluto que já responde hoje.
+     Quando ride.theworldkeys.com existir, trocar o host aqui e no twitter:image (o canonical já aponta para o subdomínio). -->
+<meta property="og:image" content="https://theworldkeys-maestro.xis4ee.easypanel.host/ride/img/partage.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Wanted Chauffeur · Tesla Model X portes ouvertes au coucher du soleil · Vous jouez. On conduit.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://theworldkeys-maestro.xis4ee.easypanel.host/ride/img/partage.jpg">
+<meta name="geo.region" content="FR-31">
+<meta name="geo.placename" content="Toulouse">
 <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -22,6 +34,10 @@
 <link rel="stylesheet" href="css/reserva.css">
 <link rel="stylesheet" href="css/responsivo.css">
 <script type="module" src="js/main.js"></script>
+<!-- Dados estruturados para o Google (serviço de chauffeur em Toulouse). Não é código executável: a CSP não o barra. -->
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"Service","name":"Wanted Chauffeur","serviceType":"Chauffeur privé","url":"https://ride.theworldkeys.com/","image":"https://theworldkeys-maestro.xis4ee.easypanel.host/ride/img/partage.jpg","description":"Chauffeur privé à Toulouse en Tesla Model X : transfer aéroport, mise à disposition, Night Ride, Game Night avec PS5 à bord, Soirée avec table réservée. Jusqu'à 6 passagers, un prix par voiture.","areaServed":{"@type":"City","name":"Toulouse"},"availableLanguage":["fr","en"],"provider":{"@type":"Organization","name":"The World Keys","url":"https://theworldkeys.com","sameAs":["https://www.instagram.com/wantedchauffeur/"]},"offers":[{"@type":"Offer","name":"Transfer","price":"80","priceCurrency":"EUR"},{"@type":"Offer","name":"Mise à disposition (par heure, minimum 2 h)","price":"90","priceCurrency":"EUR"},{"@type":"Offer","name":"Night Ride (1 h)","price":"250","priceCurrency":"EUR"},{"@type":"Offer","name":"Game Night (3 h, PS5 à bord)","price":"350","priceCurrency":"EUR"},{"@type":"Offer","name":"Soirée (aller, attente 4 h, retour)","price":"390","priceCurrency":"EUR"}]}
+</script>
 </head>
 <body>
 
@@ -40,6 +56,7 @@
     <p class="lead">Tesla Model X, portes qui s'ouvrent vers le ciel, PS5 sur la banquette, ciel étoilé au plafond. Le seul braquage de la soirée, c'est le prix du taxi que vous ne payez pas. Vous écrivez l'heure et le nom, Julien confirme sur WhatsApp.</p>
     <div class="hero-cta">
       <a class="btn btn-pink" href="#reserver"><span>Lancer une mission</span></a>
+      <a class="btn btn-wa" id="wa-direct" href="#reserver" target="_blank" rel="noopener"><span>WhatsApp direct</span></a>
       <a class="btn btn-ghost" href="#missions"><span>Voir les 5 prix</span></a>
     </div>
     <div class="hero-meta">
@@ -81,8 +98,8 @@
   <div class="sec-head"><span class="eyebrow sun">À bord · le butin</span><h2>Ce que vous trouvez <span class="hi">en montant.</span></h2></div>
   <div class="board-grid">
     <div class="panel board-art">
-      <img class="art" src="img/bd.webp" alt="Bande dessinée complète : la piscine, l'équipe masquée, la Tesla Model X portes ouvertes au coucher du soleil, le joueur sous le ciel étoilé et Julien au volant">
-      <span class="cap top aqua">Toute l'histoire en cinq cases</span>
+      <img class="art" src="img/bd.webp" alt="Bande dessinée : la Tesla Model X noire, portes Falcon ouvertes, au coucher du soleil">
+      <span class="cap top aqua">Portes ouvertes. Tout le trottoir regarde.</span>
     </div>
     <div class="loot">
       <div><span class="ic">P5</span><div><b>PS5 et 2 manettes</b><span>Écran face à la banquette. Vos jeux ou les nôtres. La partie s'arrête quand la voiture s'arrête, pas avant.</span></div></div>
@@ -97,9 +114,9 @@
 <section id="carte"><div class="wrap">
   <div class="sec-head"><span class="eyebrow">La carte · Toulouse, cet hiver</span><h2>Les dates où il vaut mieux <span class="hi">réserver avant.</span></h2></div>
   <div class="map">
-    <div class="ev"><div class="d">26 nov<small>→ 27 déc</small></div><div><b>Marché de Noël du Capitole</b><span>Noël Ride : 1 heure parmi les lumières, portes ouvertes devant le sapin.</span></div><div class="pr">250 €</div></div>
-    <div class="ev"><div class="d">5 déc<small>Ernest-Wallon</small></div><div><b>Stade Toulousain × Racing 92</b><span>Match Day : hôtel → stade → dîner, la voiture vous attend à la sortie.</span></div><div class="pr">90 €/h</div></div>
-    <div class="ev"><div class="d">26 déc<small>Ernest-Wallon</small></div><div><b>Stade Toulousain × Toulon</b><span>Match Day du lendemain de Noël : même plan, minimum 2 heures.</span></div><div class="pr">90 €/h</div></div>
+    <div class="ev" data-fin="2026-12-27"><div class="d">26 nov<small>→ 27 déc</small></div><div><b>Marché de Noël du Capitole</b><span>Noël Ride : 1 heure parmi les lumières, portes ouvertes devant le sapin.</span></div><div class="pr">250 €</div></div>
+    <div class="ev" data-fin="2026-12-26"><div class="d">26 déc<small>Ernest-Wallon</small></div><div><b>Stade Toulousain × Toulon</b><span>Match Day du lendemain de Noël : même plan, minimum 2 heures.</span></div><div class="pr">90 €/h</div></div>
+    <p class="map-vide" id="map-vide" hidden>Les prochaines dates arrivent. En attendant, toutes les missions se réservent ci-dessous.</p>
   </div>
 </div></section>
 
@@ -173,17 +190,12 @@
 <section id="hotels"><div class="wrap">
   <div class="hotel">
     <div>
-      <span class="eyebrow">Hôtels et conciergeries · le contact</span>
-      <h2 class="apres-eyebrow">Votre client demande une voiture. <span class="hi">Vous écrivez une ligne.</span></h2>
-      <ul>
-        <li>« Un client pour l'aéroport demain 7:00 AM, 2 personnes, au nom de M. Durand. » Nous confirmons par écrit, avec la référence.</li>
-        <li>Toute réservation est au nom du client qui monte. Julien sait qui demander à la réception, costume et pancarte.</li>
-        <li>10 % de chaque course envoyée par votre réception vous sont reversés, course par course.</li>
-        <li>Jusqu'au 27 décembre, la Noël Ride : 1 heure parmi les lumières du Capitole, 250 € la voiture, jusqu'à 6 personnes.</li>
-      </ul>
+      <span class="eyebrow">Hôtels et conciergeries</span>
+      <h2 class="apres-eyebrow">La même voiture, <span class="hi">par la porte classique.</span></h2>
+      <p>Wanted Chauffeur est le chauffeur privé de The World Keys à Toulouse. Pour vos clients, la réception écrit une ligne sur WhatsApp, nous confirmons par écrit avec la référence, et 10 % de chaque course envoyée vous sont reversés.</p>
       <div class="hotel-cta">
-        <a class="btn btn-pink" href="#reserver"><span>Réserver pour un client</span></a>
-        <span class="note colle">Ou demandez notre grille imprimée pour la réception.</span>
+        <a class="btn btn-pink" href="https://theworldkeys.com/chauffeur-prive" target="_blank" rel="noopener"><span>La page pour les hôtels</span></a>
+        <a class="btn btn-ghost" href="#reserver"><span>Réserver pour un client</span></a>
       </div>
     </div>
     <div class="panel hotel-art">
@@ -210,8 +222,8 @@
   <div class="links">
     <a href="https://www.instagram.com/wantedchauffeur/" target="_blank" rel="noopener">@wantedchauffeur</a>
     <a href="https://theworldkeys.com" target="_blank" rel="noopener">The World Keys</a>
-    <a href="#">Mentions légales</a>
-    <a href="#">Conditions de réservation</a>
+    <a href="mentions-legales.html">Mentions légales</a>
+    <a href="conditions.html">Conditions de réservation</a>
   </div>
   <div>Wanted Chauffeur est un service de The World Keys · Toulouse · Chauffeur professionnel, véhicule assuré pour le transport de personnes. Ici, tout le monde rentre chez soi.</div>
 </footer>
