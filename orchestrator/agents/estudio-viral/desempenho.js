@@ -40,7 +40,7 @@ function calcular({ stateRoot, estudioDir, estados = {}, wc = null }) {
     }
   }
   const publicados = reels.filter((r) => r.status === 'publie');
-  if (resumo && publicados.some((r) => r.lien && !r.mesure)) lacunas.push('Há Reel publicado com link que o Olheiro ainda não leu (a leitura é diária) ou cujo link não é do Instagram.');
+  if (resumo && publicados.some((r) => r.lien && !r.mesure)) lacunas.push('Há Reel publicado com link que o Olheiro ainda não leu (a leitura é de hora em hora; « Ler agora » adianta) ou cujo link não é do Instagram.');
   if (publicados.some((r) => !r.lien)) lacunas.push('Há Reel marcado como publicado sem o link do post: sem link não dá para cruzar com os números.');
 
   const agrupar = (campo) => { const m = {}; for (const r of publicados.filter((x) => x.mesure)) (m[r[campo]] = m[r[campo]] || []).push(r); return Object.entries(m).map(([valor, l]) => ({ valor, n: l.length, vues_mediane: mediana(l.map((x) => x.vues)), abonnes_total: l.reduce((a, x) => a + (x.abonnes || 0), 0), multiple_mediane: arred(mediana(l.map((x) => x.multiple))) })).sort((a, b) => (b.abonnes_total - a.abonnes_total) || ((b.multiple_mediane || 0) - (a.multiple_mediane || 0))); };
@@ -54,10 +54,18 @@ function calcular({ stateRoot, estudioDir, estados = {}, wc = null }) {
 
   const hist = ((estadoOl && estadoOl.conta_historico) || []).filter((h) => Number.isFinite(h.seguidores)).slice(-60).map((h) => ({ dia: h.dia, seguidores: h.seguidores }));
   const ganhos = hist.slice(1).map((h, i) => ({ dia: h.dia, ganho: h.seguidores - hist[i].seguidores }));
+  // Novos seguidores por dia, últimos 30 dias, série da Meta (07/12): preenche o gráfico e a mediana por dia desde a
+  // primeira leitura. É quem passou a seguir, sem descontar quem saiu; a diferença entre leituras nossas (ganhos)
+  // passa a mandar na mediana quando houver 7 dias dela.
+  const novos = ((estadoOl && estadoOl.novos_por_dia) || []).filter((x) => Number.isFinite(x.novos)).slice(-30);
+  const fonteGanho = ganhos.length >= 7 || (ganhos.length && !novos.length) ? 'leituras' : novos.length ? 'meta_novos' : null;
+  const ganhoMediano = fonteGanho === 'leituras' ? mediana(ganhos.map((g) => g.ganho)) : fonteGanho === 'meta_novos' ? mediana(novos.map((x) => x.novos)) : null;
+  const n = (resumo && resumo.numeros) || {};
   return {
     gerado_em: new Date().toISOString(), demo: !!(resumo && resumo.demo), olheiro_ligado: !!resumo, lacunas,
-    conta: resumo ? { username: (resumo.conta || {}).username || null, seguidores: (resumo.numeros || {}).seguidores ?? null, seguidores_7d: (resumo.numeros || {}).seguidores_7d ?? null, mediana_views_reels_30d: (resumo.numeros || {}).mediana_views_reels_30d ?? null, atualizado_em: resumo.atualizado_em || null } : null,
-    seguidores_historico: hist, ganho_diario: ganhos, ganho_mediano: mediana(ganhos.map((g) => g.ganho)),
+    conta: resumo ? { username: (resumo.conta || {}).username || null, seguidores: n.seguidores ?? null, seguidores_7d: n.seguidores_7d ?? null, seguidores_7d_fonte: n.seguidores_7d_fonte || null, mediana_views_reels_30d: n.mediana_views_reels_30d ?? null, atualizado_em: resumo.atualizado_em || null } : null,
+    seguidores_historico: hist, ganho_diario: ganhos, ganho_mediano: ganhoMediano, ganho_mediano_fonte: fonteGanho,
+    novos_por_dia: novos,
     funil: { escritos: reels.length, filmados: contar('filme') + contar('publie'), publicados: publicados.length, medidos: medidos.length, descartados: contar('ecarte') },
     por_formule: agrupar('formule'), por_pilier: agrupar('pilier'), calibragem,
     reels: reels.slice().sort((a, b) => (b.dia + b.id).localeCompare(a.dia + a.id)).slice(0, 120),

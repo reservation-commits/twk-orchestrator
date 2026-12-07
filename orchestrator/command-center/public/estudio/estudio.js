@@ -386,7 +386,30 @@
   }
 
   // ------------------------------------------------------------------ DESEMPENHO
-  function grafico(hist) {
+  /** « Ler agora »: pede à Central uma leitura da conta na hora (leva até 1 min) e redesenha a página. */
+  async function lerAgora(botao) {
+    if (botao.disabled) return;
+    botao.disabled = true; const rotulo = botao.textContent; botao.textContent = 'lendo…';
+    try {
+      const r = await api('/api/instagram/ler', { method: 'POST', body: {} });
+      toast(r.recente ? 'Lida há menos de 2 minutos: os números já são os mais recentes' : 'Conta lida agora');
+      if (S.rota === 'desempenho') await rota();
+    } catch (e) { toast((e.dados && e.dados.erro) || e.message, true); botao.disabled = false; botao.textContent = rotulo; }
+  }
+  /** Barras dos novos seguidores por dia (série da Meta, 30 dias): o que se vê antes de a Central ter duas leituras. */
+  function graficoNovos(novos) {
+    const W = 760, H = 220, p = { l: 44, r: 12, t: 14, b: 26 }; const mx = Math.max(1, ...novos.map((x) => x.novos));
+    const larg = (W - p.l - p.r) / novos.length; const y = (v) => p.t + (1 - v / mx) * (H - p.t - p.b);
+    const passo = Math.max(1, Math.ceil(novos.length / 7));
+    return `<svg class="grafico" viewBox="0 0 ${W} ${H}" role="img" aria-label="novos seguidores por dia"><defs><linearGradient id="gb" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ff4fa3"/><stop offset="1" stop-color="#8b5cf6"/></linearGradient></defs>
+      ${[0, 0.5, 1].map((g) => { const v = mx * g; return `<line x1="${p.l}" x2="${W - p.r}" y1="${y(v)}" y2="${y(v)}" stroke="#2c2147" stroke-width="1"/><text x="${p.l - 8}" y="${y(v) + 3}" text-anchor="end">${n(Math.round(v))}</text>`; }).join('')}
+      ${novos.map((x, i) => `<rect x="${(p.l + i * larg + larg * 0.15).toFixed(1)}" y="${y(x.novos).toFixed(1)}" width="${(larg * 0.7).toFixed(1)}" height="${(H - p.b - y(x.novos)).toFixed(1)}" rx="2" fill="url(#gb)"><title>${x.dia.slice(8)}/${x.dia.slice(5, 7)}: +${x.novos}</title></rect>`).join('')}
+      ${novos.map((x, i) => (i % passo === 0 || i === novos.length - 1 ? `<text x="${(p.l + i * larg + larg / 2).toFixed(1)}" y="${H - 8}" text-anchor="middle">${x.dia.slice(8)}/${x.dia.slice(5, 7)}</text>` : '')).join('')}</svg>
+      <p class="pt" style="font-size:13px">Novos seguidores por dia, últimos 30 dias, contados pela Meta (quem passou a seguir, sem descontar quem saiu). A linha do total aparece com uma semana de leituras da Central.</p>`;
+  }
+  function grafico(hist, novos = []) {
+    // a linha do total só diz algo com uma semana de leituras da Central; antes, as barras dos novos por dia (Meta)
+    if (hist.length < 7 && novos.length) return graficoNovos(novos);
     if (hist.length < 2) return '<p class="pt">O gráfico aparece quando houver dois dias de leitura.</p>';
     const W = 760, H = 220, p = { l: 44, r: 12, t: 14, b: 26 }; const vs = hist.map((h) => h.seguidores); const mn = Math.min(...vs), mx = Math.max(...vs); const span = Math.max(1, mx - mn);
     const x = (i) => p.l + (i / (hist.length - 1)) * (W - p.l - p.r); const y = (v) => p.t + (1 - (v - mn) / span) * (H - p.t - p.b);
@@ -405,10 +428,10 @@
       ${d.demo ? '<p class="aviso info"><b>Dados de ensaio.</b> Estes números foram gerados para testar a tela neste computador. Não são da conta real.</p>' : ''}
       ${d.lacunas.map((l) => `<p class="aviso">${esc(l)}</p>`).join('')}
       <section class="kpis"><div class="kpi destaque"><b>${n(d.conta && d.conta.seguidores)}</b><span>seguidores${d.conta && d.conta.username ? ` · @${esc(d.conta.username)}` : ''}</span></div>
-        <div class="kpi"><b>${d.conta && d.conta.seguidores_7d != null ? `${d.conta.seguidores_7d >= 0 ? '+' : ''}${n(d.conta.seguidores_7d)}` : '—'}</b><span>em 7 dias</span></div>
-        <div class="kpi"><b>${d.ganho_mediano == null ? '—' : `${d.ganho_mediano >= 0 ? '+' : ''}${seg(d.ganho_mediano)}`}</b><span>por dia (mediana)</span></div>
+        <div class="kpi"><b>${d.conta && d.conta.seguidores_7d != null ? `${d.conta.seguidores_7d >= 0 ? '+' : ''}${n(d.conta.seguidores_7d)}` : '—'}</b><span>${d.conta && d.conta.seguidores_7d_fonte === 'meta_novos' ? 'novos em 7 dias' : 'em 7 dias'}</span></div>
+        <div class="kpi"><b>${d.ganho_mediano == null ? '—' : `${d.ganho_mediano >= 0 ? '+' : ''}${seg(d.ganho_mediano)}`}</b><span>${d.ganho_mediano_fonte === 'meta_novos' ? 'novos por dia (mediana, 30 dias)' : 'por dia (mediana)'}</span></div>
         <div class="kpi"><b>${n(d.conta && d.conta.mediana_views_reels_30d)}</b><span>vistas por Reel (mediana, 30 dias)</span></div></section>
-      <section class="bloco"><header><h2>Seguidores por dia</h2><p>${d.conta && d.conta.atualizado_em ? `lido em ${esc(quando(d.conta.atualizado_em))}` : ''}</p></header><div class="carta">${d.olheiro_ligado ? grafico(d.seguidores_historico) : '<p class="pt">Sem leitura da conta. O Olheiro do Instagram liga com a chave da Meta no Easypanel (runbook olheiro-instagram).</p>'}</div></section>
+      <section class="bloco"><header><h2>Seguidores por dia</h2><p>${d.conta && d.conta.atualizado_em ? `lido em ${esc(quando(d.conta.atualizado_em))}` : ''}</p>${d.olheiro_ligado ? '<button class="btn mini" type="button" data-a="ler-agora" style="margin-left:auto">Ler agora</button>' : ''}</header><div class="carta">${d.olheiro_ligado ? grafico(d.seguidores_historico, d.novos_por_dia || []) : '<p class="pt">Sem leitura da conta. O Olheiro do Instagram liga com a chave da Meta no Easypanel (runbook olheiro-instagram).</p>'}</div></section>
       <section class="grade2"><div class="carta bloco"><p class="eyebrow">Do roteiro ao resultado</p><div class="funil">${[['Escritos', f.escritos], ['Filmados', f.filmados], ['Publicados', f.publicados], ['Com números', f.medidos]].map(([t, q], i) => `<div><span>${t}</span><i style="--w:${(q / mxF) * 100}%;--o:${1 - i * 0.18}"></i><b>${q}</b></div>`).join('')}</div><p class="pt" style="font-size:13px">${f.descartados} descartado(s) pelo Julien. O que ele descarta, o Studio evita nos próximos pacotes.</p></div>
         <div class="carta bloco"><p class="eyebrow">A nota do gancho prevê resultado nesta conta?</p><p class="pt">${esc(d.calibragem.message)}</p>${d.calibragem.pronta ? `<div class="funil"><div><span>Gancho forte</span><i style="--w:100%"></i><b>${n(d.calibragem.alto.vues_mediane)}</b></div><div><span>Demais</span><i style="--w:${d.calibragem.alto.vues_mediane ? Math.min(100, (d.calibragem.baixo.vues_mediane / d.calibragem.alto.vues_mediane) * 100) : 0}%;--o:.6"></i><b>${n(d.calibragem.baixo.vues_mediane)}</b></div></div>` : ''}</div></section>
       <section class="grade2">${tabGrupo('Por fórmula de gancho', d.por_formule, 'Fórmula')}${tabGrupo('Por pilar', d.por_pilier, 'Pilar')}</section>
@@ -455,6 +478,7 @@
     if (a === 'guia-ok') { try { localStorage.setItem('wc_guia', '1'); } catch { /* sem armazenamento */ } const d = t.closest('details'); if (d) d.open = false; return; }
     if (a === 'recarregar') return rota();
     if (a === 'gerar') return gerar();
+    if (a === 'ler-agora') return lerAgora(t);
     if (a === 'tocar') return S.player && S.player.alternar();
     if (a === 'voz') { const on = t.getAttribute('aria-pressed') !== 'true'; const ok = S.player.voz(on); t.setAttribute('aria-pressed', ok); t.textContent = ok ? 'Voz ligada' : 'Ouvir a voz'; if (ok) { S.player.ir(0); S.player.tocar(); } return; }
     if (a === 'srt') return baixarSrt();

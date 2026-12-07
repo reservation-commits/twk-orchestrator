@@ -177,6 +177,7 @@ function saude() {
     guardiao_exportado: e.guardiao_exportado,
     zelador_acoes: (() => { try { const z = require('./zelador-acoes.js').ultimo(STATE_DIR); return z ? { em: z.em, aprovacoes_negadas: z.aprovacoes_negadas, acoes_descartadas: z.acoes_descartadas } : null; } catch { return null; } })(),
     vigia_instagram: process.env.IG_ACCESS_TOKEN ? { a_cada_min: VIGIA_MIN, aviso_ligado: !!process.env.ARIA_TEAM_ALERT_SECRET, ultima: estadoVigia() } : null,
+    leitura_instagram: process.env.IG_ACCESS_TOKEN ? { a_cada_min: LEITURA_MIN, ultima: estadoLeitura() } : null,
     vigia_reservas: process.env.CHAUFFEUR_VIGIA === 'off' ? null : { a_cada_min: 5, pendente_min: Number(process.env.CHAUFFEUR_PENDENTE_MIN || 30), aviso_ligado: !!process.env.ARIA_TEAM_ALERT_SECRET, ultima: estadoVigiaReservas.ultima, falhas_seguidas: estadoVigiaReservas.falhas_seguidas },
     agenda_julien: process.env.CHAUFFEUR_AGENDA === 'on' ? { hora_paris: AGENDA_HORA, fonte: process.env.CHAUFFEUR_AGENDA_FONTE === 'planilha' ? 'planilha' : 'reservas', enviada_hoje: agendaEnviadaHoje() } : null,
     // O que falta no ambiente para cada job agir de verdade (nomes de variáveis, nunca valores).
@@ -311,9 +312,51 @@ function startVigiaInstagram() {
   if (!process.env.IG_ACCESS_TOKEN) { console.log('[rotinas] vigia do Instagram desligada (sem IG_ACCESS_TOKEN)'); return; }
   setInterval(() => { vigiarInstagram().catch((err) => console.error('[olheiro-vigia]', String(err && err.message || err))); }, VIGIA_MIN * 60_000).unref();
   console.log(`[rotinas] vigia do Instagram a cada ${VIGIA_MIN} min (aviso ao ${process.env.OLHEIRO_AVISAR || 'julien'} pela Aria${process.env.ARIA_TEAM_ALERT_SECRET ? '' : ' — DESLIGADO: falta ARIA_TEAM_ALERT_SECRET'})`);
+  startLeituraInstagram();
 }
 
-module.exports = { start, executar, estado, saude, enabled, jobs, AGENTS_DIR, vigiarInstagram, agendaJulien, vigiarReservas };
+// ---------------------------------------------------------------- leitura da conta do Instagram de hora em hora (07/12)
+// A rotina das 9h continua sendo a leitura com relato ao MAESTRO. Esta aqui é a mesma leitura, sem relato, a cada
+// OLHEIRO_CONTA_MIN minutos (padrão 60, mínimo 15), para o Studio mostrar seguidores e visualizações com atraso de
+// no máximo uma hora. O botão « Ler agora » do Studio chama `lerInstagramAgora` (teto: uma leitura a cada 2 min).
+const LEITURA_MIN = Math.max(15, Number(process.env.OLHEIRO_CONTA_MIN) || 60);
+const LEITURA_MANUAL_INTERVALO_MS = 2 * 60_000;
+let lendo = false;
+function estadoLeitura() { try { return JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'olheiro-conta.json'), 'utf8')); } catch { return null; } }
+async function lerInstagram({ origem = 'hora' } = {}) {
+  if (lendo || rodando) return { ocupado: true };
+  lendo = true;
+  try {
+    const logDir = path.join(STATE_DIR, 'logs', 'tarefas');
+    fs.mkdirSync(logDir, { recursive: true });
+    const logFile = path.join(logDir, `olheiro-conta-${diaCompacto()}.log`);
+    fs.appendFileSync(logFile, `\n=== ${new Date().toISOString()} · leitura da conta (${origem})\n`, 'utf8');
+    const r = await rodarUmaVez({ job: 'olheiro-conta', script: path.join(AGENTS_DIR, 'olheiro-instagram', 'run.js'), args: [] }, logFile);
+    const antes = estadoLeitura() || {};
+    const falhasSeguidas = r.exit === 0 ? 0 : (antes.falhas_seguidas || 0) + 1;
+    const e = { em: new Date().toISOString(), origem, exit: r.exit, ms: r.ms, falhas_seguidas: falhasSeguidas, ultima_linha: r.saida.split(/\r?\n/).filter(Boolean).slice(-1)[0] || '', log: path.relative(STATE_DIR, logFile) };
+    fs.writeFileSync(path.join(STATE_DIR, 'olheiro-conta.json'), JSON.stringify(e, null, 1), 'utf8');
+    if (falhasSeguidas === 3 && sentinels) {
+      try { sentinels.upsert(STATE_DIR, { origem: 'vigia', agente: 'olheiro-instagram', regra: 'olheiro_conta_falhando', severidade: 'media', titulo: 'Leitura de hora em hora do Instagram falhou 3 vezes seguidas: o Studio mostra números velhos', detalhe: `${e.ultima_linha} · log: ${e.log}`, evidencia: [{ metrica: 'exit', antes: '', depois: String(r.exit) }] }); } catch { /* fila */ }
+    }
+    return e;
+  } finally { lendo = false; }
+}
+/** Leitura pedida por uma pessoa (botão do Studio). Dentro de 2 min da última, devolve a última sem ir à Meta. */
+async function lerInstagramAgora() {
+  if (!process.env.IG_ACCESS_TOKEN) return { erro: 'sem_chave' };
+  const ultima = estadoLeitura();
+  if (ultima && ultima.exit === 0 && Date.now() - Date.parse(ultima.em) < LEITURA_MANUAL_INTERVALO_MS) return { ...ultima, recente: true };
+  const e = await lerInstagram({ origem: 'botao' });
+  if (e.ocupado) return { erro: 'ocupado' };
+  return e;
+}
+function startLeituraInstagram() {
+  setInterval(() => { lerInstagram().catch((err) => console.error('[olheiro-conta]', String(err && err.message || err))); }, LEITURA_MIN * 60_000).unref();
+  console.log(`[rotinas] leitura da conta do Instagram a cada ${LEITURA_MIN} min (OLHEIRO_CONTA_MIN)`);
+}
+
+module.exports = { start, executar, estado, saude, enabled, jobs, AGENTS_DIR, vigiarInstagram, lerInstagram, lerInstagramAgora, agendaJulien, vigiarReservas };
 
 if (require.main === module) {
   // Execução manual (local ou dentro do container): node rotinas.js [--so <job>]

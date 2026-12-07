@@ -93,9 +93,14 @@ function estadoNovo(anterior = {}, coleta, agora = Date.parse(coleta.ts)) {
   contaHist.push({ dia, seguidores: coleta.conta.seguidores, posts: coleta.conta.posts, ...(coleta.conta_dia ? { dia_anterior: coleta.conta_dia } : {}) });
   const marc = new Map((anterior.marcacoes || []).map((m) => [m.id, m]));
   for (const m of coleta.marcacoes || []) marc.set(m.id, m);
+  // novos seguidores por dia (série da Meta): o dia mais recente é revisto a cada leitura; 180 dias guardados
+  const novos = new Map((anterior.novos_por_dia || []).map((x) => [x.dia, x.novos]));
+  for (const x of coleta.novos_por_dia || []) novos.set(x.dia, x.novos);
+  const novosPorDia = [...novos].sort((a, b) => (a[0] < b[0] ? -1 : 1)).slice(-180).map(([d, n]) => ({ dia: d, novos: n }));
 
   return {
     versao: 1, atualizado_em: coleta.ts, conta: coleta.conta, publico: coleta.publico || anterior.publico || null,
+    novos_por_dia: novosPorDia,
     posts, stories, comentarios: mesclarComentarios(anterior.comentarios, coleta.comentarios, relidos, agora),
     marcacoes: [...marc.values()].filter((m) => agora - Date.parse(m.ts) <= 90 * DIA),
     concorrentes: (coleta.concorrentes && coleta.concorrentes.length) ? coleta.concorrentes : anterior.concorrentes || [],
@@ -246,6 +251,11 @@ function resumo(estado, { anotacoes = {}, agora = Date.now() } = {}) {
   const hist = estado.conta_historico || [];
   const seteAtras = hist.find((h) => h.dia === diaParis(new Date(agora - 7 * DIA).toISOString()));
   const seg = estado.conta && estado.conta.seguidores;
+  // "em 7 dias": diferença entre duas leituras nossas quando existe a de 7 dias atrás; antes disso, a soma dos novos
+  // seguidores por dia que a Meta entrega (quem passou a seguir, sem descontar quem saiu). A fonte vai junto.
+  const novos = estado.novos_por_dia || [];
+  const somaNovos = (dias) => { const desde = new Date(agora - dias * DIA).toISOString().slice(0, 10); const l = novos.filter((x) => x.dia >= desde); return l.length ? l.reduce((s, x) => s + x.novos, 0) : null; };
+  const seg7 = seteAtras && Number.isFinite(seg) ? { valor: seg - seteAtras.seguidores, fonte: 'leituras' } : { valor: somaNovos(7), fonte: 'meta_novos' };
   const linhas = diario(estado, anotacoes);
   const comViews = linhas.filter((l) => Number.isFinite(l.vues));
   const medGeral = mediana(comViews.map((l) => l.vues));
@@ -253,7 +263,8 @@ function resumo(estado, { anotacoes = {}, agora = Date.now() } = {}) {
   return {
     atualizado_em: estado.atualizado_em, conta: estado.conta,
     numeros: {
-      seguidores: seg ?? null, seguidores_7d: seteAtras && Number.isFinite(seg) ? seg - seteAtras.seguidores : null,
+      seguidores: seg ?? null, seguidores_7d: seg7.valor === null ? null : seg7.valor, seguidores_7d_fonte: seg7.valor === null ? null : seg7.fonte,
+      novos_7d: somaNovos(7), novos_30d: somaNovos(30), novos_mediana_dia_30d: mediana(novos.filter((x) => x.dia >= new Date(agora - 30 * DIA).toISOString().slice(0, 10)).map((x) => x.novos)),
       posts_30d: recentes.length, reels_30d: reels30.length, mediana_views_reels_30d: mediana(reels30.map((p) => p.metricas && p.metricas.views)),
       mediana_views_geral: medGeral, comentarios_esperando: fila.length, pedidos_reserva_esperando: fila.filter((c) => c.classe === 'reserva').length,
       tentativas_manipulacao_30d: (estado.comentarios || []).filter((c) => c.classe === 'manipulacao').length,
@@ -261,6 +272,7 @@ function resumo(estado, { anotacoes = {}, agora = Date.now() } = {}) {
       ontem: (hist[hist.length - 1] || {}).dia_anterior || null,
     },
     melhores_30d: top.slice(0, 5), piores_30d: top.slice(-3).reverse(), alertas: al.lista, publico: estado.publico || null,
+    novos_por_dia: novos.slice(-30),
     referencias: referencias(estado.concorrentes), fila_comentarios: fila.slice(0, 50),
     lacunas: [...((estado.ultima_coleta && estado.ultima_coleta.lacunas) || []), ...al.lacunas.slice(0, 5)],
     diario_posts: linhas.length,

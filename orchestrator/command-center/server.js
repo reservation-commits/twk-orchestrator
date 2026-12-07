@@ -29,7 +29,7 @@ const estudioMod = require('./estudio.js'); // Estúdio Viral: o pacote de conte
 
 // Carimbo de build: aparece em /health e no rodapé do painel.
 // Serve para responder, em 1 segundo, "a versão que subi é a que está no ar?".
-const BUILD = '4.17.1-estudio-idioma-20261206';
+const BUILD = '4.18.0-olheiro-hora-em-hora-20261207';
 
 const PORT = Number(process.env.PORT || 8787);
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
@@ -216,7 +216,7 @@ if ((process.env.REGENCIA_ENABLED || 'off') === 'on') {
 // ---------- Rotinas hospedadas (A1, 2026-10-22): Guardião, Ciclo do Cliente, Sentinela e Zelador dentro da Central ----------
 // ROTINAS_ENABLED=on liga. Com elas ligadas, a Regência em processo lê o estado dos agentes no volume (TWK_STATE_ROOT).
 const rotinas = require('./rotinas.js');
-const instagram = require('./instagram.js').criar({ stateDir: STATE_DIR, agentsDir: rotinas.AGENTS_DIR });
+const instagram = require('./instagram.js').criar({ stateDir: STATE_DIR, agentsDir: rotinas.AGENTS_DIR, lerAgora: rotinas.lerInstagramAgora });
 if (rotinas.enabled()) { process.env.TWK_STATE_ROOT = process.env.TWK_STATE_ROOT || STATE_DIR; process.env.TWK_AGENTS_DIR = process.env.TWK_AGENTS_DIR || rotinas.AGENTS_DIR; }
 rotinas.start();
 const ANALYST_INTERVAL_MS = Math.max(1, Number(process.env.ANALYST_INTERVAL_H || 24)) * 3_600_000;

@@ -121,6 +121,22 @@ aviso for descartado com 131049, ela é o plano B: enviar à Meta e, aprovada co
 `TEAM_ALERT_TEMPLATE` na Aria. O rastreio de entrega (`aria_delivery_status`, destinatário "operador") é onde o
 descarte apareceria; a Sentinela lê essa tabela.
 
+## Ligado em 07/12/2026 (Caminho B)
+
+A chave veio de um **usuário do sistema** do Gerenciador de Negócios (login pelo Facebook, começa com "EAA", não
+vence). Para testá-la, o endereço é `graph.facebook.com`; em `graph.instagram.com` ela dá código 190 "Cannot parse".
+Na Central: `IG_LOGIN=facebook`, `IG_USER_ID=17841456703514381` (Página do Facebook "Wanted Chauffeur"), sem
+`IG_TOKEN_EXPIRA_EM`. Primeira leitura pela API: 164 seguidores, 5 posts.
+
+### Leitura de hora em hora e botão « Ler agora » (07/12)
+
+Além da rotina das 9h, a Central lê a conta a cada `OLHEIRO_CONTA_MIN` minutos (padrão 60, mínimo 15) quando
+`IG_ACCESS_TOKEN` existe; nada a configurar. O Studio (Desempenho) tem o botão « Ler agora », que chama
+`POST /api/instagram/ler` com a chave da Central: dentro de 2 minutos da última leitura devolve a última, sem ir à
+Meta. Estado da leitura em `olheiro-conta.json` no volume e em `GET /api/rotinas` → `leitura_instagram`; três falhas
+seguidas viram Ação na Central (`olheiro_conta_falhando`). A série de novos seguidores por dia (30 dias) vem na mesma
+leitura e preenche o gráfico do Studio desde o primeiro dia.
+
 ## Renovar a chave (Caminho A, a cada 60 dias)
 
 O relato avisa 10 dias antes. Na máquina local, com a chave atual em `~/.twk/instagram.env` (`IG_ACCESS_TOKEN=…`):

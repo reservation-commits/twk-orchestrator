@@ -38,6 +38,8 @@ function metaFalsa({ comentarios = 3, recusar = ['ig_reels_video_view_total_time
     if (p === 'me-id/tags') return responder({ data: [{ id: 't1', permalink: 'https://www.instagram.com/p/T1/', timestamp: iso(2 * 24 * H), media_type: 'IMAGE' }] });
     if (p === 'me-id/insights') {
       if (u.searchParams.get('metric') === 'follower_demographics') return responder({ data: [{ name: 'follower_demographics', total_value: { breakdowns: [{ results: [{ dimension_values: ['Nice, Provence-Alpes-Côte d\'Azur'], value: 310 }] }] } }] });
+      // novos seguidores por dia (07/12): 30 valores, end_time às 08:00 UTC do dia seguinte, como a Meta devolve
+      if (u.searchParams.get('metric') === 'follower_count') return responder({ data: [{ name: 'follower_count', period: 'day', values: Array.from({ length: 30 }, (_, i) => ({ value: i === 29 ? 0 : 3, end_time: new Date(AGORA - (29 - i) * 24 * H).toISOString().replace(/T.*$/, 'T08:00:00+0000') })) }] });
       return responder({ data: u.searchParams.get('metric').split(',').map((m) => ({ name: m, total_value: { value: 10 } })) });
     }
     const mi = p.match(/^(\d+)\/insights$/);
@@ -118,8 +120,17 @@ test('rodada inteira: estado, diário no formato da skill, alerta, fila e relato
   // os 4 Reels antigos não pedem métrica de novo (lidos há 2 h); o Reel antigo de 40 dias também não, porque é a 1ª vez? pede.
   assert.ok(!chamadas.some((c) => c.startsWith('/v24.0/801/insights')), 'post lido há 2 h não é relido');
 
-  // alerta: 5.000 contra mediana 1.000 na mesma idade
+  // novos seguidores por dia (07/12): série da Meta guardada no estado; sem leitura de 7 dias atrás, o "em 7 dias"
+  // é a soma dos novos dos últimos 7 dias, com a fonte declarada
   const resumo = JSON.parse(fs.readFileSync(path.join(dir, 'resumo.json'), 'utf8'));
+  const estadoGravado = JSON.parse(fs.readFileSync(path.join(dir, 'estado.json'), 'utf8'));
+  assert.equal(estadoGravado.novos_por_dia.length, 30);
+  assert.equal(estadoGravado.novos_por_dia[29].dia, '2026-11-13', 'end_time 08:00 UTC de 14/11 é o dia 13/11');
+  assert.equal(resumo.numeros.seguidores_7d_fonte, 'meta_novos'); assert.equal(resumo.numeros.novos_30d, 87);
+  assert.equal(resumo.numeros.seguidores_7d, 18, 'dias 07..13/11: seis dias de +3 e o último com 0');
+  assert.equal(resumo.novos_por_dia.length, 30);
+
+  // alerta: 5.000 contra mediana 1.000 na mesma idade
   const al = resumo.alertas.find((a) => a.post === '900');
   assert.ok(al, 'alerta do Reel que decolou'); assert.equal(al.tipo, 'decolando'); assert.equal(al.multiplo, 5);
 

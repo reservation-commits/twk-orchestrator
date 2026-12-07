@@ -116,6 +116,22 @@ async function coletar(cli, anterior = {}, opts = {}) {
     if (r.rejeitadas.length) lacunas.push(`métricas da conta recusadas pela Meta: ${r.rejeitadas.join(', ')}`);
   } catch (e) { if (e.credencial) throw e; lacunas.push(`métricas da conta: ${e.message}`); }
 
+  // ── novos seguidores por dia, últimos 30 dias (07/12): a Meta entrega a série pronta (`follower_count`, por dia,
+  // janela máxima de 30 dias) para contas com 100+ seguidores. É o que preenche o gráfico e o "em 7 dias" antes de a
+  // Central ter 7 leituras próprias. É contagem de quem passou a seguir, sem descontar quem deixou: por isso fica
+  // separada de `seguidores` (total de hoje), que continua vindo da conta. Uma chamada por rodada.
+  let novosPorDia = null;
+  try {
+    const ate = Math.floor(agora / 1000);
+    const r = await cli.get(`${uid}/insights`, { metric: 'follower_count', period: 'day', since: ate - 30 * 86400, until: ate });
+    const serie = (((r.data || [])[0] || {}).values || []).filter((v) => Number.isFinite(v.value) && v.end_time);
+    // `end_time` é o fim do período (08:00 UTC = meia-noite na Califórnia): o dia da série é o anterior a essa marca.
+    novosPorDia = serie.map((v) => ({ dia: new Date(Date.parse(v.end_time) - 12 * 3600_000).toISOString().slice(0, 10), novos: v.value }));
+  } catch (e) {
+    if (e.credencial) throw e;
+    lacunas.push((conta.followers_count || 0) < 100 ? 'novos seguidores por dia: a Meta só entrega a partir de 100 seguidores' : `novos seguidores por dia: ${e.message}`);
+  }
+
   // ── público (semanal; a Meta só entrega com 100+ seguidores) ──
   let publico = anterior.publico || null;
   const publicoVelho = !publico || agora - Date.parse(publico.em || 0) > 7 * DIA;
@@ -208,7 +224,7 @@ async function coletar(cli, anterior = {}, opts = {}) {
   return {
     ts: new Date(agora).toISOString(),
     conta: { id: conta.id, username: conta.username, nome: conta.name || null, seguidores: conta.followers_count ?? null, seguindo: conta.follows_count ?? null, posts: conta.media_count ?? null },
-    conta_dia: contaDia, publico, posts, stories, comentarios, marcacoes, concorrentes,
+    conta_dia: contaDia, novos_por_dia: novosPorDia, publico, posts, stories, comentarios, marcacoes, concorrentes,
     metricas_recusadas: metricasRecusadas, lacunas, chamadas: cli.chamadas(),
   };
 }

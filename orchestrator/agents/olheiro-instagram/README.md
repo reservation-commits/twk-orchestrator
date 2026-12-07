@@ -15,9 +15,23 @@ Agente que lê a conta do **@wantedchauffeur** uma vez por dia, pela API oficial
 
 ## Onde roda
 
-Na Central hospedada, como rotina diária (`command-center/rotinas.js`), **só quando** `IG_ACCESS_TOKEN` existe no
-ambiente. Estado em `/app/state/agents/olheiro-instagram/`: `estado.json`, `resumo.json`, `journal.jsonl`,
-`anotacoes.json`, `relato-<dia>.json`.
+Na Central hospedada (`command-center/rotinas.js`), **só quando** `IG_ACCESS_TOKEN` existe no ambiente, em três
+cadências:
+
+| Cadência | O que faz | Variável |
+|---|---|---|
+| Diária, às 9h Paris | leitura completa com relato ao MAESTRO (`run.js --relato`) | `ROTINAS_HORA` |
+| De hora em hora (07/12) | a mesma leitura, sem relato, para o Studio mostrar seguidores e visualizações com atraso de no máximo 1 h; também atende o botão « Ler agora » do Studio (`POST /api/instagram/ler`, teto de 1 leitura a cada 2 min) | `OLHEIRO_CONTA_MIN` (padrão 60, mínimo 15) |
+| A cada 5 min | vigia de comentários (`run.js --comentarios`) para o aviso ao Julien | `OLHEIRO_VIGIA_MIN` |
+
+A leitura também traz a série **novos seguidores por dia** dos últimos 30 dias (`follower_count` da Meta, contas com
+100+ seguidores): é quem passou a seguir, sem descontar quem saiu, e preenche o gráfico e o « em 7 dias » do Studio
+desde a primeira leitura (`seguidores_7d_fonte = meta_novos`); quando a Central tiver a própria leitura de 7 dias
+atrás, a diferença entre leituras passa a mandar (`fonte = leituras`). A Meta não entrega o total de seguidores do
+passado: a linha do total nasce das leituras da Central.
+
+Estado em `/app/state/agents/olheiro-instagram/`: `estado.json`, `resumo.json`, `journal.jsonl`, `anotacoes.json`,
+`relato-<dia>.json`.
 
 ## Quem lê o que ele grava
 

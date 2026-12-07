@@ -47,6 +47,23 @@ test('anotação: valida pilar e personagem, e o diário muda na hora', async ()
   assert.equal(l.ville, 'Monaco', 'cidade inferida da legenda'); assert.equal(l.personnage, 'Le Vice', 'personagem inferido da legenda');
 });
 
+test('« Ler agora » (07/12): sem chave recusa; com chave chama a leitura e devolve o resumo; dentro de 2 min devolve a última', async () => {
+  assert.equal((await post('/api/instagram/ler', {})).status, 409, 'esta instância nasceu sem lerAgora: recusa com explicação');
+  const chamadas = [];
+  const antes = process.env.IG_ACCESS_TOKEN; process.env.IG_ACCESS_TOKEN = 'teste';
+  const comLeitura = criar({ stateDir: raiz, agentsDir: AGENTS, lerAgora: async () => { chamadas.push(1); return chamadas.length === 1 ? { em: new Date().toISOString(), exit: 0, ms: 1200 } : { em: new Date().toISOString(), exit: 0, ms: 0, recente: true }; } });
+  const s3 = http.createServer((req, res) => { comLeitura.tratar(req, res, new URL(req.url, 'http://x'), json); });
+  await new Promise((ok) => s3.listen(0, '127.0.0.1', ok));
+  const url = `http://127.0.0.1:${s3.address().port}/api/instagram/ler`;
+  const r1 = await fetch(url, { method: 'POST' }); const j1 = await r1.json();
+  assert.equal(r1.status, 200); assert.equal(j1.ok, true); assert.equal(j1.recente, false); assert.equal(j1.resumo.conta.username, 'wantedchauffeur'); assert.equal(j1.resumo.fila_comentarios, undefined);
+  const r2 = await fetch(url, { method: 'POST' }); const j2 = await r2.json();
+  assert.equal(r2.status, 200); assert.equal(j2.recente, true);
+  assert.equal(chamadas.length, 2);
+  s3.close();
+  if (antes === undefined) delete process.env.IG_ACCESS_TOKEN; else process.env.IG_ACCESS_TOKEN = antes;
+});
+
 test('sem leitura ainda: 404 com explicação, nunca vazio silencioso', async () => {
   const vazio = criar({ stateDir: fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-ig-vazio-')), agentsDir: AGENTS });
   const s2 = http.createServer((req, res) => { vazio.tratar(req, res, new URL(req.url, 'http://x'), json); });
