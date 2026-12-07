@@ -27,7 +27,7 @@ Fase 2 (confirmação e lembrete ao cliente por template da Meta) vem depois.
 2. **Deploy da Central** (Easypanel, quem tem acesso): Build Path `/orchestrator`, Dockerfile `command-center/Dockerfile`.
    Pronto quando `/health` mostra `build` começando com `4.13` e `https://theworldkeys-maestro.xis4ee.easypanel.host/ride/js/main.js` abre um arquivo JavaScript, não a página.
 3. **Variáveis no Easypanel da Central**, todas de uma vez, e Deploy de novo:
-   - `ARIA_TEAM_ALERT_SECRET` = o `TEAM_ALERT_SECRET` do serviço da Aria. Na Aria, `TEAM_ALERT_TO` precisa ter `julien=+33…` e `marlon=+…`.
+   - `ARIA_TEAM_ALERT_SECRET` = o `TEAM_ALERT_SECRET` do serviço da Aria. Na Aria, `TEAM_ALERT_WHATSAPP` precisa ter `julien=+33…` e `marlon=+…`.
    - `CHAUFFEUR_CONFIRMA_URL=https://theworldkeys-maestro.xis4ee.easypanel.host` e `CHAUFFEUR_CONFIRMA_SECRET` = uma frase longa qualquer.
    - `WC_WA_TOKEN` e `WC_WA_PHONE_NUMBER_ID` = os `WHATSAPP_ACCESS_TOKEN` e `WHATSAPP_PHONE_NUMBER_ID` da Aria (decisão de 20/11: número da TWK).
    - `WC_TEMPLATE_CONFIRMED=wc_ride_confirmed` e `WC_TEMPLATE_REMINDER=wc_ride_reminder`.
@@ -78,7 +78,7 @@ referência `WTD-`); pedido de hotel não recebe cópia (o formulário não pede
    `orchestrator/sites/wanted-chauffeur-ride/`; o [README dele](../../orchestrator/sites/wanted-chauffeur-ride/README.md) diz
    como o dev publica a pasta `public/` na raiz do subdomínio. A API continua na Central, que já aceita essa origem e já
    gera os links por rede com esse endereço. A Central também serve a página em `/ride/`, como prévia.
-3. **Aviso ao Julien** (Aria): `TEAM_ALERT_TO` da Aria com `julien=+33…` e `marlon=+…`; na Central,
+3. **Aviso ao Julien** (Aria): `TEAM_ALERT_WHATSAPP` da Aria com `julien=+33…` e `marlon=+…`; na Central,
    `ARIA_TEAM_ALERT_SECRET=<o TEAM_ALERT_SECRET da Aria>` (se o Olheiro já usa, já está lá). Sem o segredo a reserva
    é gravada do mesmo jeito e o painel mostra a lacuna.
 4. **Agenda das 9:00 AM**: `CHAUFFEUR_AGENDA=on` (já lê as reservas; não precisa de planilha). `ROTINAS_ENABLED=on` já está.

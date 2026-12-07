@@ -1,7 +1,7 @@
 'use strict';
 /**
  * Avisos à equipe do Wanted Chauffeur pelo WhatsApp da Aria (webhook /webhook/alerta-equipe, template twk_team_alert).
- * Só nomes de destinatário ("julien", "marlon"), nunca números: a Aria resolve pela lista TEAM_ALERT_TO dela.
+ * Só nomes de destinatário ("julien", "marlon"), nunca números: a Aria resolve pela lista TEAM_ALERT_WHATSAPP dela.
  * O template aceita uma linha de até 300 caracteres, sem quebra de linha. O telefone do cliente nunca entra.
  */
 const { diaLongoFr } = require('./agenda-do-dia.js');
