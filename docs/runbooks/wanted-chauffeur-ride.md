@@ -52,7 +52,7 @@ a carte esconde sozinha os eventos passados (`data-fin` + `js/eventos.js`); bot�
 seção « À bord » mostra só o quadro do carro; seção « Hôtels » virou ponte para `theworldkeys.com/chauffeur-prive`;
 `mentions-legales.html` e `conditions.html` no rodapé; título, descrição e JSON-LD de chauffeur privé em Toulouse.
 **Quando `ride.theworldkeys.com` existir:** trocar o host de `og:image`, `twitter:image` e da `image` do JSON-LD no index.html.
-**Antes de divulgar:** completar as mentions légales (forma jurídica, sede, hébergeur, VTC e assureur do Julien) e validar com o
+**Antes de divulgar:** as mentions légales já trazem os dados da The World Keys SAS (os mesmos de theworldkeys.com/terms-of-use); faltam hébergeur, VTC e assureur do Julien; e validar com o
 advogado as regras propostas nas conditions (annulation 24 h, attente 15 min / 45 min no aeroporto, imagens não publicadas apagadas em 30 dias).
 
 **Opcional, sem pressa:** frase do fundador para as tabelas no banco (`chauffeur-reservas.sql`), depois
