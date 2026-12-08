@@ -161,6 +161,26 @@ test('rodada inteira: estado, diário no formato da skill, alerta, fila e relato
   for (const a of rel.achados) { assert.ok(schema.$defs.achado.properties.severidade.enum.includes(a.severidade)); assert.ok(schema.$defs.achado.properties.autonomia.enum.includes(a.autonomia)); assert.ok(a.titulo.length <= 140); }
 });
 
+test('story com poucos espectadores (código 10 "Not enough viewers", 07/12) é lacuna da mídia, não chave inválida', async () => {
+  const base = metaFalsa().fetchImpl;
+  const fetchImpl = async (url) => {
+    const p = new URL(url).pathname.replace(/^\/v\d+\.\d+\//, '');
+    const responder = (corpo, status = 200) => ({ ok: status < 400, status, json: async () => corpo });
+    if (p === 'me-id/stories') return responder({ data: [{ id: 'S1', media_type: 'VIDEO', media_product_type: 'STORY', permalink: 'https://www.instagram.com/stories/x/1/', timestamp: iso(2 * H) }] });
+    if (p === 'S1/insights') return responder({ error: { code: 10, message: '(#10) Not enough viewers for the media to show insights', type: 'OAuthException' } }, 400);
+    return base(url);
+  };
+  fs.writeFileSync(path.join(dir, 'estado.json'), '{}');
+  const x = await rodar({ argv: [], env: { IG_ACCESS_TOKEN: TOKEN, IG_USER_ID: 'me-id' }, fetchImpl, agora: AGORA, log: () => {} });
+  assert.equal(x.status, 'ok', 'a leitura inteira não cai por causa de um story');
+  const e = JSON.parse(fs.readFileSync(path.join(dir, 'estado.json'), 'utf8'));
+  assert.ok(e.stories.S1, 'o story fica registrado, sem métricas');
+  assert.deepEqual(e.stories.S1.metricas, {});
+  const err = new ErroMeta({ status: 400, code: 10, mensagem: '(#10) Not enough viewers for the media to show insights' });
+  assert.equal(err.credencial, false); assert.equal(err.poucosEspectadores, true);
+  assert.equal(new ErroMeta({ status: 400, code: 10, mensagem: '(#10) Application does not have permission for this action' }).credencial, true, 'código 10 de permissão continua sendo credencial');
+});
+
 test('segunda rodada: comentários sem mudança não são relidos e continuam na fila', async () => {
   const { fetchImpl, chamadas } = metaFalsa();
   const x = await rodar({ argv: [], env: { IG_ACCESS_TOKEN: TOKEN, IG_USER_ID: 'me-id' }, fetchImpl, agora: AGORA + H, log: () => {} });

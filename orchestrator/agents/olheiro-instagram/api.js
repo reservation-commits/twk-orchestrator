@@ -27,7 +27,10 @@ class ErroMeta extends Error {
   constructor({ status, code, subcode, tipo, mensagem }) {
     super(`Meta ${status || '?'} código ${code ?? '?'}${subcode ? `/${subcode}` : ''}: ${String(mensagem || 'sem mensagem').slice(0, 200)}`);
     this.status = status; this.code = code; this.subcode = subcode; this.tipo = tipo;
-    this.credencial = CODIGOS_CREDENCIAL.has(code) || (code >= 200 && code <= 299) || status === 401;
+    // Código 10 também é como a Meta recusa métricas de um story ou post com poucos espectadores ("Not enough
+    // viewers for the media to show insights", visto em 07/12): isso é lacuna daquela mídia, não chave inválida.
+    this.poucosEspectadores = code === 10 && /not enough viewers/i.test(String(mensagem || ''));
+    this.credencial = !this.poucosEspectadores && (CODIGOS_CREDENCIAL.has(code) || (code >= 200 && code <= 299) || status === 401);
     this.limite = CODIGOS_LIMITE.has(code) || status === 429;
     this.transitorio = this.limite || CODIGOS_TEMPORARIOS.has(code) || (status >= 500 && status <= 599);
     // 100 = parâmetro inválido. Em /insights quase sempre é "métrica não suportada para este tipo de mídia".
