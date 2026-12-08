@@ -1,8 +1,7 @@
-/* Wanted Chauffeur · datas e horas. Tudo em hora de Paris, horas em AM/PM, datas por extenso em francês. */
+/* Wanted Chauffeur · datas e horas. Tudo em hora de Paris, horas em AM/PM, datas por extenso no idioma da página (idioma.js). */
+import { T, LANG } from './idioma.js';
 export const DIA_MIN = 1440;
-const JOURS = ['dimanche', 'lundi', 'mardi', 'mercredi', 'jeudi', 'vendredi', 'samedi'];
-const MOIS = ['janvier', 'février', 'mars', 'avril', 'mai', 'juin', 'juillet', 'août', 'septembre', 'octobre', 'novembre', 'décembre'];
-const MOIS_COURT = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+const JOURS = T.jours, MOIS = T.mois, MOIS_COURT = T.moisCourt;
 
 /** Hoje em Paris, AAAA-MM-DD (independe do fuso do celular do cliente). */
 export function hojeParis() {
@@ -12,9 +11,9 @@ export function somarDias(iso, n) { const d = new Date(iso + 'T12:00:00Z'); d.se
 const utc = (iso) => new Date(iso + 'T12:00:00Z');
 
 /** "mardi 24 novembre" — para a mensagem do WhatsApp. */
-export function dataLonga(iso) { if (!iso) return 'la date à préciser'; const d = utc(iso); return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; }
+export function dataLonga(iso) { if (!iso) return T.dateAPreciser; const d = utc(iso); return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; }
 /** Partes curtas para a faixa de dias: { semana: 'mar.', dia: '24', mes: 'nov.' }. */
-export function rotuloDia(iso) { const d = utc(iso); return { semana: JOURS[d.getUTCDay()].slice(0, 3) + '.', dia: String(d.getUTCDate()), mes: MOIS_COURT[d.getUTCMonth()] }; }
+export function rotuloDia(iso) { const d = utc(iso); return { semana: JOURS[d.getUTCDay()].slice(0, 3) + (LANG === 'en' ? '' : '.'), dia: String(d.getUTCDate()), mes: MOIS_COURT[d.getUTCMonth()] }; }
 
 /** "9:00 PM" → 1260. */
 export function horaParaMin(h) {

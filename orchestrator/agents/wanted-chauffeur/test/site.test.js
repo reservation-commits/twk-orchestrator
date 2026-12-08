@@ -61,7 +61,8 @@ test('compartilhamento, carte e páginas legais (7/12): og:image JPG 1200×630 q
     const legal = fs.readFileSync(path.join(SITE, p), 'utf8');
     assert.ok(!/href="#"/.test(legal), `${p} sem link morto`);
     assert.equal(legal.includes('901 268 326'), p === 'mentions-legales.html');
-    assert.ok(!/<script/.test(legal), `${p} sem script`);
+    assert.ok(!/<script(?![^>]*\ssrc="js\/)/.test(legal), `${p} sem script embutido (só módulos locais, pela CSP)`);
+    assert.ok(legal.includes('src="js/legal.js"') && legal.includes('id="lang"'), `${p} com idioma e botão FR/EN`);
   }
   assert.ok(!/href="#">(Mentions|Conditions)/.test(html), 'rodapé sem link morto');
 });
@@ -70,4 +71,17 @@ test('eventos.js: esconde o que já passou no fuso de Paris', async () => {
   const E = await import(pathToFileURL(path.join(SITE, 'js', 'eventos.js')).href);
   assert.equal(E.hojeParis(new Date('2026-12-07T23:30:00Z')), '2026-12-08');
   assert.equal(E.hojeParis(new Date('2026-12-07T12:00:00Z')), '2026-12-07');
+});
+
+test('inglês: todo texto em francês das três páginas tem tradução em en.js (a página nunca mistura idiomas)', async () => {
+  const { EN } = await import(pathToFileURL(path.join(SITE, 'js', 'en.js')).href);
+  const semTraducao = ['Wanted Chauffeur', 'EN', 'P5', 'REC', '@wantedchauffeur', 'The World Keys', 'The World Keys SAS', 'support@theworldkeys.com', 'Julien', 'Toulouse', 'Transfer', 'Night Ride', 'Game Night', 'Soirée', 'Missions', 'Questions', 'Date', 'Mission', 'Destination', 'Ernest-Wallon', 'Stade Toulousain × Toulon', 'Confirmation', 'Menu'];
+  const faltam = [];
+  for (const f of ['index.html', 'mentions-legales.html', 'conditions.html']) {
+    const h = fs.readFileSync(path.join(SITE, f), 'utf8').replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '').replace(/<style[\s\S]*?<\/style>/g, '');
+    h.replace(/>([^<]+)</g, (m, x) => { const s = x.replace(/\s+/g, ' ').trim(); if (s && /[A-Za-z\u00C0-\u00FF]{2}/.test(s) && !(s in EN) && !semTraducao.includes(s) && !/^[+\d\s\u20AC%\u00B7:\u2192\u2190.,/-]+$/.test(s)) faltam.push(f + ': ' + s); });
+    h.replace(/\b(placeholder|aria-label|alt|title)="([^"]+)"/g, (m, a, v) => { if (!(v in EN) && !semTraducao.includes(v) && /[A-Za-z]{2}/.test(v)) faltam.push(f + ' [' + a + ']: ' + v); });
+  }
+  assert.deepEqual(faltam, []);
+  for (const [fr, en] of Object.entries(EN)) assert.ok(typeof en === 'string' && en.trim(), 'tradução vazia para: ' + fr);
 });

@@ -58,3 +58,8 @@ p{margin:0}
 .cap.top{bottom:auto;top:0}
 .cap.pink{background:var(--pink);color:#fff}
 .cap.aqua{background:var(--aqua)}
+
+/* botão FR/EN (idioma.js mostra e preenche; em base.css porque as páginas legais não carregam cabecalho.css) */
+.lang{background:var(--panel);color:var(--fg);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:.08em;padding:8px 10px;cursor:pointer}
+.lang:hover{color:var(--sun)}
+.lang-legal{float:right;margin:0 0 12px 12px}

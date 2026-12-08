@@ -14,3 +14,4 @@ header{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:rgb
 @media(max-width:799px){.nav nav.open{display:grid;position:absolute;left:0;right:0;top:100%;gap:0;background:var(--bg);border-bottom:3px solid var(--ink);box-shadow:0 3px 0 var(--pink);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}.nav nav.open a{padding:14px 0;border-top:1px solid var(--line);font-size:19px}}
 header{position:sticky}header .wrap{position:relative}
 @media(max-width:420px){.brand .wm{font-size:16px}.brand .stars{display:none}.btn-sm{padding:9px 12px;font-size:15px}}
+

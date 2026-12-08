@@ -5,6 +5,7 @@
       botão do WhatsApp pronto. Se o horário acabou de ser pego (409), avisa e recarrega a agenda.
    Se a gravação falhar por rede, o cliente ainda abre o WhatsApp: a referência vai na mensagem. */
 import { CONFIG } from './config.js';
+import { T } from './idioma.js';
 import { PRODUTOS, montante } from './precos.js';
 import { hojeParis, somarDias, dataLonga, rotuloDia, horaParaMin, horarios } from './datas.js';
 import * as agenda from './disponibilidade.js';
@@ -15,13 +16,7 @@ const $ = (id) => document.getElementById(id);
 function origem() { const o = (new URLSearchParams(location.search).get('o') || 'R').toUpperCase(); return /^[TIYWHS]$/.test(o) ? o : 'R'; }
 function referencia(letra) { const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; let s = ''; for (let i = 0; i < 4; i++) s += a[Math.floor(Math.random() * a.length)]; return `WTD-${letra}-${s}`; }
 
-const MENSAGENS_409 = {
-  ocupado: "Ce créneau vient d'être pris. Choisissez une autre heure : les horaires libres sont à jour.",
-  dia_fechado: "Julien n'est pas disponible ce jour-là. Choisissez un autre jour.",
-  antecedencia: "Réservation au moins 2 heures à l'avance. Choisissez une heure plus tard.",
-  passado: 'Cette date est déjà passée.',
-  horizonte: 'Cette date est trop loin : choisissez une date plus proche.',
-};
+const MENSAGENS_409 = { ocupado: T.erreurs.ocupado, dia_fechado: T.erreurs.diaFechado, antecedencia: T.erreurs.antecedencia, passado: T.erreurs.passado, horizonte: T.erreurs.horizonte };
 
 export function iniciarFormulario() {
   const el = {
@@ -79,8 +74,8 @@ export function iniciarFormulario() {
       const d = somarDias(hoje, i); const r = rotuloDia(d); const info = agenda.dia(d);
       const b = document.createElement('button'); b.type = 'button'; b.dataset.data = d;
       b.setAttribute('aria-pressed', String(d === el.date.value));
-      b.setAttribute('aria-label', `${dataLonga(d)}${info && info.fechado ? ', indisponible' : ''}`);
-      if (info && info.fechado) { b.disabled = true; b.title = 'Indisponible'; }
+      b.setAttribute('aria-label', `${dataLonga(d)}${info && info.fechado ? ', ' + T.indisponible.toLowerCase() : ''}`);
+      if (info && info.fechado) { b.disabled = true; b.title = T.indisponible; }
       const s = document.createElement('small'); s.textContent = r.semana;
       const n = document.createElement('b'); n.textContent = r.dia;
       const m = document.createElement('small'); m.textContent = r.mes;
@@ -93,18 +88,18 @@ export function iniciarFormulario() {
     for (const o of el.heure.options) {
       const livre = agenda.livre(data, horaParaMin(o.value), dur);
       o.disabled = livre === false;
-      o.textContent = livre === false ? `${o.value} · complet` : o.value;
+      o.textContent = livre === false ? `${o.value} · ${T.complet}` : o.value;
       if (livre !== false && primeiraLivre === null) primeiraLivre = o.value;
     }
     const info = agenda.dia(data);
     let texto = '';
-    if (info && info.fechado) texto = data < hoje ? 'Cette date est déjà passée.' : "Julien n'est pas disponible ce jour-là. Choisissez un autre jour.";
-    else if (primeiraLivre === null && agenda.conhecida()) texto = 'Plus de créneau libre ce jour-là. Choisissez un autre jour.';
+    if (info && info.fechado) texto = data < hoje ? T.erreurs.passado : T.erreurs.diaFechado;
+    else if (primeiraLivre === null && agenda.conhecida()) texto = T.erreurs.plusDeCreneau;
     else if (el.heure.selectedOptions[0] && el.heure.selectedOptions[0].disabled) {
       // horário escolhido ficou ocupado: vai para o livre mais próximo dele (antes ou depois)
       const i = el.heure.selectedIndex; const ops = [...el.heure.options];
       let prox = null; for (let k = 1; k < ops.length && !prox; k++) prox = [ops[i + k], ops[i - k]].find((o) => o && !o.disabled) || null;
-      if (prox) { el.heure.value = prox.value; texto = `Heure ajustée à ${prox.value} : le créneau choisi est déjà pris.`; }
+      if (prox) { el.heure.value = prox.value; texto = T.erreurs.heureAjustee(prox.value); }
     }
     el.dispo.textContent = texto;
     el.submit.disabled = !!(info && info.fechado) || (primeiraLivre === null && agenda.conhecida());
@@ -127,23 +122,24 @@ export function iniciarFormulario() {
     const p = PRODUTOS[el.produit.value];
     el.lblH.hidden = !p.porHora;
     const m = montante(el.produit.value, horas());
-    el.total.textContent = `${m} €${p.plus || ''}`;
-    el.totalpp.textContent = `${Math.round(m / pax)} € par personne à ${pax}${p.plus ? ', hors dîner' : ''}`;
+    const nomeProduto = T.produits[el.produit.value] || p.nome;
+    el.total.textContent = T.montant(m, !!p.plus);
+    el.totalpp.textContent = T.parPersonne(Math.round(m / pax), pax, !!p.plus);
     const linhas = [
-      `Bonjour, [Réf ${ref}]`,
-      `${p.nome}${p.porHora ? ' ' + horas() + ' h' : ''}, ${dataLonga(el.date.value)}, ${el.heure.value}, ${pax} personne${pax > 1 ? 's' : ''}.`,
-      `Départ : ${el.depart.value.trim() || 'à préciser'}${el.arrivee.value.trim() ? ' → ' + el.arrivee.value.trim() : ''}.`,
-      `Réservation au nom de ${el.nom.value.trim() || '…'}.`,
-      `${el.msg.value.trim() ? el.msg.value.trim() + '\n' : ''}Images à bord : ${el.img.checked ? 'ok pour publication' : 'privées'}.`,
+      T.msg.bonjour(ref),
+      T.msg.ligne(nomeProduto, p.porHora ? horas() : null, dataLonga(el.date.value), el.heure.value, pax),
+      T.msg.depart(el.depart.value.trim(), el.arrivee.value.trim()),
+      T.msg.nom(el.nom.value.trim()),
+      `${el.msg.value.trim() ? el.msg.value.trim() + '\n' : ''}${T.msg.images(el.img.checked)}`,
     ];
     const texto = linhas.join('\n');
     el.bubble.textContent = ''; el.bubble.appendChild(document.createTextNode(texto));
-    const t = document.createElement('span'); t.className = 't'; t.textContent = 'maintenant'; el.bubble.appendChild(t);
+    const t = document.createElement('span'); t.className = 't'; t.textContent = T.msg.maintenant; el.bubble.appendChild(t);
     el.bubble.dataset.text = texto;
     el.wa.href = `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(texto)}`;
     if (el.waForm) el.waForm.href = el.wa.href;
-    el.reply.textContent = `Bonjour, c'est confirmé pour ${dataLonga(el.date.value)} ${el.heure.value}, au nom de ${el.nom.value.trim() || '…'}. ${m} €${p.plus || ''} pour la voiture. Réf ${ref}. Portes ouvertes à l'heure dite.`;
-    const t2 = document.createElement('span'); t2.className = 't'; t2.textContent = 'exemple de réponse de Julien'; el.reply.appendChild(t2);
+    el.reply.textContent = T.msg.reponse(dataLonga(el.date.value), el.heure.value, el.nom.value.trim(), T.montant(m, !!p.plus), ref);
+    const t2 = document.createElement('span'); t2.className = 't'; t2.textContent = T.msg.exemple; el.reply.appendChild(t2);
   }
 
   // ---------------------------------------------------------------- gravação
@@ -187,23 +183,22 @@ export function iniciarFormulario() {
   }));
   el.form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const semNome = 'Pas de nom, pas de mission : écrivez qui monte à bord.';
-    const semTel = "Écrivez votre numéro WhatsApp (ex. +33 6 12 34 56 78) : c'est là que Julien confirme.";
+    const semNome = T.erreurs.semNome, semTel = T.erreurs.semTel;
     if (!el.nom.value.trim()) { aviso(semNome, false); erroCampo(el.nom, semNome); el.nom.focus(); return; }
     // Sem o WhatsApp, um pedido gravado cuja mensagem o cliente não envia fica sem jeito de ser retomado (auditoria de 30/11).
     if (!telValido(el.tel.value)) { aviso(semTel, false); erroCampo(el.tel, semTel); el.tel.focus(); return; }
-    render(); el.submit.disabled = true; aviso('Un instant, on enregistre la demande…', true);
+    render(); el.submit.disabled = true; aviso(T.erreurs.gravando, true);
     const r = await gravar();
     el.submit.disabled = false;
-    if (r.ok) { aviso(`Demande enregistrée (réf ${ref}). Dernier geste : envoyez le message à Julien sur WhatsApp.`, true); mostrarEnvio(); return; }
+    if (r.ok) { aviso(T.erreurs.gravada(ref), true); mostrarEnvio(); return; }
     if (r.status === 409) {
       const m = MENSAGENS_409[r.motivo] || MENSAGENS_409.ocupado;
       aviso(m, false); await recarregarAgenda(); if (!el.dispo.textContent) el.dispo.textContent = m; el.heure.focus(); return;
     }
-    if (r.status === 400 && /WhatsApp/i.test(r.erro || '')) { const m = 'Vérifiez le numéro WhatsApp (format +33 6 12 34 56 78).'; aviso(m, false); erroCampo(el.tel, m); el.tel.focus(); return; }
-    if (r.status === 400 && /nome|nom/i.test(r.erro || '')) { const m = 'Écrivez le prénom et le nom de la personne qui monte à bord.'; aviso(m, false); erroCampo(el.nom, m); el.nom.focus(); return; }
+    if (r.status === 400 && /WhatsApp/i.test(r.erro || '')) { const m = T.erreurs.telInvalide; aviso(m, false); erroCampo(el.tel, m); el.tel.focus(); return; }
+    if (r.status === 400 && /nome|nom/i.test(r.erro || '')) { const m = T.erreurs.nomInvalide; aviso(m, false); erroCampo(el.nom, m); el.nom.focus(); return; }
     // rede ou servidor: não trava o cliente, a referência vai na mensagem de todo jeito
-    aviso(`Le message est prêt. Envoyez-le sur WhatsApp : Julien reçoit la demande avec la référence ${ref}.`, true); mostrarEnvio();
+    aviso(T.erreurs.rede(ref), true); mostrarEnvio();
   });
   for (const c of [el.nom, el.tel]) c.addEventListener('input', () => erroCampo(c, ''));
   el.wa.addEventListener('click', () => { if (!gravada && el.nom.value.trim()) gravar(); });
@@ -211,8 +206,8 @@ export function iniciarFormulario() {
   el.copy.addEventListener('click', () => {
     if (!gravada && el.nom.value.trim()) gravar();
     const t = el.bubble.dataset.text || '';
-    const selecionar = () => { const r = document.createRange(); r.selectNodeContents(el.bubble); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); el.toast.textContent = 'Texte sélectionné : copiez-le avec Ctrl+C.'; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => aviso('Message copié.', true), selecionar); else selecionar();
+    const selecionar = () => { const r = document.createRange(); r.selectNodeContents(el.bubble); const s = window.getSelection(); s.removeAllRanges(); s.addRange(r); el.toast.textContent = T.erreurs.selection; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(() => aviso(T.erreurs.copie, true), selecionar); else selecionar();
   });
 
   pintarDias(); render();
