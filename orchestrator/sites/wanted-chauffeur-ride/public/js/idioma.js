@@ -62,6 +62,8 @@ function detectar() {
 export const LANG = detectar();
 /** Textos do JavaScript no idioma da página: T.erreurs.semNome, T.msg.bonjour(ref)… */
 export const T = LANG === 'en' ? EN_JS : FR_JS;
+/** Textos que vão para o Julien, sempre em francês, seja qual for o idioma da tela (decisão do fundador, 8/12/2026). */
+export const FR = FR_JS;
 
 const normalizar = (s) => s.replace(/\s+/g, ' ').trim();
 const ATRIBUTOS = ['placeholder', 'aria-label', 'alt', 'title'];

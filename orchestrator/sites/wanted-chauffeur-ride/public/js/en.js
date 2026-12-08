@@ -278,7 +278,7 @@ export const EN_JS = {
     depart: (de, para) => `Pick-up: ${de || 'to be confirmed'}${para ? ' → ' + para : ''}.`,
     nom: (n) => `Booking in the name of ${n || '…'}.`,
     images: (ok) => `Footage on board: ${ok ? 'ok to publish' : 'private'}.`,
-    maintenant: 'now',
+    maintenant: 'now · written in French, so Julien reads it straight away',
     reponse: (data, hora, nom, montant, ref) => `Hello, confirmed for ${data} ${hora}, in the name of ${nom || '…'}. ${montant} for the car. Ref ${ref}. Doors open at the agreed time.`,
     exemple: 'example of Julien\'s reply',
   },

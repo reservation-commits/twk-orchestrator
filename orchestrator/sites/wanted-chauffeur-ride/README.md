@@ -90,8 +90,9 @@ Alternativas que o código também aceita, se o dev preferir: servir pelo própr
 Uma só página, duas línguas, custo zero: o francês é o HTML; o inglês é o dicionário `js/en.js`, que `js/idioma.js` aplica aos
 nós de texto e aos atributos antes de qualquer outro módulo escrever na tela. Ordem de decisão: `?lang=en|fr` na URL → escolha
 guardada (botão FR/EN no cabeçalho, `localStorage`) → idioma do navegador (`fr*` = francês; qualquer outro, inglês). Sem serviço
-externo, sem cookie. Datas, preços, mensagens de erro e a mensagem do WhatsApp seguem o idioma (`T` em `idioma.js`); a reserva
-gravada leva `idioma: en`. Texto sem tradução fica em francês, e `site.test.js` falha se algum texto das três páginas não estiver
+externo, sem cookie. Datas, preços e mensagens de erro seguem o idioma (`T` em `idioma.js`); a reserva gravada leva `idioma: en`.
+A **mensagem ao Julien** (bolha, link do WhatsApp e « WhatsApp direct ») sai **sempre em francês** (`FR` em `idioma.js`,
+`dataLongaFr` em `datas.js`), e a tela em inglês avisa disso no carimbo da bolha. Texto sem tradução fica em francês, e `site.test.js` falha se algum texto das três páginas não estiver
 em `en.js`. Para listar o que falta num HTML novo: abrir `?lang=en&debug` e ler o console. Nas páginas legais, a versão em inglês
 termina dizendo que o francês é a que vale. `hreflang` no `<head>` aponta `?lang=en` para o Google.
 

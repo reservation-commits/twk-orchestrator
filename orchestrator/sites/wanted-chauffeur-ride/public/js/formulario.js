@@ -5,9 +5,9 @@
       botão do WhatsApp pronto. Se o horário acabou de ser pego (409), avisa e recarrega a agenda.
    Se a gravação falhar por rede, o cliente ainda abre o WhatsApp: a referência vai na mensagem. */
 import { CONFIG } from './config.js';
-import { T } from './idioma.js';
+import { T, FR } from './idioma.js';
 import { PRODUTOS, montante } from './precos.js';
-import { hojeParis, somarDias, dataLonga, rotuloDia, horaParaMin, horarios } from './datas.js';
+import { hojeParis, somarDias, dataLonga, dataLongaFr, rotuloDia, horaParaMin, horarios } from './datas.js';
 import * as agenda from './disponibilidade.js';
 
 const $ = (id) => document.getElementById(id);
@@ -122,15 +122,16 @@ export function iniciarFormulario() {
     const p = PRODUTOS[el.produit.value];
     el.lblH.hidden = !p.porHora;
     const m = montante(el.produit.value, horas());
-    const nomeProduto = T.produits[el.produit.value] || p.nome;
+    // A mensagem ao Julien vai sempre em francês, seja qual for o idioma da tela (decisão do fundador, 8/12/2026); a tela
+    // em inglês avisa disso no carimbo da bolha.
     el.total.textContent = T.montant(m, !!p.plus);
     el.totalpp.textContent = T.parPersonne(Math.round(m / pax), pax, !!p.plus);
     const linhas = [
-      T.msg.bonjour(ref),
-      T.msg.ligne(nomeProduto, p.porHora ? horas() : null, dataLonga(el.date.value), el.heure.value, pax),
-      T.msg.depart(el.depart.value.trim(), el.arrivee.value.trim()),
-      T.msg.nom(el.nom.value.trim()),
-      `${el.msg.value.trim() ? el.msg.value.trim() + '\n' : ''}${T.msg.images(el.img.checked)}`,
+      FR.msg.bonjour(ref),
+      FR.msg.ligne(p.nome, p.porHora ? horas() : null, dataLongaFr(el.date.value), el.heure.value, pax),
+      FR.msg.depart(el.depart.value.trim(), el.arrivee.value.trim()),
+      FR.msg.nom(el.nom.value.trim()),
+      `${el.msg.value.trim() ? el.msg.value.trim() + '\n' : ''}${FR.msg.images(el.img.checked)}`,
     ];
     const texto = linhas.join('\n');
     el.bubble.textContent = ''; el.bubble.appendChild(document.createTextNode(texto));

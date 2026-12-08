@@ -1,5 +1,5 @@
 /* Wanted Chauffeur · datas e horas. Tudo em hora de Paris, horas em AM/PM, datas por extenso no idioma da página (idioma.js). */
-import { T, LANG } from './idioma.js';
+import { T, LANG, FR } from './idioma.js';
 export const DIA_MIN = 1440;
 const JOURS = T.jours, MOIS = T.mois, MOIS_COURT = T.moisCourt;
 
@@ -12,6 +12,8 @@ const utc = (iso) => new Date(iso + 'T12:00:00Z');
 
 /** "mardi 24 novembre" — para a mensagem do WhatsApp. */
 export function dataLonga(iso) { if (!iso) return T.dateAPreciser; const d = utc(iso); return `${JOURS[d.getUTCDay()]} ${d.getUTCDate()} ${MOIS[d.getUTCMonth()]}`; }
+/** A mesma data, sempre em francês: é a que vai na mensagem ao Julien. */
+export function dataLongaFr(iso) { if (!iso) return FR.dateAPreciser; const d = utc(iso); return `${FR.jours[d.getUTCDay()]} ${d.getUTCDate()} ${FR.mois[d.getUTCMonth()]}`; }
 /** Partes curtas para a faixa de dias: { semana: 'mar.', dia: '24', mes: 'nov.' }. */
 export function rotuloDia(iso) { const d = utc(iso); return { semana: JOURS[d.getUTCDay()].slice(0, 3) + (LANG === 'en' ? '' : '.'), dia: String(d.getUTCDate()), mes: MOIS_COURT[d.getUTCMonth()] }; }
 
