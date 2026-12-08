@@ -62,4 +62,5 @@ p{margin:0}
 /* botão FR/EN (idioma.js mostra e preenche; em base.css porque as páginas legais não carregam cabecalho.css) */
 .lang{background:var(--panel);color:var(--fg);border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:.08em;padding:8px 10px;cursor:pointer}
 .lang:hover{color:var(--sun)}
+select.lang{appearance:none;-webkit-appearance:none;text-align:center}
 .lang-legal{float:right;margin:0 0 12px 12px}

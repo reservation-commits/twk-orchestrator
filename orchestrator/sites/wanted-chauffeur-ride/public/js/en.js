@@ -264,8 +264,10 @@ export const EN_AVISO_LEGAL = 'This English version is provided for convenience.
 /* Textos escritos pelo JavaScript (formulário, datas, mensagem do WhatsApp). O francês fica em idioma.js. */
 export const EN_JS = {
   jours: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  joursCourt: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
   mois: ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
   moisCourt: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
+  dataLonga: (semana, dia, mes) => `${semana} ${dia} ${mes}`,
   dateAPreciser: 'date to be confirmed',
   indisponible: 'Unavailable',
   complet: 'full',
@@ -301,6 +303,5 @@ export const EN_JS = {
     selection: 'Text selected: copy it with Ctrl+C.',
   },
   atalho: 'Hello Julien, I would like to book a ride in Toulouse.\nMission: \nDate and time: \nPassengers: \nIn the name of: ',
-  troca: 'FR',
-  trocaLabel: 'Lire en français',
+  trocaLabel: 'Language',
 };

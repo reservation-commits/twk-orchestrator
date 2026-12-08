@@ -27,7 +27,7 @@ wanted-chauffeur-ride/
     │   ├── main.js         ponto de entrada
     │   ├── config.js       ← o único arquivo de configuração (endereço da API, WhatsApp)
     │   ├── idioma.js       fr ou en: ?lang=, escolha guardada (localStorage) ou idioma do navegador; aplica en.js ao texto
-    │   ├── en.js           a versão em inglês (chave = texto em francês do HTML) e os textos do formulário em inglês
+    │   ├── en.js, es.js, pt.js, de.js, it.js   as traduções (chave = texto em francês do HTML) e os textos do formulário
     │   ├── legal.js        ponto de entrada das páginas legais (só idioma e botão FR/EN)
     │   ├── precos.js       tabela de preços (tem que bater com o servidor; um teste confere)
     │   ├── datas.js        datas e horas em Paris, AM/PM, francês
@@ -87,10 +87,12 @@ Alternativas que o código também aceita, se o dev preferir: servir pelo própr
 
 ## Idioma (8/12/2026)
 
-Uma só página, duas línguas, custo zero: o francês é o HTML; o inglês é o dicionário `js/en.js`, que `js/idioma.js` aplica aos
-nós de texto e aos atributos antes de qualquer outro módulo escrever na tela. Ordem de decisão: `?lang=en|fr` na URL → escolha
-guardada (botão FR/EN no cabeçalho, `localStorage`) → idioma do navegador (`fr*` = francês; qualquer outro, inglês). Sem serviço
-externo, sem cookie. Datas, preços e mensagens de erro seguem o idioma (`T` em `idioma.js`); a reserva gravada leva `idioma: en`.
+Uma só página, seis línguas, custo zero: o francês é o HTML; inglês, espanhol, português, alemão e italiano são os dicionários
+`js/en.js`, `es.js`, `pt.js`, `de.js`, `it.js` (chave = o texto em francês), que `js/idioma.js` aplica aos nós de texto e aos
+atributos antes de qualquer outro módulo escrever na tela. Ordem de decisão: `?lang=xx` na URL → escolha guardada (seletor no
+cabeçalho, `localStorage`) → idiomas do navegador, na ordem de preferência, o primeiro que a página tem → inglês para o resto do
+mundo. Sem serviço externo, sem cookie. As páginas legais existem só em francês e inglês: outra língua as lê em inglês. Idioma
+novo = um arquivo com as mesmas chaves (copiar `en.js`), uma linha em `IDIOMAS`/`DIC` do `idioma.js`, um `hreflang` no `index.html`. Datas, preços e mensagens de erro seguem o idioma (`T` em `idioma.js`); a reserva gravada leva `idioma: en`.
 A **mensagem ao Julien** (bolha, link do WhatsApp e « WhatsApp direct ») sai **sempre em francês** (`FR` em `idioma.js`,
 `dataLongaFr` em `datas.js`), e a tela em inglês avisa disso no carimbo da bolha. Texto sem tradução fica em francês, e `site.test.js` falha se algum texto das três páginas não estiver
 em `en.js`. Para listar o que falta num HTML novo: abrir `?lang=en&debug` e ler o console. Nas páginas legais, a versão em inglês

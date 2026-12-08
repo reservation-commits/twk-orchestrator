@@ -9,6 +9,10 @@
 <!-- Duas línguas na mesma página: o francês é o HTML, o inglês entra por js/idioma.js (?lang=en, escolha guardada ou idioma do navegador). -->
 <link rel="alternate" hreflang="fr" href="https://ride.theworldkeys.com/">
 <link rel="alternate" hreflang="en" href="https://ride.theworldkeys.com/?lang=en">
+<link rel="alternate" hreflang="es" href="https://ride.theworldkeys.com/?lang=es">
+<link rel="alternate" hreflang="pt" href="https://ride.theworldkeys.com/?lang=pt">
+<link rel="alternate" hreflang="de" href="https://ride.theworldkeys.com/?lang=de">
+<link rel="alternate" hreflang="it" href="https://ride.theworldkeys.com/?lang=it">
 <link rel="alternate" hreflang="x-default" href="https://ride.theworldkeys.com/">
 <meta name="theme-color" content="#0b0618">
 <meta property="og:type" content="website">
@@ -42,7 +46,7 @@
 <script type="module" src="js/main.js"></script>
 <!-- Dados estruturados para o Google (serviço de chauffeur em Toulouse). Não é código executável: a CSP não o barra. -->
 <script type="application/ld+json">
-{"@context":"https://schema.org","@type":"Service","name":"Wanted Chauffeur","serviceType":"Chauffeur privé","url":"https://ride.theworldkeys.com/","image":"https://theworldkeys-maestro.xis4ee.easypanel.host/ride/img/partage.jpg","description":"Chauffeur privé à Toulouse en Tesla Model X : transfer aéroport, mise à disposition, Night Ride, Game Night avec PS5 à bord, Soirée avec table réservée. Jusqu'à 6 passagers, un prix par voiture.","areaServed":{"@type":"City","name":"Toulouse"},"availableLanguage":["fr","en"],"provider":{"@type":"Organization","name":"The World Keys","url":"https://theworldkeys.com","sameAs":["https://www.instagram.com/wantedchauffeur/"]},"offers":[{"@type":"Offer","name":"Transfer","price":"80","priceCurrency":"EUR"},{"@type":"Offer","name":"Mise à disposition (par heure, minimum 2 h)","price":"90","priceCurrency":"EUR"},{"@type":"Offer","name":"Night Ride (1 h)","price":"250","priceCurrency":"EUR"},{"@type":"Offer","name":"Game Night (3 h, PS5 à bord)","price":"350","priceCurrency":"EUR"},{"@type":"Offer","name":"Soirée (aller, attente 4 h, retour)","price":"390","priceCurrency":"EUR"}]}
+{"@context":"https://schema.org","@type":"Service","name":"Wanted Chauffeur","serviceType":"Chauffeur privé","url":"https://ride.theworldkeys.com/","image":"https://theworldkeys-maestro.xis4ee.easypanel.host/ride/img/partage.jpg","description":"Chauffeur privé à Toulouse en Tesla Model X : transfer aéroport, mise à disposition, Night Ride, Game Night avec PS5 à bord, Soirée avec table réservée. Jusqu'à 6 passagers, un prix par voiture.","areaServed":{"@type":"City","name":"Toulouse"},"availableLanguage":["fr","en","es","pt","de","it"],"provider":{"@type":"Organization","name":"The World Keys","url":"https://theworldkeys.com","sameAs":["https://www.instagram.com/wantedchauffeur/"]},"offers":[{"@type":"Offer","name":"Transfer","price":"80","priceCurrency":"EUR"},{"@type":"Offer","name":"Mise à disposition (par heure, minimum 2 h)","price":"90","priceCurrency":"EUR"},{"@type":"Offer","name":"Night Ride (1 h)","price":"250","priceCurrency":"EUR"},{"@type":"Offer","name":"Game Night (3 h, PS5 à bord)","price":"350","priceCurrency":"EUR"},{"@type":"Offer","name":"Soirée (aller, attente 4 h, retour)","price":"390","priceCurrency":"EUR"}]}
 </script>
 </head>
 <body>
@@ -50,7 +54,7 @@
 <header><div class="wrap nav">
   <a class="brand" href="#top"><span class="wm">Wanted Chauffeur</span><span class="stars">★★★★★</span></a>
   <nav id="menu"><a href="#missions">Missions</a><a href="#bord">À bord</a><a href="#carte">Toulouse</a><a href="#hotels">Hôtels</a><a href="#casier">Questions</a></nav>
-  <div class="right"><button class="lang" type="button" id="lang" hidden>EN</button><a class="btn btn-pink btn-sm" href="#reserver"><span>Réserver</span></a><button class="menu" type="button" id="menubtn" aria-expanded="false" aria-controls="menu" aria-label="Menu">☰</button></div>
+  <div class="right"><select class="lang" id="lang" hidden></select><a class="btn btn-pink btn-sm" href="#reserver"><span>Réserver</span></a><button class="menu" type="button" id="menubtn" aria-expanded="false" aria-controls="menu" aria-label="Menu">☰</button></div>
 </div></header>
 
 <main id="top">
