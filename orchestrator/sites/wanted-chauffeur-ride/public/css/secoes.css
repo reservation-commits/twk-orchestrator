@@ -16,7 +16,7 @@ h1.title{font-family:var(--wordmark);font-weight:400;font-size:clamp(34px,10.3cq
 .hero-meta{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:22px;font-family:var(--cond);font-size:17px;letter-spacing:.03em;color:var(--muted)}
 .hero-meta b{color:var(--fg);font-weight:700}
 .hero-art{aspect-ratio:4/3;width:100%;max-width:560px;justify-self:center;transform:rotate(1.2deg)}
-.hero-art .art{object-position:50% 47%}
+.hero-art .art{object-position:50% 50%} /* img/voiture.webp: só o quadro do carro */
 .hero-art .plate{position:absolute;right:0;top:0;margin:12px;padding:6px 10px;max-width:calc(100% - 24px);background:var(--ink);color:var(--sun);font-family:var(--cond);font-weight:700;font-size:15px;letter-spacing:.14em;border:2px solid var(--sun);font-variant-numeric:tabular-nums}
 
 /* sections */
@@ -77,7 +77,7 @@ section{padding-block:60px;border-bottom:4px solid var(--ink)}
 .hotel{display:grid;gap:22px;align-items:center}
 @media(min-width:860px){.hotel{grid-template-columns:1.15fr .85fr}}
 .hotel-art{aspect-ratio:1;width:100%;max-width:440px;justify-self:center;transform:rotate(1.3deg)}
-.hotel-art .art{position:absolute;right:0;bottom:0;width:200%;height:auto;max-width:none;object-fit:unset}
+.hotel-art .art{object-fit:cover;object-position:50% 40%} /* img/julien.webp: só o quadro do Julien ao volante */
 .hotel ul{margin:12px 0 0;padding-left:18px;color:var(--muted);font-size:15px;display:grid;gap:8px}
 .hotel-cta{display:flex;flex-wrap:wrap;gap:16px;margin-top:20px;align-items:center}
 

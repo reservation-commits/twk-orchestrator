@@ -16,6 +16,7 @@ wanted-chauffeur-ride/
 ├── servidor-dev.cjs        servidor local: página em /ride/ + API simulada (ou repasse para a Central)
 └── public/                 ← é isto que se hospeda
     ├── index.html          a página (seções, formulário); sem script nem estilo embutido
+    ├── robots.txt, sitemap.xml   para o Google achar o subdomínio (URLs em ride.theworldkeys.com)
     ├── css/
     │   ├── base.css        cores (:root), fontes, reset, botões, quadro de HQ
     │   ├── cabecalho.css   barra fixa e menu
@@ -31,8 +32,9 @@ wanted-chauffeur-ride/
     │   ├── formulario.js   preço, mensagem, faixa de dias, horários, gravação
     │   └── menu.js         menu do celular
     └── img/
-        ├── bd.webp         a ilustração inteira (hero)
-        ├── voiture.webp    só o quadro do carro, recortado da BD (seção « À bord »; os quadros vizinhos nunca aparecem)
+        ├── bd.webp         a ilustração inteira (fonte dos recortes; a página não a carrega mais)
+        ├── voiture.webp    só o quadro do carro, recortado da BD (hero e « À bord »; os quadros vizinhos nunca aparecem)
+        ├── julien.webp     só o quadro do Julien ao volante (seção « Hôtels »)
         ├── partage.jpg     imagem de compartilhamento 1200 × 630 (og:image)
         └── favicon.svg
 ```

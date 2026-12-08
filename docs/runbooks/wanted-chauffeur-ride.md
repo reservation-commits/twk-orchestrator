@@ -52,6 +52,7 @@ a carte esconde sozinha os eventos passados (`data-fin` + `js/eventos.js`); bot�
 seção « À bord » mostra só o quadro do carro; seção « Hôtels » virou ponte para `theworldkeys.com/chauffeur-prive`;
 `mentions-legales.html` e `conditions.html` no rodapé; título, descrição e JSON-LD de chauffeur privé em Toulouse.
 **Feito em 8/12/2026 no repositório:** a Central e o servidor local passam a servir `.jpg` como `image/jpeg` (antes `application/octet-stream`, o que deixava o cartão do link sem imagem); a seção « À bord » usa `img/voiture.webp`, só o quadro do carro recortado da BD (o recorte por CSS ainda mostrava o quadro da praia no desktop). Entra com o próximo Deploy da Central.
+**Feito em 8/12/2026, segunda leva:** formulário logo depois das missões (no celular começa a 4,7 telas do topo, antes 8,5) e o tutorial abaixo dele; hero e « Hôtels » com os quadros recortados (`voiture.webp`, `julien.webp`) em vez da BD inteira; `robots.txt` e `sitemap.xml`; preconnect à Central; tamanhos declarados nas imagens; a Central e o servidor local servem `.xml` e `.txt`.
 **Quando `ride.theworldkeys.com` existir:** trocar o host de `og:image`, `twitter:image` e da `image` do JSON-LD no index.html.
 **Antes de divulgar:** as mentions légales já trazem os dados da The World Keys SAS (os mesmos de theworldkeys.com/terms-of-use); faltam hébergeur, VTC e assureur do Julien; e validar com o
 advogado as regras propostas nas conditions (annulation 24 h, attente 15 min / 45 min no aeroporto, imagens não publicadas apagadas em 30 dias).
