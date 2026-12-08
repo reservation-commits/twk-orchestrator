@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Wanted Chauffeur · Guia de hospedagem de ride.theworldkeys.com</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 20mm 18mm; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; color: #1a1d2b; font-size: 10.5pt; line-height: 1.5; }
+  :root { --ink: #1a1d2b; --muted: #5b6070; --line: #d9dbe3; --accent: #6b3fd4; --accent2: #e04fa0; --soft: #f4f2fb; --code: #f6f7f9; }
+
+  /* Capa */
+  .cover { height: 257mm; display: flex; flex-direction: column; justify-content: space-between; page-break-after: always; }
+  .cover .brand { display: flex; align-items: center; gap: 12px; font-size: 11pt; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+  .cover .brand .dot { width: 10px; height: 10px; border-radius: 50%; background: linear-gradient(135deg, var(--accent), var(--accent2)); }
+  .cover .stars { color: var(--accent); letter-spacing: .2em; font-size: 12pt; }
+  .cover h1 { font-size: 30pt; line-height: 1.15; margin: 0 0 14px; font-weight: 700; color: var(--ink); }
+  .cover h1 span { display: block; font-weight: 400; color: var(--muted); font-size: 18pt; margin-top: 10px; }
+  .cover .bar { height: 6px; width: 120px; background: linear-gradient(90deg, var(--accent), var(--accent2), #4fa3e0); border-radius: 3px; margin: 24px 0 28px; }
+  .cover .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 32px; border-top: 1px solid var(--line); padding-top: 18px; font-size: 10pt; }
+  .cover .meta b { display: block; color: var(--muted); font-weight: 600; font-size: 8.5pt; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 2px; }
+  .cover .summary { background: var(--soft); border-left: 4px solid var(--accent); padding: 14px 18px; border-radius: 4px; font-size: 10.5pt; }
+  .cover .summary p { margin: 0 0 6px; }
+  .cover .summary p:last-child { margin: 0; }
+
+  /* Corpo */
+  h2 { font-size: 16pt; margin: 0 0 10px; padding-top: 6px; color: var(--ink); page-break-after: avoid; }
+  h2 .num { display: inline-block; min-width: 30px; height: 30px; line-height: 30px; text-align: center; border-radius: 15px; background: var(--accent); color: #fff; font-size: 12pt; margin-right: 10px; vertical-align: middle; }
+  h3 { font-size: 11.5pt; margin: 16px 0 6px; color: var(--accent); page-break-after: avoid; }
+  section { page-break-inside: auto; margin-bottom: 22px; }
+  p { margin: 0 0 8px; }
+  ul { margin: 4px 0 10px 18px; padding: 0; }
+  li { margin-bottom: 4px; }
+  code { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--code); padding: 1px 5px; border-radius: 3px; border: 1px solid #e6e8ee; }
+  pre { font-family: Consolas, "Courier New", monospace; font-size: 9pt; background: #1f2233; color: #e9ebf5; padding: 12px 14px; border-radius: 6px; line-height: 1.45; margin: 8px 0 12px; white-space: pre-wrap; page-break-inside: avoid; }
+  pre .c { color: #9aa3c0; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 10pt; page-break-inside: avoid; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--soft); font-weight: 600; font-size: 9pt; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); }
+  td code { white-space: nowrap; }
+  .note { background: #fff7ec; border-left: 4px solid #f0a33a; padding: 10px 14px; border-radius: 4px; margin: 10px 0 14px; page-break-inside: avoid; }
+  .note b { color: #9a5b00; }
+  .rec { background: var(--soft); border-left: 4px solid var(--accent); padding: 10px 14px; border-radius: 4px; margin: 10px 0 14px; page-break-inside: avoid; }
+  .rec b { color: var(--accent); }
+  .tag { display: inline-block; font-size: 8.5pt; font-weight: 600; letter-spacing: .05em; text-transform: uppercase; color: #fff; background: var(--accent); border-radius: 3px; padding: 1px 7px; margin-right: 6px; vertical-align: middle; }
+  .tag.alt { background: #8a8fa3; }
+  .check li { list-style: none; position: relative; padding-left: 22px; }
+  .check li::before { content: ""; position: absolute; left: 0; top: 4px; width: 12px; height: 12px; border: 1.5px solid var(--accent); border-radius: 3px; }
+  .tree { font-family: Consolas, "Courier New", monospace; font-size: 9.5pt; background: var(--code); border: 1px solid #e6e8ee; border-radius: 6px; padding: 10px 14px; white-space: pre; line-height: 1.5; margin: 8px 0 12px; }
+  .tree .c { color: var(--muted); }
+  .foot { margin-top: 28px; padding-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: 9pt; }
+  .pb { page-break-before: always; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div>
+    <div class="brand"><span class="dot"></span> The World Keys · Wanted Chauffeur</div>
+  </div>
+  <div>
+    <div class="stars">★★★★★</div>
+    <h1>Hospedar o site do Wanted Chauffeur<span>Guia passo a passo para publicar ride.theworldkeys.com a partir do GitHub</span></h1>
+    <div class="bar"></div>
+    <div class="summary">
+      <p><strong>O que é.</strong> Um site estático de uma página, em seis idiomas, que vive numa pasta do repositório <code>twk-orchestrator</code>. Não tem build nem servidor de aplicação: é só servir arquivos.</p>
+      <p><strong>O que fazer.</strong> Criar o DNS do subdomínio, escolher onde servir a pasta (recomendação: Cloudflare Pages, gratuito e ligado ao GitHub), ajustar o cache, conferir e avisar o Márlon.</p>
+      <p><strong>Tempo estimado.</strong> Cerca de uma hora, mais a propagação do DNS.</p>
+    </div>
+  </div>
+  <div class="meta">
+    <div><b>Para</b>Lucas, desenvolvimento</div>
+    <div><b>De</b>Márlon Andrade, Diretor de Comunicação</div>
+    <div><b>Data</b>8 de dezembro de 2026</div>
+    <div><b>Repositório</b>github.com/reservation-commits/twk-orchestrator · branch <code>main</code></div>
+  </div>
+</div>
+
+<section>
+  <h2><span class="num">0</span>O que você vai hospedar</h2>
+  <ul>
+    <li><strong>Site estático:</strong> HTML, CSS e JavaScript puros. Nenhum comando de build, nenhum <code>npm install</code>, nenhum processo rodando.</li>
+    <li><strong>Pasta a servir:</strong> <code>orchestrator/sites/wanted-chauffeur-ride/public/</code>. Tudo o que está nela vai para a raiz do domínio. Nada fora dela é necessário.</li>
+    <li><strong>A reserva não fica no site.</strong> O JavaScript chama a API da Central da TWK em <code>https://theworldkeys-maestro.xis4ee.easypanel.host/api/chauffeur/*</code>. A Central já aceita chamadas vindas de <code>https://ride.theworldkeys.com</code>. Se o site for servido em outro domínio, essa lista (<code>CHAUFFEUR_ORIGINS</code>) precisa mudar no Easypanel da Central: avisar o Márlon.</li>
+    <li><strong>Configuração:</strong> o único arquivo é <code>public/js/config.js</code>. Para o subdomínio oficial não precisa alterar nada.</li>
+  </ul>
+  <div class="tree">index.html                 <span class="c">página única (francês no HTML; os outros idiomas são aplicados pelo JS)</span>
+mentions-legales.html      <span class="c">aviso legal</span>
+conditions.html            <span class="c">condições de reserva</span>
+robots.txt  sitemap.xml    <span class="c">já apontam para https://ride.theworldkeys.com/</span>
+css/  js/  img/            <span class="c">estilos, scripts (módulos ES), imagens .webp e .jpg</span></div>
+</section>
+
+<section>
+  <h2><span class="num">1</span>DNS</h2>
+  <p>Criar em <code>theworldkeys.com</code> o registro do subdomínio:</p>
+  <table>
+    <tr><th>Tipo</th><th>Nome</th><th>Valor</th></tr>
+    <tr><td><code>CNAME</code></td><td><code>ride</code></td><td>O host que a hospedagem indicar (Cloudflare Pages, Netlify ou o servidor do Easypanel)</td></tr>
+  </table>
+  <p>Se a hospedagem exigir IP, usar um registro <code>A</code> com o IP do servidor. A propagação costuma levar minutos; às vezes, algumas horas.</p>
+</section>
+
+<section>
+  <h2><span class="num">2</span>Onde servir</h2>
+  <div class="rec"><b>Recomendação: Cloudflare Pages, gratuito, ligado ao GitHub.</b> HTTPS automático, CDN mundial (o site abre em seis idiomas para gente fora da França), cache já configurado e, principalmente, <strong>cada push na <code>main</code> publica sozinho</strong>. Sem servidor para manter.</div>
+
+  <h3><span class="tag">Recomendado</span>Cloudflare Pages</h3>
+  <p>Ao criar o projeto a partir do repositório, preencher:</p>
+  <table>
+    <tr><th>Campo</th><th>Valor</th></tr>
+    <tr><td>Production branch</td><td><code>main</code></td></tr>
+    <tr><td>Framework preset</td><td><code>None</code></td></tr>
+    <tr><td>Build command</td><td><em>vazio</em></td></tr>
+    <tr><td>Build output directory</td><td><code>/</code></td></tr>
+    <tr><td>Root directory</td><td><code>orchestrator/sites/wanted-chauffeur-ride/public</code></td></tr>
+  </table>
+  <p>Depois, em <em>Custom domains</em>, adicionar <code>ride.theworldkeys.com</code>. O Cloudflare informa o <code>CNAME</code> exato para o passo 1.</p>
+  <div class="note"><b>Atenção.</b> Ligar o GitHub a um serviço externo dá a ele leitura do repositório inteiro, não só da pasta. O repositório não guarda segredos (credenciais ficam em <code>~/.twk/</code> e no Easypanel), mas é bom saber antes de autorizar.</div>
+
+  <h3><span class="tag alt">Alternativa A</span>Easypanel, como os outros serviços da TWK</h3>
+  <p>Criar um serviço do tipo <em>App</em> com fonte GitHub: repositório <code>twk-orchestrator</code>, branch <code>main</code>, <em>Build Path</em> <code>/orchestrator/sites/wanted-chauffeur-ride/public</code>, builder estático (Nixpacks em modo estático ou a imagem <code>nginx:alpine</code> servindo <code>/usr/share/nginx/html</code>). Domínio <code>ride.theworldkeys.com</code> na aba <em>Domains</em>, HTTPS do próprio Easypanel. Publicar = <em>Redeploy</em>, como na Central.</p>
+
+  <h3><span class="tag alt">Alternativa B</span>Servidor próprio com Nginx</h3>
+  <p>Baixar só a pasta, sem clonar o repositório inteiro:</p>
+<pre>git clone --depth 1 --filter=blob:none --sparse https://github.com/reservation-commits/twk-orchestrator.git twk
+cd twk
+git sparse-checkout set orchestrator/sites/wanted-chauffeur-ride/public</pre>
+  <p>Apontar o <code>root</code> do Nginx para <code>twk/orchestrator/sites/wanted-chauffeur-ride/public</code>. Atualizar = <code>git pull</code> na mesma pasta. Aqui o HTTPS (Let's Encrypt) e o cache ficam por sua conta.</p>
+</section>
+
+<section class="pb">
+  <h2><span class="num">3</span>Cabeçalhos de cache</h2>
+  <p>Os arquivos <strong>não têm hash no nome</strong> (<code>css/base.css</code>, <code>js/idioma.js</code>). Um cache longo demais faria o cliente ver a versão antiga depois de uma atualização.</p>
+  <table>
+    <tr><th>Caminho</th><th>Cache-Control</th><th>Por quê</th></tr>
+    <tr><td><code>*.html</code></td><td><code>no-cache</code></td><td>O navegador sempre revalida a página</td></tr>
+    <tr><td><code>css/*</code>, <code>js/*</code></td><td><code>public, max-age=3600</code></td><td>Uma hora: atualização chega no mesmo dia</td></tr>
+    <tr><td><code>img/*</code></td><td><code>public, max-age=86400</code></td><td>Um dia: imagens mudam raramente</td></tr>
+  </table>
+  <p>Tipos MIME a conferir (os servidores comuns já acertam): <code>.webp</code> → <code>image/webp</code>, <code>.jpg</code> → <code>image/jpeg</code>, <code>.js</code> → <code>text/javascript</code>, <code>.xml</code> → <code>application/xml</code>.</p>
+  <p>No Cloudflare Pages, isso vai num arquivo <code>_headers</code> dentro da pasta <code>public/</code>. Se escolher o Pages, avise o Márlon, que cria o arquivo no repositório.</p>
+</section>
+
+<section>
+  <h2><span class="num">4</span>Conferir depois de publicar</h2>
+  <p>No terminal:</p>
+<pre>curl -I https://ride.theworldkeys.com/                   <span class="c"># 200, text/html</span>
+curl -I https://ride.theworldkeys.com/img/partage.jpg    <span class="c"># 200, image/jpeg (imagem do link no WhatsApp)</span>
+curl -I https://ride.theworldkeys.com/js/idioma.js       <span class="c"># 200, text/javascript</span>
+curl -I https://ride.theworldkeys.com/sitemap.xml        <span class="c"># 200</span>
+curl -I https://ride.theworldkeys.com/nao-existe         <span class="c"># 404</span></pre>
+  <p>No navegador:</p>
+  <ul class="check">
+    <li><code>https://ride.theworldkeys.com/?lang=pt</code> abre em português; sem <code>?lang</code>, abre no idioma do navegador.</li>
+    <li>A faixa de dias do formulário mostra os dias. É a prova de que a chamada à API da Central passou. Se ficar vazia, ou com erro de CORS no console, o domínio não está na lista <code>CHAUFFEUR_ORIGINS</code>.</li>
+    <li>Colar o link no WhatsApp mostra o cartão com a imagem do carro.</li>
+  </ul>
+</section>
+
+<section>
+  <h2><span class="num">5</span>Avisar o Márlon</h2>
+  <p>Com o subdomínio no ar, o Márlon faz no repositório, no mesmo dia:</p>
+  <ul>
+    <li>Trocar o host da imagem de compartilhamento (<code>og:image</code>, <code>twitter:image</code>, JSON-LD) da Central para <code>ride.theworldkeys.com</code>.</li>
+    <li>Redirecionar <code>theworldkeys-maestro…/ride/</code> para o subdomínio, para não existirem dois endereços do mesmo site.</li>
+    <li>Registrar a data no runbook e enviar o sitemap ao Search Console.</li>
+  </ul>
+  <p>Qualquer mudança futura no site segue o mesmo caminho: commit na <code>main</code> → publicação automática (Pages ou Easypanel) ou <code>git pull</code> (Nginx).</p>
+  <div class="foot">Fonte no repositório: <code>docs/runbooks/wanted-chauffeur-ride-hospedagem.md</code> · The World Keys · Wanted Chauffeur · 8/12/2026</div>
+</section>
+
+</body>
+</html>
