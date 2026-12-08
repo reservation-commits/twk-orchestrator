@@ -53,7 +53,7 @@ section{padding-block:60px;border-bottom:4px solid var(--ink)}
 .board-grid{display:grid;gap:26px;align-items:stretch}
 @media(min-width:860px){.board-grid{grid-template-columns:.9fr 1.1fr}}
 .board-art{aspect-ratio:4/3;width:100%;max-width:520px;justify-self:center;transform:rotate(-1.4deg)}
-.board-art .art{object-fit:cover;object-position:50% 49%} /* só o quadro do carro (27–71 % da altura da BD) */
+.board-art .art{object-fit:cover;object-position:50% 50%} /* img/voiture.webp: só o quadro do carro, já recortado da BD (os quadros vizinhos nunca aparecem) */
 .loot{display:grid;gap:12px;align-content:center}
 .loot>div{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:start;padding:14px 16px;background:var(--panel);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
 .loot .ic{width:36px;height:36px;display:grid;place-items:center;background:var(--grad);border:2px solid var(--ink);font-family:var(--wordmark);font-size:14px;color:#fff}

@@ -296,7 +296,7 @@ function handleIngest(req, res) {
 }
 
 // ---------- static ----------
-const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.json': 'application/json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json' };
 // Wanted Chauffeur · o site /ride mora em orchestrator/sites/wanted-chauffeur-ride/public (22/11): a mesma pasta que o dev
 // hospeda. Na imagem ela vai para /app/sites/… (Dockerfile); localmente fica um nível acima desta pasta.
 const RIDE_DIR = (() => {

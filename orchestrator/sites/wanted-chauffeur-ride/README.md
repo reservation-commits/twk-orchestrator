@@ -31,7 +31,9 @@ wanted-chauffeur-ride/
     │   ├── formulario.js   preço, mensagem, faixa de dias, horários, gravação
     │   └── menu.js         menu do celular
     └── img/
-        ├── bd.webp         a ilustração (hero, a bordo, hotéis)
+        ├── bd.webp         a ilustração inteira (hero)
+        ├── voiture.webp    só o quadro do carro, recortado da BD (seção « À bord »; os quadros vizinhos nunca aparecem)
+        ├── partage.jpg     imagem de compartilhamento 1200 × 630 (og:image)
         └── favicon.svg
 ```
 
