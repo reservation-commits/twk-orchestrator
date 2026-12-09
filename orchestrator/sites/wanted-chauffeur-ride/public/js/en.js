@@ -256,7 +256,7 @@ export const EN = {
   'pour les données personnelles.': 'for personal data.',
   '9. Litiges': '9. Disputes',
   'Ces conditions sont soumises au droit français. En cas de désaccord, écrivez-nous d\'abord : nous répondons par écrit.': 'These terms are governed by French law. In case of disagreement, write to us first: we reply in writing.',
-  'Illustration façon bande dessinée : deux passagers jouent à la PS5 sur la banquette arrière, manettes en main, ciel étoilé au plafond': 'Comic-style illustration: two passengers playing PS5 on the back seat, controllers in hand, starlit ceiling',
+  'Illustration façon bande dessinée : quatre passagers sur deux rangées, deux jouent à la PS5 manettes en main, deux encouragent depuis la troisième rangée, ciel étoilé au plafond': 'Comic-style illustration: four passengers in two rows, two playing PS5 with controllers in hand, two cheering from the third row, starlit ceiling',
   'Game Night · PS5 sur la banquette': 'Game Night · PS5 on the back seat',
 };
 
