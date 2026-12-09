@@ -34,7 +34,7 @@ export const ES = {
   'Les missions': 'Las misiones',
   'Un prix par voiture.': 'Un precio por coche.',
   'Jusqu\'à 6 à bord.': 'Hasta 6 a bordo.',
-  'Le prix est celui de la voiture, pas de la place. À 6, le Game Night revient à 58 € chacun. Le taxi, lui, ne vous prêtera pas de manette.': 'El precio es del coche, no del asiento. Entre 6, la Game Night sale a 58 € cada uno. Y ningún taxi viene con PS5 a bordo.',
+  'Le prix est celui de la voiture, pas de la place. À 6, le Game Night revient à 58 € chacun. Le taxi, lui, ne vous prêtera pas de manette.': 'El precio es del coche, no del asiento. Entre 6, la Game Night sale a 58 € cada uno. Y ningún taxi viene con PS5, mandos a bordo, puertas Falcon Wing y techo estrellado.',
   'Trajet': 'Trayecto',
   'Transfer': 'Transfer',
   'Aéroport de Blagnac ↔ centre-ville ou MEETT. Départ devant votre porte, votre hôtel ou le hall des arrivées, avec la pancarte au nom de la réservation.': 'Aeropuerto de Blagnac ↔ centro o MEETT. Salida en tu puerta, tu hotel o la sala de llegadas, con el cartel a nombre de la reserva.',
