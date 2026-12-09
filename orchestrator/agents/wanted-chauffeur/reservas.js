@@ -101,6 +101,42 @@ function validarEvento(corpo) {
   return { evento: { codigo, tipo, valor, nota, por } };
 }
 
+/** Código novo WTD-<origem>-XXXX, com o mesmo alfabeto da página (sem 0/O/1/I). Para reservas registradas pela equipe. */
+function gerarCodigo(origem = 'R') {
+  const o = ORIGENS[origem] ? origem : 'R';
+  const alfabeto = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const bytes = require('node:crypto').randomBytes(4);
+  let s = ''; for (let i = 0; i < 4; i++) s += alfabeto[bytes[i] % alfabeto.length];
+  return `WTD-${o}-${s}`;
+}
+
+/**
+ * Valida uma ALTERAÇÃO (v4.19, assistente do Julien): só os campos permitidos, cada um no mesmo formato da criação.
+ * Devolve { campos } com o que muda (chave ausente = não mexe) ou { erro }.
+ */
+const CAMPOS_ALTERAVEIS = ['data', 'hora', 'pessoas', 'horas', 'nome', 'whatsapp', 'partida', 'destino', 'recado', 'valor_cent'];
+function validarAtualizacao(corpo) {
+  if (!corpo || typeof corpo !== 'object') return { erro: 'corpo inválido' };
+  const campos = {};
+  for (const k of CAMPOS_ALTERAVEIS) {
+    if (!(k in corpo)) continue;
+    const v = corpo[k];
+    if (k === 'data') { const d = limpar(v, 10); if (!RE_DATA.test(d)) return { erro: 'data AAAA-MM-DD' }; campos.data = d; }
+    else if (k === 'hora') { const h = limpar(v, 8).toUpperCase(); if (!RE_HORA.test(h)) return { erro: 'hora em AM/PM, passos de 5 min (ex.: 9:00 PM)' }; campos.hora = h; }
+    else if (k === 'pessoas') { const n = Number(v); if (!(Number.isInteger(n) && n >= 1 && n <= 6)) return { erro: 'pessoas de 1 a 6' }; campos.pessoas = n; }
+    else if (k === 'horas') { const n = Number(v); if (!(Number.isInteger(n) && n >= 2 && n <= 12)) return { erro: 'horas de 2 a 12' }; campos.horas = n; }
+    else if (k === 'nome') { const s = limpar(v, 80); if (s.length < 2 || !/\p{L}/u.test(s) || RE_TELEFONE_EM_TEXTO.test(s)) return { erro: 'nome de quem embarca (2 a 80 letras, sem telefone)' }; campos.nome = s; }
+    else if (k === 'whatsapp') { if (v == null || v === '') { campos.whatsapp = null; } else { const w = normalizarWhatsapp(v); if (!w || w.erro) return { erro: (w && w.erro) || 'WhatsApp inválido' }; campos.whatsapp = w; } }
+    else if (k === 'valor_cent') { const n = Number(v); if (!(Number.isInteger(n) && n >= 0 && n <= 5_000_000)) return { erro: 'valor_cent inteiro em centavos (0 a 5.000.000)' }; campos.valor_cent = n; }
+    else { campos[k] = limpar(v, k === 'recado' ? 300 : 120) || null; }
+  }
+  if (!Object.keys(campos).length) return { erro: `nada para alterar (campos: ${CAMPOS_ALTERAVEIS.join(', ')})` };
+  return { campos };
+}
+
+/** Nome sem acento, minúsculo, para busca aproximada ("lefevre" acha "Mme Lefèvre"). */
+const chaveNome = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+
 /** Enriquece para o painel: nomes legíveis, status atual, valor em euros (inteiro, só para exibir). */
 function apresentar(r, eventos) {
   const st = eventos.filter((e) => e.tipo === 'status').sort((a, b) => (a.em < b.em ? -1 : 1));
@@ -149,6 +185,27 @@ function abrirArquivo({ dir, agora = () => Date.now() }) {
     return ler(arqR).filter((r) => Date.parse(r.criado_em) >= limite).map((r) => apresentar(r, eventosDe(r.codigo, evs))).sort((a, b) => (a.criado_em < b.criado_em ? 1 : -1));
   }
   async function total() { return ler(arqR).length; }
+  /** v4.19: altera campos de uma reserva (campos já validados por validarAtualizacao). Devolve a ficha nova. */
+  async function atualizar(codigo, campos) {
+    const todas = ler(arqR); const i = todas.findIndex((r) => r.codigo === codigo);
+    if (i < 0) return { status: 404, erro: `${codigo} não está nas reservas` };
+    const antes = todas[i];
+    todas[i] = { ...antes, ...campos, atualizado_em: iso() };
+    fs.writeFileSync(arqR, todas.map((r) => JSON.stringify(r)).join('\n') + '\n', 'utf8');
+    return { status: 200, ok: true, antes, reserva: apresentar(todas[i], eventosDe(codigo)) };
+  }
+  /** v4.19: reservas vivas (sem status final) cujo nome contém `nome`, sem acento e sem caixa. */
+  async function buscarPorNome(nome, { dias = 120 } = {}) {
+    const k = chaveNome(nome); if (k.length < 2) return [];
+    const evs = ler(arqE); const limite = agora() - dias * 86_400_000;
+    return ler(arqR).filter((r) => r.nome && chaveNome(r.nome).includes(k) && Date.parse(r.criado_em) >= limite)
+      .map((r) => apresentar(r, eventosDe(r.codigo, evs))).filter((r) => !STATUS_FINAL.includes(r.status)).sort((a, b) => ((a.data || '') < (b.data || '') ? -1 : 1));
+  }
+  /** v4.19: reservas com DATA da corrida entre `de` e `ate` (AAAA-MM-DD, inclusivos), qualquer status. Para o resumo. */
+  async function entreDatas(de, ate) {
+    const evs = ler(arqE);
+    return ler(arqR).filter((r) => r.data && r.data >= de && r.data <= ate).map((r) => apresentar(r, eventosDe(r.codigo, evs))).sort((a, b) => (a.data === b.data ? minutosDe(a.hora) - minutosDe(b.hora) : (a.data < b.data ? -1 : 1)));
+  }
   async function doDia(dia) {
     const evs = ler(arqE);
     return ler(arqR).filter((r) => r.data === dia).map((r) => apresentar(r, eventosDe(r.codigo, evs))).sort((a, b) => minutosDe(a.hora) - minutosDe(b.hora));
@@ -210,7 +267,7 @@ function abrirArquivo({ dir, agora = () => Date.now() }) {
     if (leads.length) { fs.mkdirSync(dir, { recursive: true }); fs.writeFileSync(marca, iso(), 'utf8'); }
     return { importados: n };
   }
-  return { modo: 'arquivo', dir, criar, obter, evento, listar, total, doDia, pendentes, porStatus, anonimizar, naoContatar, importarLeadsAntigos, arquivos: { reservas: arqR, eventos: arqE, naoContatar: arqN } };
+  return { modo: 'arquivo', dir, criar, obter, evento, listar, total, doDia, pendentes, porStatus, anonimizar, naoContatar, importarLeadsAntigos, atualizar, buscarPorNome, entreDatas, arquivos: { reservas: arqR, eventos: arqE, naoContatar: arqN } };
 }
 
 // ------------------------------------------------------------------------------------------------ modo banco
@@ -245,6 +302,22 @@ async function abrirBanco({ url, agora = () => Date.now(), pool: poolDado }) {
   }
   async function listar({ dias = 30 } = {}) { const r = await q('select * from public.chauffeur_reservas where criado_em >= now() - ($1 || \' days\')::interval order by criado_em desc', [String(Math.max(1, Math.min(365, Number(dias) || 30)))]); return montar(r.rows); }
   async function total() { const r = await q('select count(*)::int n from public.chauffeur_reservas'); return r.rows[0].n; }
+  async function atualizar(codigo, campos) {
+    const antes = await q('select * from public.chauffeur_reservas where codigo = $1', [codigo]);
+    if (!antes.rowCount) return { status: 404, erro: `${codigo} não está nas reservas` };
+    const ks = Object.keys(campos).filter((k) => CAMPOS_ALTERAVEIS.includes(k));
+    if (ks.length) await q(`update public.chauffeur_reservas set ${ks.map((k, i) => `${k} = $${i + 2}`).join(', ')} where codigo = $1`, [codigo, ...ks.map((k) => campos[k])]);
+    return { status: 200, ok: true, antes: linha(antes.rows[0]), reserva: await obter(codigo) };
+  }
+  async function buscarPorNome(nome, { dias = 120 } = {}) {
+    const k = chaveNome(nome); if (k.length < 2) return [];
+    const r = await q('select * from public.chauffeur_reservas where nome is not null and criado_em >= now() - ($1 || \' days\')::interval', [String(dias)]);
+    return (await montar(r.rows.filter((x) => chaveNome(x.nome).includes(k)))).filter((x) => !STATUS_FINAL.includes(x.status)).sort((a, b) => ((a.data || '') < (b.data || '') ? -1 : 1));
+  }
+  async function entreDatas(de, ate) {
+    const r = await q('select * from public.chauffeur_reservas where data between $1::date and $2::date order by data, hora', [de, ate]);
+    return (await montar(r.rows)).sort((a, b) => (a.data === b.data ? minutosDe(a.hora) - minutosDe(b.hora) : (a.data < b.data ? -1 : 1)));
+  }
   async function doDia(dia) { const r = await q('select * from public.chauffeur_reservas where data = $1', [dia]); return (await montar(r.rows)).sort((a, b) => minutosDe(a.hora) - minutosDe(b.hora)); }
   async function pendentes(minutos) { const r = await q('select * from public.chauffeur_reservas where criado_em <= now() - ($1 || \' minutes\')::interval order by criado_em', [String(minutos)]); return (await montar(r.rows)).filter((x) => x.status === 'pedido' && !x.avisos.includes('pendente')); }
   async function porStatus(status, { desde = null } = {}) {
@@ -275,7 +348,7 @@ async function abrirBanco({ url, agora = () => Date.now(), pool: poolDado }) {
       return r.rowCount > 0;
     },
   };
-  return { modo: 'banco', criar, obter, evento, listar, total, doDia, pendentes, porStatus, anonimizar, naoContatar, fechar: () => pool.end() };
+  return { modo: 'banco', criar, obter, evento, listar, total, doDia, pendentes, porStatus, anonimizar, naoContatar, atualizar, buscarPorNome, entreDatas, fechar: () => pool.end() };
 }
 
 /**
@@ -294,4 +367,4 @@ async function abrir({ dir, env = process.env, agora, log = () => {} }) {
   return { ...abrirArquivo({ dir, agora }), aviso };
 }
 
-module.exports = { abrir, abrirArquivo, abrirBanco, validar, validarEvento, normalizarWhatsapp, valorCent, apresentar, ORIGENS, PRODUTOS, PRODUTO_NOME, PRECO_CENT, STATUS, STATUS_FINAL, RE_CODIGO, RE_HORA };
+module.exports = { abrir, abrirArquivo, abrirBanco, validar, validarEvento, validarAtualizacao, gerarCodigo, chaveNome, normalizarWhatsapp, valorCent, apresentar, ORIGENS, PRODUTOS, PRODUTO_NOME, PRECO_CENT, STATUS, STATUS_FINAL, CAMPOS_ALTERAVEIS, RE_CODIGO, RE_HORA };

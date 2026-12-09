@@ -29,7 +29,7 @@ const estudioMod = require('./estudio.js'); // Estúdio Viral: o pacote de conte
 
 // Carimbo de build: aparece em /health e no rodapé do painel.
 // Serve para responder, em 1 segundo, "a versão que subi é a que está no ar?".
-const BUILD = '4.18.1-olheiro-poucos-espectadores-20261208';
+const BUILD = '4.19.0-assistente-do-julien-20261209';
 
 const PORT = Number(process.env.PORT || 8787);
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));

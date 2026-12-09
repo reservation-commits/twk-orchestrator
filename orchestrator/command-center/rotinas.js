@@ -228,7 +228,7 @@ async function vigiarReservas() {
     }
     const vigia = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'vigia-reservas.js'));
     const r = await vigia.rodar({ store: storeReservas, log: console.log, hojeIso, estado: estadoVigiaReservas });
-    estadoVigiaReservas.ultima = { em: new Date().toISOString(), pendentes: r.pendentes, avisados: r.avisados.length, falhas: r.falhas.length, anonimizadas: r.anonimizadas };
+    estadoVigiaReservas.ultima = { em: new Date().toISOString(), pendentes: r.pendentes, avisados: r.avisados.length, falhas: r.falhas.length, anonimizadas: r.anonimizadas, ultima_falha: r.falhas.length ? `${r.falhas[0].codigo}: ${r.falhas[0].motivo}`.slice(0, 200) : null };
     estadoVigiaReservas.falhas_seguidas = r.falhas.length ? estadoVigiaReservas.falhas_seguidas + 1 : 0;
     if (r.falhas.length && sentinels && estadoVigiaReservas.falhas_seguidas >= 2) {
       try { sentinels.upsert(STATE_DIR, { origem: 'vigia', agente: 'wanted-chauffeur', regra: 'aviso_pendente_falhou', severidade: 'alta', titulo: 'Pedido de corrida parado e o aviso ao Márlon não saiu', detalhe: r.falhas.map((f) => `${f.codigo}: ${f.motivo}`).join(' · ').slice(0, 400), evidencia: [{ metrica: 'falhas', antes: '', depois: String(r.falhas.length) }] }); } catch { /* fila */ }

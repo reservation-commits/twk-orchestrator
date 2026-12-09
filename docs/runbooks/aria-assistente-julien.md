@@ -1,0 +1,91 @@
+# Aria v29 — a assistente pessoal do Julien (Wanted Chauffeur), fase 1
+
+Escrito em 09/12/2026. O Julien fala com a Aria no WhatsApp da TWK, por áudio ou texto, em francês, e ela registra,
+consulta, altera e fecha corridas, bloqueia a agenda dele, calcula preços e trajetos. É uma **segunda personalidade** da
+Aria: o modo é decidido pelo NÚMERO do remetente antes do modelo, com prompt, ferramentas e porta próprios. O suporte e o
+concierge não mudam (prompt, 28 ferramentas e revisão intactos; o `promptHash` do `/health` da Aria continua igual).
+Plano completo: `docs/estrategia/wanted-chauffeur/plano-aria-assistente-julien-2026-12-09.md`.
+
+## O que entrou
+
+| Onde | Peça |
+|---|---|
+| Aria `src/wanted/roteador.ts` | `remetenteWanted(telefone, TEAM_ALERT_WHATSAPP, WANTED_EQUIPE)`: só o número da lista fechada da equipe, com o nome habilitado, abre o modo. Texto nunca abre |
+| Aria `src/wanted/prompt.ts` | prompt do modo, 2 KB, francês: tarifa, regras, formato |
+| Aria `src/wanted/ferramentas.ts` | 11 ferramentas `wc_*`: preparer, enregistrer, agenda, fiche, disponibilite, modifier, statut, bloquer, debloquer, resume, trajet (o trajet usa o Google Maps que a Aria já tem) |
+| Aria `src/wanted/ficha.ts` | a trava: `wc_preparer` guarda a ficha como pendente e devolve a leitura; `wc_enregistrer` só aceita o id num turno POSTERIOR e dentro de 10 min. O modelo não consegue preparar e gravar na mesma resposta |
+| Aria `src/wanted/porta.ts` | porta de saída do modo: barra vazio, JSON, nome de ferramenta, marcador de sistema e **telefone de cliente**; deixa passar « Enregistré : WTD-… » |
+| Aria `src/wanted/agente.ts` | o turno: histórico da conversa, avisos do servidor (quem fala; ficha à espera do OUI), `runAgent` com `perfil`, porta, envio, registro |
+| Aria `src/claude.ts` | `runAgent(…, perfil)`: troca prompt, ferramentas e executor sem tocar no laço do suporte |
+| Aria `src/juizRegua.ts` / `juiz.ts` | régua **equipe** para as conversas do Julien (leu de volta antes de gravar, nada inventado, curta, AM/PM); a de cliente reprovaria « Enregistré » |
+| Aria `/health` | `etapas.assistenteWanted` e `assistenteWantedPessoas` |
+| Central `chauffeur.js` (4.19) | `POST /api/chauffeur/reserva/equipe` (registro já confirmado, origem R/H, código gerado, preço dito como ajuste), `PATCH /api/chauffeur/reserva/<código>` (alteração com agenda, ignorando a própria corrida), `GET /api/chauffeur/resumo?de&ate`, `GET /api/chauffeur/buscar?nome`, `GET /api/chauffeur/dia?dia` |
+| Central `reservas.js` | `atualizar`, `buscarPorNome`, `entreDatas`, `gerarCodigo`, `validarAtualizacao` nos dois modos (arquivo e banco) |
+| Central `vigia-reservas.js` | pedido parado: se o Márlon não está na lista da Aria, o aviso vai ao Julien e fica registrado (fim do laço de 7 falhas); `/health` mostra `ultima_falha` |
+
+Testes: Aria `test/wanted.test.ts` (9 blocos, 309 no total), Central `regencia/test/chauffeur-assistente.test.js` (6),
+agente `test/vigia-fallback.test.js` (2). Porta de Qualidade antes de qualquer zip.
+
+## Como ligar (fundador, Easypanel)
+
+### 1. Serviço da Aria (`theworldkeys-aria-whatsapp-agent`) → Environment
+
+```
+CENTER_URL=https://theworldkeys-maestro.xis4ee.easypanel.host
+CENTER_TOKEN=<o CENTER_TOKEN que está no serviço da Central>
+WANTED_EQUIPE=julien
+```
+
+Conferir que já existem (sem elas o modo não abre ou o áudio não é transcrito):
+
+- `TEAM_ALERT_WHATSAPP=julien=+33781937270,marlon=+55…` — o número do Márlon **de verdade**, não o modelo `+55...`.
+  É a suspeita das 7 falhas do vigia entre 08 e 09/12.
+- `OPENAI_API_KEY` — a transcrição do áudio (Whisper). Sem ela a Aria pede ao Julien para escrever.
+- `GOOGLE_MAPS_API_KEY` — para `wc_trajet`; sem ela o trajeto devolve só o link.
+
+Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-09-v29-assistente-do-julien`).
+
+### 2. Serviço da Central (`theworldkeys-maestro`)
+
+Nenhuma variável nova. **Deploy** com o commit 4.19 (Build Path `/orchestrator`).
+
+### 3. Conferir
+
+- Aria: `https://theworldkeys-aria-whatsapp-agent.xis4ee.easypanel.host/health` → `build` começa com `2026-12-09-v29`,
+  `etapas.assistenteWanted: true`, `assistenteWantedPessoas: ["julien"]`, e `promptHash` **igual ao de antes** (o suporte não mudou).
+- Central: `/health` → `build` começa com `4.19`.
+- Teste real, pelo WhatsApp do Julien (só ele abre o modo):
+  1. « Qu'est-ce que j'ai demain ? » → agenda ou « Rien de prévu. »
+  2. Áudio: « Game Night samedi 8 PM, six personnes, Karim, départ Jean-Jaurès » → a leitura da ficha, terminando em « Je l'enregistre ? ».
+  3. « Oui » → « Enregistré : WTD-R-XXXX » e a pergunta pelo WhatsApp do cliente. Conferir em `/chauffeur` que a corrida está `confirmado` por `julien`.
+  4. « Bloque dimanche » → bloqueado; a página /ride mostra o dia fechado.
+  5. Marcar a corrida de teste como `cancelado` em `/chauffeur`.
+
+## Travas que valem em todo áudio
+
+1. Nunca grava sem ler de volta (a ferramenta recusa no mesmo turno).
+2. Nunca escreve ao cliente; devis e mudanças vão ao Julien, que repassa. Confirmação e lembretes ao cliente continuam
+   saindo pelos templates da Meta quando a reserva tem WhatsApp (fase 2 de 19/11).
+3. Hora sem AM/PM é pergunta.
+4. Preço dito pelo Julien diferente da tabela fica como ajuste dele (`preco_ajustado` com a tabela ao lado). A Aria nunca propõe desconto.
+5. Telefone de cliente nunca aparece na resposta (fase 1: regra fixa; a decisão 1 do plano, telefone por pedido para corrida nas próximas 24 h, fica para o fundador).
+6. Só o número do Julien abre o modo. Mensagem de outro número dizendo « c'est Julien » é cliente.
+7. Tudo registrado: eventos `registro_equipe`, `preco_ajustado`, `alterado` na reserva; mensagens em `aria_messages`; resposta retida em `aria_outbound_log` (`wanted:resposta`).
+
+## O que NÃO está na fase 1 (plano, seção 4)
+
+- Aviso ao cliente quando o Julien muda a hora (`wc_ride_changed`, template a aprovar). Hoje a Aria diz « préviens le client ».
+- Cinco números de segunda às 8:00 AM.
+- Aviso « o cliente recebeu o lembrete ».
+- Aria na primeira linha do cliente Wanted (decisão 8 do plano de 06/12).
+- Resposta em áudio; número próprio da marca.
+
+## Se der errado
+
+| Sintoma | Causa provável | Onde olhar |
+|---|---|---|
+| O Julien recebe resposta de concierge (restaurantes) | `CENTER_URL`/`CENTER_TOKEN` ausentes na Aria, ou o número dele não bate com `TEAM_ALERT_WHATSAPP` | `/health` da Aria → `assistenteWanted` |
+| « la Central ne répond pas » | chave errada ou Central fora | `/health` da Central; log da Aria `[wanted]` |
+| Áudio: « redis-le en texte » | `OPENAI_API_KEY` ausente | log da Aria `[media] OPENAI_API_KEY not set` |
+| « Je n'ai pas pu formuler une réponse fiable » | a porta reteve (telefone, JSON, nome de ferramenta) | `aria_outbound_log` evento `wanted:resposta` |
+| Vigia com falhas | `ultima_falha` no `/health` → `rotinas.vigia_reservas.ultima` | lista `TEAM_ALERT_WHATSAPP` da Aria |

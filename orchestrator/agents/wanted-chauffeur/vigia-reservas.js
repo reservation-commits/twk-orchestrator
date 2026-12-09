@@ -25,10 +25,23 @@ async function rodar({ store, env = process.env, fetchImpl = globalThis.fetch, l
     for (const r of pend) {
       const min = Math.round((agora() - Date.parse(r.criado_em)) / 60_000);
       try {
-        const e = await avisar.avisarEquipe({ ...cfg, para: cfg.marlon, sistema: 'Wanted Chauffeur · pedido parado', situacao: avisar.textoPendente(r, min), evento: `pendente:${r.codigo}`, fetchImpl });
-        if (!e.ok) throw new Error(e.desfecho);
+        let e = await avisar.avisarEquipe({ ...cfg, para: cfg.marlon, sistema: 'Wanted Chauffeur · pedido parado', situacao: avisar.textoPendente(r, min), evento: `pendente:${r.codigo}`, fetchImpl });
+        // v4.19 (09/12): entre 08 e 09/12 o aviso ao Márlon falhou 7 ciclos seguidos (número ausente/inválido na lista da Aria) e
+        // o vigia tentava de novo a cada 5 min, sem fim. Quando o destinatário não existe, o aviso vai ao Julien (é o pedido DELE
+        // que está parado) e o evento fica registrado para não repetir; a Ação na Central continua dizendo o motivo.
+        let destino = cfg.marlon;
+        if (!e.ok && /destinatario_desconhecido|numero_invalido/.test(e.desfecho || '') && cfg.julien !== cfg.marlon) {
+          const texto = avisar.textoPendenteJulien(r, min);
+          e = await avisar.avisarEquipe({ ...cfg, para: cfg.julien, sistema: 'Wanted Chauffeur · demande en attente', situacao: texto, evento: `pendente:${r.codigo}`, fetchImpl });
+          destino = `${cfg.julien} (no lugar de ${cfg.marlon}: ${e.ok ? 'número do Márlon ausente ou inválido na Aria' : e.desfecho})`;
+        }
+        if (!e.ok) {
+          const definitivo = /destinatario_desconhecido|numero_invalido/.test(e.desfecho || '');
+          if (definitivo) await store.evento({ codigo: r.codigo, tipo: 'aviso', valor: 'pendente', nota: `${min} min · NÃO saiu: ${e.desfecho} (lista TEAM_ALERT_WHATSAPP da Aria)`, por: 'central' });
+          throw new Error(e.desfecho + (definitivo ? ' · conferir TEAM_ALERT_WHATSAPP na Aria' : ''));
+        }
         await store.evento({ codigo: r.codigo, tipo: 'aviso', valor: 'pendente', nota: `${min} min · ${e.desfecho}`, por: 'central' });
-        out.avisados.push(r.codigo); log(`[vigia-reservas] ${r.codigo}: ${cfg.marlon} avisado (${min} min sem resultado)`);
+        out.avisados.push(r.codigo); log(`[vigia-reservas] ${r.codigo}: ${destino} avisado (${min} min sem resultado)`);
       } catch (err) { const motivo = String(err && err.message || err).slice(0, 160); out.falhas.push({ codigo: r.codigo, motivo }); log(`[vigia-reservas] ${r.codigo}: aviso NÃO saiu (${motivo})`); }
     }
   }

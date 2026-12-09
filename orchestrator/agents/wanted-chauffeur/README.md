@@ -35,6 +35,17 @@ Pedido de hotel (origem H) ainda não recebe cópia: o formulário não pede o c
 **Letras de origem:** T TikTok · I Instagram · Y YouTube · W Twitch · H hotel · S site · R direto (sem link).
 Link na bio de cada rede: `https://ride.theworldkeys.com/?o=T` (I, Y, W); cartão e QR dos hotéis: `?o=H`; botões do site: `?o=S`.
 
+## 1c. 4.19 (09/12): a assistente do Julien (Aria v29) fala com a Central
+
+A Aria, no modo Wanted (`Agente de Suporte e Concierge/src/wanted/`), chama com a chave da Central:
+**POST `/api/chauffeur/reserva/equipe`** (registro ditado pelo Julien: código `WTD-R/H-XXXX` gerado aqui, já `confirmado` por `julien`,
+agenda conferida, preço dito ≠ tabela vira evento `preco_ajustado`), **PATCH `/api/chauffeur/reserva/<codigo>`** (campos de
+`validarAtualizacao`; data/hora passam pela agenda com `ignorar: codigo`; evento `alterado`; status final não se altera),
+**GET `/api/chauffeur/resumo?de&ate`** (corridas e euros por status, produto e porta, pela DATA da corrida), **GET `/api/chauffeur/buscar?nome`**
+(reservas vivas, sem acento) e **GET `/api/chauffeur/dia?dia`**. Em `reservas.js`: `atualizar`, `buscarPorNome`, `entreDatas`, `gerarCodigo`.
+O vigia (`vigia-reservas.js`) passou a avisar o Julien quando o Márlon não está na lista da Aria, e a registrar a falha definitiva em vez de
+repetir a cada 5 min. Runbook: `docs/runbooks/aria-assistente-julien.md`. Testes: `regencia/test/chauffeur-assistente.test.js`, `test/vigia-fallback.test.js`.
+
 ## 2. Planilha de clientes (card T-20261116-0013) — agora exportação, não fonte
 
 `planilha/clientes.csv`, `planilha/nao-contatar.csv`, `planilha/videos.csv`: modelos para o Google Sheets (Arquivo → Importar). Desde 19/11 a reserva mora na Central (seção 1); a aba `clientes` só serve se `CHAUFFEUR_AGENDA_FONTE=planilha`. A aba `videos` continua sendo a fonte dos 3 números de segunda (views, comentários, pedidos por código).

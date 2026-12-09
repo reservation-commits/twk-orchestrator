@@ -63,4 +63,10 @@ function textoPendente(r, minutos) {
   return umaLinha(base).slice(0, MAX);
 }
 
-module.exports = { config, avisarEquipe, textoNovaReserva, textoPendente, textoLembreteJulien, MAX };
+/** Em francês, ao Julien (v4.19): o pedido dele está parado — quando o Márlon não está na lista da Aria. */
+function textoPendenteJulien(r, minutos) {
+  const produto = PRODUTO_NOME[r.produto] || r.produto;
+  return umaLinha(`Demande ${r.codigo} (${produto}, ${r.data ? diaLongoFr(r.data) : 'date à préciser'} ${r.hora || ''}, ${corta(r.nome || '(nom manquant)', 30)}) sans réponse depuis ${minutos} min. Confirme ou refuse par le lien du premier message, ou dis-le à Aria.`).slice(0, MAX);
+}
+
+module.exports = { config, avisarEquipe, textoNovaReserva, textoPendente, textoPendenteJulien, textoLembreteJulien, MAX };

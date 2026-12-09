@@ -31,7 +31,7 @@ const confirmar = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'confirmar.j
 const agendaMod = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'agenda.js')); // 22/11: datas e horários livres (corridas confirmadas + bloqueios)
 const cliente = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'cliente.js')); // Fase 2: confirmação e lembretes ao cliente pela Meta
 
-const { ORIGENS, PRODUTOS, PRODUTO_NOME, STATUS, RE_CODIGO } = reservasMod;
+const { ORIGENS, PRODUTOS, PRODUTO_NOME, STATUS, STATUS_FINAL, RE_CODIGO } = reservasMod;
 const RESULTADOS = STATUS.filter((s) => s !== 'pedido');
 const PAGINA = 'https://ride.theworldkeys.com/'; // 23/11: subdomínio hospedado pelo dev junto da plataforma
 
@@ -232,10 +232,123 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
     return true;
   }
 
+  // ---------------------------------------------------------------- v4.19 (09/12/2026): a assistente do Julien (Aria v29)
+  // A Aria, no modo Wanted, chama estas rotas com a chave da Central. O Julien dita; a Aria lê de volta; só então grava aqui.
+
+  /** Registro pela equipe: reserva já confirmada (ou orçada), origem R/H, autor Julien, sem teto por endereço. */
+  async function registrarPelaEquipe(corpo) {
+    if (!corpo || typeof corpo !== 'object') return { status: 400, erro: 'corpo inválido' };
+    const origem = /^[HR]$/.test(String(corpo.origem || '').toUpperCase()) ? String(corpo.origem).toUpperCase() : 'R';
+    const statusInicial = corpo.status === 'orcado' ? 'orcado' : 'confirmado';
+    const por = String(corpo.por || 'julien').slice(0, 40);
+    const s = await armazem();
+    let codigo = reservasMod.gerarCodigo(origem);
+    for (let i = 0; i < 5 && (await s.obter(codigo)); i++) codigo = reservasMod.gerarCodigo(origem); // colisão é raríssima (32^4)
+    const v = reservasMod.validar({ ...corpo, codigo, origem }, { exigirPessoa: true });
+    if (v.erro) return { status: 400, erro: v.erro };
+    if (!v.reserva.data || !v.reserva.hora) return { status: 400, erro: 'data e hora são obrigatórias no registro pela equipe' };
+    const barrado = await agendaMod.conferir({ store: s, dir, reserva: v.reserva, agora: agora(), env });
+    if (barrado) return { status: 409, erro: barrado.mensagem, motivo: barrado.motivo };
+    // preço dito pelo Julien diferente da tabela: fica o dele, com a tabela ao lado no evento (decisão dele, registrada; a Aria nunca propõe)
+    const tabela = v.reserva.valor_cent; let ajuste = null;
+    if (corpo.valor_cent != null && corpo.valor_cent !== '') {
+      const n = Number(corpo.valor_cent);
+      if (!(Number.isInteger(n) && n >= 0 && n <= 5_000_000)) return { status: 400, erro: 'valor_cent inteiro em centavos' };
+      if (n !== tabela) { v.reserva.valor_cent = n; ajuste = { tabela_cent: tabela, dito_cent: n }; }
+    }
+    const r = await s.criar(v.reserva);
+    if (r.status !== 201) return { status: 500, erro: 'não foi possível gravar' };
+    cacheAgenda.clear();
+    await s.evento({ codigo, tipo: 'aviso', valor: 'registro_equipe', nota: `enregistrée par ${por} (assistante)`, por });
+    if (ajuste) await s.evento({ codigo, tipo: 'aviso', valor: 'preco_ajustado', nota: `tabela ${ajuste.tabela_cent} → dito ${ajuste.dito_cent} (centavos)`, por });
+    const x = await mudarStatus({ codigo, status: statusInicial, por, nota: statusInicial === 'confirmado' ? `confirmée par ${por} (assistante)` : `devis par ${por} (assistante)` });
+    if (x.status !== 200) return { status: 500, erro: x.erro || 'status não gravado', codigo };
+    const reserva = await s.obter(codigo);
+    log(`[chauffeur] ${codigo}: registrada pela equipe (${por}, ${statusInicial})${x.cliente ? ` · cliente: ${x.cliente.enviado ? 'confirmação enviada' : x.cliente.motivo}` : ''}`);
+    return { status: 201, ok: true, codigo, reserva, preco_ajustado: ajuste, cliente: x.cliente || null };
+  }
+
+  /** Alteração de campos de uma reserva viva; data/hora passam pela agenda (ignorando a própria corrida). */
+  async function alterar(codigo, corpo) {
+    const s = await armazem();
+    const atual = await s.obter(codigo);
+    if (!atual) return { status: 404, erro: `${codigo} não está nas reservas` };
+    if (STATUS_FINAL.includes(atual.status)) return { status: 409, erro: `reserva ${atual.status}: não se altera; registre uma nova` };
+    const v = reservasMod.validarAtualizacao(corpo);
+    if (v.erro) return { status: 400, erro: v.erro };
+    const campos = v.campos;
+    if (campos.produto) delete campos.produto;
+    if (campos.horas != null && atual.produto !== 'mad') delete campos.horas;
+    if (campos.horas != null && campos.valor_cent == null) campos.valor_cent = reservasMod.valorCent('mad', campos.horas);
+    const nova = { ...atual, ...campos };
+    if (campos.data || campos.hora) {
+      const barrado = await agendaMod.conferir({ store: s, dir, reserva: nova, agora: agora(), env, ignorar: codigo });
+      if (barrado) return { status: 409, erro: barrado.mensagem, motivo: barrado.motivo };
+    }
+    const r = await s.atualizar(codigo, campos);
+    if (r.status !== 200) return r;
+    cacheAgenda.clear();
+    const por = String((corpo && corpo.por) || 'julien').slice(0, 40);
+    const mudou = Object.keys(campos).filter((k) => k !== 'whatsapp').map((k) => `${k}: ${atual[k] == null ? '—' : atual[k]} → ${campos[k] == null ? '—' : campos[k]}`).join(' · ');
+    await s.evento({ codigo, tipo: 'aviso', valor: 'alterado', nota: (campos.whatsapp !== undefined ? (mudou ? mudou + ' · ' : '') + 'whatsapp alterado' : mudou).slice(0, 200), por });
+    return { status: 200, ok: true, codigo, reserva: await s.obter(codigo), antes: { data: atual.data, hora: atual.hora, pessoas: atual.pessoas, partida: atual.partida, destino: atual.destino, valor_cent: atual.valor_cent }, campos };
+  }
+
+  /** Resumo por período (datas da corrida): corridas e euros por status, produto e porta. Sem telefone. */
+  async function resumo({ de, ate }) {
+    const s = await armazem();
+    const hoje = agendaMod.paris(agora()).data;
+    const d0 = /^\d{4}-\d{2}-\d{2}$/.test(de || '') ? de : hoje.slice(0, 8) + '01';
+    const d1 = /^\d{4}-\d{2}-\d{2}$/.test(ate || '') ? ate : agendaMod.somarDias(d0, 31);
+    if (d1 < d0) return { status: 400, erro: 'ate antes de de' };
+    const lista = await s.entreDatas(d0, d1);
+    const soma = (cond) => lista.filter(cond).reduce((a, r) => a + (r.valor_cent || 0), 0);
+    const contar = (chave, nomes) => { const c = {}; for (const r of lista) { const k = (nomes && nomes[r[chave]]) || r[chave] || '—'; c[k] = c[k] || { corridas: 0, valor_cent: 0 }; c[k].corridas++; c[k].valor_cent += (r.valor_cent || 0); } return c; };
+    const pagas = lista.filter((r) => r.status === 'feito');
+    return {
+      status: 200, de: d0, ate: d1, hoje, moeda: 'EUR',
+      total: lista.length,
+      por_status: Object.fromEntries(STATUS.map((st) => [st, lista.filter((r) => r.status === st).length])),
+      feitas_cent: soma((r) => r.status === 'feito'), confirmadas_cent: soma((r) => r.status === 'confirmado'),
+      feitas_e_confirmadas_cent: soma((r) => r.status === 'feito' || r.status === 'confirmado'),
+      por_produto: contar('produto', PRODUTO_NOME), por_origem: contar('origem', ORIGENS),
+      pagas_por_origem: pagas.reduce((c, r) => { const k = ORIGENS[r.origem] || r.origem; c[k] = (c[k] || 0) + 1; return c; }, {}),
+      corridas: lista.map((r) => ({ codigo: r.codigo, data: r.data, hora: r.hora, produto: r.produto_nome, nome: r.nome, pessoas: r.pessoas, partida: r.partida, destino: r.destino, valor_cent: r.valor_cent, status: r.status, origem: r.origem_nome })),
+    };
+  }
+
   /** Rotas COM chave da Central (o servidor já conferiu). Devolve true se tratou. */
   function tratar(req, res, u, json) {
     if (!u.pathname.startsWith('/api/chauffeur')) return false;
     (async () => {
+      // v4.19: a assistente do Julien
+      if (u.pathname === '/api/chauffeur/reserva/equipe' && req.method === 'POST') {
+        const corpo = await lerCorpo(req, 6_000);
+        if (!corpo) return json(res, 400, { error: 'JSON inválido' });
+        const r = await registrarPelaEquipe(corpo);
+        return json(res, r.status, r.erro ? { error: r.erro, motivo: r.motivo, codigo: r.codigo } : r);
+      }
+      const ma = /^\/api\/chauffeur\/reserva\/([A-Z0-9-]{10,12})$/i.exec(u.pathname);
+      if (ma && req.method === 'PATCH') {
+        const codigo = ma[1].toUpperCase();
+        if (!RE_CODIGO.test(codigo)) return json(res, 400, { error: 'codigo no formato WTD-<letra>-XXXX' });
+        const corpo = await lerCorpo(req, 6_000);
+        if (!corpo) return json(res, 400, { error: 'JSON inválido' });
+        const r = await alterar(codigo, corpo);
+        return json(res, r.status, r.erro ? { error: r.erro, motivo: r.motivo } : r);
+      }
+      if (u.pathname === '/api/chauffeur/resumo' && req.method === 'GET') { const r = await resumo({ de: u.searchParams.get('de'), ate: u.searchParams.get('ate') }); return json(res, r.status, r.erro ? { error: r.erro } : r); }
+      if (u.pathname === '/api/chauffeur/buscar' && req.method === 'GET') {
+        const nome = String(u.searchParams.get('nome') || '').trim();
+        if (nome.length < 2) return json(res, 400, { error: 'nome com pelo menos 2 letras' });
+        const lista = await (await armazem()).buscarPorNome(nome, { dias: Number(u.searchParams.get('dias')) || 120 });
+        return json(res, 200, { nome, total: lista.length, reservas: lista.slice(0, 20) });
+      }
+      if (u.pathname === '/api/chauffeur/dia' && req.method === 'GET') {
+        const dia = u.searchParams.get('dia') || agendaMod.paris(agora()).data;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return json(res, 400, { error: 'dia AAAA-MM-DD' });
+        return json(res, 200, { dia, reservas: await (await armazem()).doDia(dia) });
+      }
       if (u.pathname === '/api/chauffeur/leads' && req.method === 'GET') return json(res, 200, await painel({ dias: u.searchParams.get('dias') || 30 }));
       if (u.pathname === '/api/chauffeur/links' && req.method === 'GET') return json(res, 200, links());
       // Agenda com detalhe (códigos e motivos) e bloqueios do Julien — só com a chave da Central.
@@ -278,7 +391,7 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
     };
   }
 
-  return { tratarPublico, tratar, painel, links, saude, armazem, avisarNova, mudarStatus, ORIGENS, PRODUTOS, RESULTADOS };
+  return { tratarPublico, tratar, painel, links, saude, armazem, avisarNova, mudarStatus, registrarPelaEquipe, alterar, resumo, ORIGENS, PRODUTOS, RESULTADOS };
 }
 
 module.exports = { criar, ORIGENS, PRODUTOS, RE_CODIGO };

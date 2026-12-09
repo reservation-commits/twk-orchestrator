@@ -116,7 +116,7 @@ function removerBloqueio(dir, id) {
  * minutos }. `fechado` = o dia inteiro indisponível (bloqueio, fora do horizonte, ou já passou).
  * `interno: true` inclui o código das corridas e o motivo dos bloqueios (só para o painel, com chave).
  */
-async function ocupacao({ store, dir, de, dias = 14, agora = Date.now(), env = process.env, interno = false }) {
+async function ocupacao({ store, dir, de, dias = 14, agora = Date.now(), env = process.env, interno = false, ignorar = null }) {
   const cfg = config(env);
   const hoje = paris(agora).data;
   const inicio = RE_DATA.test(de || '') ? de : hoje;
@@ -127,6 +127,7 @@ async function ocupacao({ store, dir, de, dias = 14, agora = Date.now(), env = p
   // corridas confirmadas (a partir do dia anterior, porque uma corrida da véspera pode passar da meia-noite)
   const confirmadas = await store.porStatus('confirmado', { desde: somarDias(inicio, -1) });
   for (const r of confirmadas) {
+    if (ignorar && r.codigo === ignorar) continue; // v4.19: ao mudar a hora de uma corrida, ela não choca consigo mesma
     const t0 = instanteParis(r.data, r.hora); if (!t0) continue;
     const dur = duracao(r.produto, r.horas, cfg);
     const ini = t0 - cfg.folga * 60_000, fim = t0 + (dur + cfg.folga) * 60_000;
@@ -173,13 +174,13 @@ function livre(agenda, data, min, dur) {
  * Conferência do servidor antes de gravar uma reserva vinda da página. Devolve null se pode, ou { motivo, mensagem }.
  * Sem data ou hora: não confere (a rota antiga do protótipo manda sem). Erro ao calcular: deixa passar e quem chama registra.
  */
-async function conferir({ store, dir, reserva, agora = Date.now(), env = process.env }) {
+async function conferir({ store, dir, reserva, agora = Date.now(), env = process.env, ignorar = null }) {
   if (!reserva.data || !reserva.hora) return null;
   const cfg = config(env);
   const hoje = paris(agora).data;
   if (reserva.data < hoje) return { motivo: 'passado', mensagem: 'data no passado' };
   if (reserva.data > somarDias(hoje, cfg.horizonte)) return { motivo: 'horizonte', mensagem: `só até ${cfg.horizonte} dias à frente` };
-  const agenda = await ocupacao({ store, dir, de: reserva.data, dias: 2, agora, env });
+  const agenda = await ocupacao({ store, dir, de: reserva.data, dias: 2, agora, env, ignorar });
   const min = horaParaMin(reserva.hora);
   if (agenda.dias[0].fechado) return { motivo: 'dia_fechado', mensagem: 'dia indisponível' };
   const t0 = instanteParis(reserva.data, reserva.hora);
