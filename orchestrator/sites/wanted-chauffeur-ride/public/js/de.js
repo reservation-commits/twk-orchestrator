@@ -177,6 +177,8 @@ export const DE = {
   'Mentions légales': 'Impressum',
   'Conditions de réservation': 'Buchungsbedingungen',
   'Wanted Chauffeur est un service de The World Keys · Toulouse · Chauffeur professionnel, véhicule assuré pour le transport de personnes. Ici, tout le monde rentre chez soi.': 'Wanted Chauffeur ist ein Service von The World Keys · Toulouse · Professioneller Chauffeur, für Personenbeförderung versichertes Fahrzeug. Hier kommt jeder sicher nach Hause.',
+  'Illustration façon bande dessinée : deux passagers jouent à la PS5 sur la banquette arrière, manettes en main, ciel étoilé au plafond': 'Comic-Illustration: zwei Fahrgäste spielen PS5 auf der Rückbank, Controller in der Hand, Sternenhimmel an der Decke',
+  'Game Night · PS5 sur la banquette': 'Game Night · PS5 auf der Rückbank',
 };
 
 export const DE_JS = {

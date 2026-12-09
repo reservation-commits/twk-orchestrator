@@ -35,6 +35,11 @@ section{padding-block:60px;border-bottom:4px solid var(--ink)}
 /* missions */
 .missions{display:grid;gap:22px}
 @media(min-width:700px){.missions{grid-template-columns:repeat(2,1fr)}}
+.missions-head{display:grid;gap:22px;align-items:center;margin-bottom:28px}
+.missions-head .sec-head{margin-bottom:0}
+@media(min-width:860px){.missions-head{grid-template-columns:1.15fr .85fr}}
+.missions-art{aspect-ratio:5/4;width:100%;max-width:460px;justify-self:center;transform:rotate(-1.2deg)}
+.missions-art .art{object-fit:cover;object-position:50% 50%} /* img/jeu.webp: dois passageiros jogando na banquette, arte enviada pelo fundador em 9/12 */
 @media(min-width:1000px){.missions{grid-template-columns:repeat(3,1fr)}}
 .mission{display:grid;grid-template-rows:auto auto auto 1fr auto;gap:8px;padding:22px;min-width:0}
 .mission.feat{background:linear-gradient(160deg,rgba(255,46,151,.28),rgba(255,122,47,.12) 60%,var(--panel))}

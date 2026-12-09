@@ -141,3 +141,5 @@ Local: `.claude/launch.json` → `central-dev` (`http://localhost:8788/ride?o=T`
 pasta temporária). Os avisos só saem se `ARIA_TEAM_ALERT_SECRET` estiver no ambiente; sem ele, a reserva grava e a
 ficha registra `nova_reserva_falhou`. Testes: `node --test "test/*.test.js"` em `orchestrator/agents/wanted-chauffeur`
 e `node --test "regencia/test/chauffeur.test.js"` em `orchestrator/command-center`.
+
+**Feito em 9/12/2026: arte da Game Night nas missões.** O fundador criou a ilustração (dois passageiros jogando PS5 no banco de trás, mesmo traço da BD) e ela entrou ao lado do título da seção de missões (`img/jeu.webp`, 940×752, 101 KB, `.missions-head` em duas colunas a partir de 860 px, empilhada no celular). Alt e legenda nos seis idiomas. A frase do táxi nas cinco traduções passou a listar o que só o Wanted tem (PS5, controles, portas Falcon Wing, teto estrelado); o francês não mudou. Nome das portas conferido: a Tesla chama de « Falcon Wing doors ».
