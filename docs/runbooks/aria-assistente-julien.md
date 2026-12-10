@@ -33,8 +33,10 @@ agente `test/vigia-fallback.test.js` (2). Porta de Qualidade antes de qualquer z
 ```
 CENTER_URL=https://theworldkeys-maestro.xis4ee.easypanel.host
 CENTER_TOKEN=<o CENTER_TOKEN que está no serviço da Central>
-WANTED_EQUIPE=julien
+WANTED_EQUIPE=julien,marlon
 ```
+
+> v30 (10/12/2026): `julien,marlon` já é o padrão no código; a variável só precisa existir se for para restringir. O Márlon entra pelo próprio número em `TEAM_ALERT_WHATSAPP` e a Aria responde **no idioma da mensagem recebida** (francês ao Julien, português ou inglês ao Márlon), inclusive a leitura da ficha e a frase de resposta retida. O OUI vale também em português (« sim », « pode gravar », « isso ») e inglês (« yes »).
 
 Conferir que já existem (sem elas o modo não abre ou o áudio não é transcrito):
 
@@ -43,7 +45,7 @@ Conferir que já existem (sem elas o modo não abre ou o áudio não é transcri
 - `OPENAI_API_KEY` — a transcrição do áudio (Whisper). Sem ela a Aria pede ao Julien para escrever.
 - `GOOGLE_MAPS_API_KEY` — para `wc_trajet`; sem ela o trajeto devolve só o link.
 
-Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-09-v29-assistente-do-julien`).
+Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-10-v30-assistente-da-equipe`).
 
 ### 2. Serviço da Central (`theworldkeys-maestro`)
 
