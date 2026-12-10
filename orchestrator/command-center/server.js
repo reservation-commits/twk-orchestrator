@@ -738,9 +738,18 @@ const server = http.createServer(async (req, res) => {
   if (u.pathname === '/estudio' || u.pathname === '/estudio/') { req.url = '/estudio/index.html'; }
   // Cliques dos e-mails enviados: o painel por destinatário e campanha (1/12).
   if (u.pathname === '/emails' || u.pathname === '/emails/') { req.url = '/emails/index.html'; }
-  // Wanted Chauffeur: a página pública de reserva (theworldkeys.com/ride faz rewrite para cá, ou ride.theworldkeys.com aponta direto).
-  if (u.pathname === '/ride') { res.writeHead(301, { location: '/ride/' + u.search }); return res.end(); } // os caminhos do site são relativos
-  if (u.pathname.startsWith('/ride/')) return serveSiteRide(u, res);
+  // Wanted Chauffeur: desde 10/12/2026 o site público vive em ride.theworldkeys.com (Cloudflare Pages, a partir do repositório).
+  // A Central só redireciona para lá, caminho por caminho, para links antigos (/ride/, /ride/img/partage.jpg) continuarem valendo.
+  // Para voltar a servir daqui (RIDE_LOCAL=on), serveSiteRide continua no código.
+  if (u.pathname === '/ride' || u.pathname.startsWith('/ride/')) {
+    if (process.env.RIDE_LOCAL !== 'on') {
+      const resto = u.pathname === '/ride' ? '/' : u.pathname.slice('/ride'.length);
+      res.writeHead(301, { location: 'https://ride.theworldkeys.com' + resto + u.search, 'cache-control': 'public, max-age=3600' });
+      return res.end();
+    }
+    if (u.pathname === '/ride') { res.writeHead(301, { location: '/ride/' + u.search }); return res.end(); } // os caminhos do site são relativos
+    return serveSiteRide(u, res);
+  }
   serveStatic(req, res);
 });
 
