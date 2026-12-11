@@ -23,13 +23,12 @@ const sentinels = require('./sentinels.js');
 const analyst = require('./analyst.js');
 const plataforma = require('./plataforma.js'); // Panorama: leitura unificada da frota (somente leitura)
 const whatsapp = require('./whatsapp.js'); // Sala do WhatsApp: o canal ao vivo (somente leitura, cache 30 s)
-const chauffeurMod = require('./chauffeur.js');
+const wantedPonte = require('./wanted-ponte.js'); // 11/12: o Wanted Chauffeur tem app próprio (orchestrator/wanted-central); aqui fica só a ponte (repasse, redirecionamento, exportação)
 const emailsMod = require('./emails.js'); // 1/12: rastreio de CLIQUES dos e-mails enviados (/r/<id>/<chave>, /api/emails, página /emails)
-const estudioMod = require('./estudio.js'); // Estúdio Viral: o pacote de conteúdo do dia do @wantedchauffeur (página do Julien /studio/<dia>?t=, API /api/estudio) // Wanted Chauffeur: a página /ride, as reservas (agents/wanted-chauffeur/reservas.js) e o painel /chauffeur
 
 // Carimbo de build: aparece em /health e no rodapé do painel.
 // Serve para responder, em 1 segundo, "a versão que subi é a que está no ar?".
-const BUILD = '4.19.0-assistente-do-julien-20261209';
+const BUILD = '4.20.0-wanted-separado-20261211';
 
 const PORT = Number(process.env.PORT || 8787);
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
@@ -57,8 +56,7 @@ const AGENTS = [
   { id: 'guardiao', nome: 'GUARDIÃO', env: 'GUARDIAO', url: '', local: true },
 ];
 const guardiao = require('./guardiao.js');
-const chauffeur = chauffeurMod.criar({ stateDir: STATE_DIR, sentinels });
-const estudio = estudioMod.criar({ stateDir: STATE_DIR });
+const ponte = wantedPonte.criar({ stateDir: STATE_DIR, build: BUILD });
 const emails = emailsMod.criar({ stateDir: STATE_DIR });
 
 // ---------- util ----------
@@ -216,7 +214,6 @@ if ((process.env.REGENCIA_ENABLED || 'off') === 'on') {
 // ---------- Rotinas hospedadas (A1, 2026-10-22): Guardião, Ciclo do Cliente, Sentinela e Zelador dentro da Central ----------
 // ROTINAS_ENABLED=on liga. Com elas ligadas, a Regência em processo lê o estado dos agentes no volume (TWK_STATE_ROOT).
 const rotinas = require('./rotinas.js');
-const instagram = require('./instagram.js').criar({ stateDir: STATE_DIR, agentsDir: rotinas.AGENTS_DIR, lerAgora: rotinas.lerInstagramAgora });
 if (rotinas.enabled()) { process.env.TWK_STATE_ROOT = process.env.TWK_STATE_ROOT || STATE_DIR; process.env.TWK_AGENTS_DIR = process.env.TWK_AGENTS_DIR || rotinas.AGENTS_DIR; }
 rotinas.start();
 const ANALYST_INTERVAL_MS = Math.max(1, Number(process.env.ANALYST_INTERVAL_H || 24)) * 3_600_000;
@@ -297,24 +294,6 @@ function handleIngest(req, res) {
 
 // ---------- static ----------
 const MIME = { '.html': 'text/html; charset=utf-8', '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.ico': 'image/x-icon', '.json': 'application/json', '.xml': 'application/xml; charset=utf-8', '.txt': 'text/plain; charset=utf-8' };
-// Wanted Chauffeur · o site /ride mora em orchestrator/sites/wanted-chauffeur-ride/public (22/11): a mesma pasta que o dev
-// hospeda. Na imagem ela vai para /app/sites/… (Dockerfile); localmente fica um nível acima desta pasta.
-const RIDE_DIR = (() => {
-  const c = [process.env.WC_SITE_DIR, path.join(__dirname, 'sites', 'wanted-chauffeur-ride', 'public'), path.join(__dirname, '..', 'sites', 'wanted-chauffeur-ride', 'public')].filter(Boolean);
-  return path.resolve(c.find((d) => fs.existsSync(path.join(d, 'index.html'))) || c[c.length - 1]);
-})();
-function serveSiteRide(u, res) {
-  // /ride e /ride/ → index.html; /ride/css/x.css → RIDE_DIR/css/x.css. Nada fora da pasta (../ barrado).
-  const rel = decodeURIComponent(u.pathname.replace(/^\/ride\/?/, '')) || 'index.html';
-  const file = path.resolve(RIDE_DIR, rel);
-  if (!file.startsWith(RIDE_DIR + path.sep) && file !== RIDE_DIR) { res.writeHead(403); return res.end(); }
-  fs.readFile(file, (err, data) => {
-    if (err) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('not found'); }
-    const ext = path.extname(file);
-    res.writeHead(200, { 'content-type': MIME[ext] || 'application/octet-stream', 'cache-control': ext === '.html' ? 'no-cache' : 'public, max-age=300' });
-    res.end(data);
-  });
-}
 function serveStatic(req, res) {
   let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (p === '/') p = '/index.html';
@@ -362,7 +341,7 @@ const server = http.createServer(async (req, res) => {
         return { seed: SEED_DIR ? 'on' : 'off (dev)', conversas_salvas: conversas, aviso: semVolumeProvavel ? undefined : 'monte um VOLUME persistente em /app/state no EasyPanel, senão as conversas somem no redeploy' };
       })(),
       rotinas: rotinas.saude(),
-      wanted_chauffeur: chauffeur.saude(),
+      wanted_ponte: ponte.saude(),
       emails: emails.saude(),
       auth: CENTER_TOKEN ? 'token' : (IS_PROD ? 'FAIL-CLOSED (sem token em producao)' : 'dev-aberto'),
       agents_configurados: AGENTS.filter((a) => a.url || (a.local && (healthCache.get(a.id) || {}).configured)).length,
@@ -383,12 +362,10 @@ const server = http.createServer(async (req, res) => {
     });
   }
   if (u.pathname === '/api/ingest' && req.method === 'POST') return handleIngest(req, res);
-  // Reserva vinda da página /ride (navegador do cliente): sem chave, com origem permitida, formato estrito e teto por endereço.
-  if (chauffeur.tratarPublico(req, res, u, json)) return;
+  // Wanted Chauffeur (sem chave): reserva e agenda vindas da página /ride e links assinados antigos → repasse/redirecionamento à Central Wanted.
+  if (ponte.tratarPublico(req, res, u)) return;
   // Clique num link de e-mail marcado (/r/<id>/<chave>): grava e redireciona, sem chave.
   if (emails.tratarPublico(req, res)) return;
-  // Página do Julien com o pacote do dia: link assinado (HMAC do dia), sem chave.
-  if (estudio.tratarPublico(req, res, u, json)) return;
   if (u.pathname === '/api/inbox/consume' && req.method === 'POST') {
     // O Orquestrador local coleta os pedidos pendentes (Bearer INGEST_TOKEN) e eles saem da fila.
     if (!INGEST_TOKEN) return json(res, 503, { error: 'INGEST_TOKEN ausente' });
@@ -503,10 +480,8 @@ const server = http.createServer(async (req, res) => {
       catch { return json(res, 404, { error: 'despacho nao encontrado' }); }
     }
     // Rotinas hospedadas (A1): estado da última rodada e disparo manual (mesma chave da API).
-    // Instagram do @wantedchauffeur (Olheiro): leitura e anotações, para o conector do COMPASSO.
-    if (instagram.tratar(req, res, u, json)) return;
-    if (chauffeur.tratar(req, res, u, json)) return;
-    if (estudio.tratar(req, res, u, json)) return;
+    // Wanted Chauffeur (Aria modo Wanted, conector do COMPASSO): repasse à Central Wanted até trocarem CENTER_URL; exportação do estado antigo.
+    if (ponte.tratar(req, res, u, json)) return;
     if (emails.tratar(req, res, u, json)) return;
     if (u.pathname === '/api/rotinas' && req.method === 'GET') return json(res, 200, { saude: rotinas.saude(), ultima: rotinas.estado() });
     // 23/11: o log de uma rotina sem entrar no container. ?job=retencao&dia=20261123&linhas=120 (dia padrão: hoje).
@@ -733,22 +708,16 @@ const server = http.createServer(async (req, res) => {
   // Panorama: /plataforma abre a página da plataforma (não o cockpit, que é o fallback de SPA).
   if (u.pathname === '/plataforma' || u.pathname === '/plataforma/') { req.url = '/plataforma/index.html'; }
   if (u.pathname === '/whatsapp' || u.pathname === '/whatsapp/') { req.url = '/whatsapp/index.html'; }
-  if (u.pathname === '/chauffeur' || u.pathname === '/chauffeur/') { req.url = '/chauffeur/index.html'; }
-  // Studio do Wanted Chauffeur: o painel do pacote de conteúdo do dia (a página do Julien é /studio/<dia>?t=, tratada acima).
-  if (u.pathname === '/estudio' || u.pathname === '/estudio/') { req.url = '/estudio/index.html'; }
+  // /chauffeur e /estudio moram na Central Wanted desde 11/12: redireciona quem tem o link antigo.
+  if (/^\/(chauffeur|estudio)\/?$/.test(u.pathname)) { const w = String(process.env.WANTED_URL || '').replace(/\/+$/, ''); res.writeHead(w ? 307 : 404, w ? { location: w + u.pathname.replace(/\/$/, '') } : { 'content-type': 'text/plain; charset=utf-8' }); return res.end(w ? '' : 'Esta página mudou para a Central Wanted Chauffeur.'); }
   // Cliques dos e-mails enviados: o painel por destinatário e campanha (1/12).
   if (u.pathname === '/emails' || u.pathname === '/emails/') { req.url = '/emails/index.html'; }
   // Wanted Chauffeur: desde 10/12/2026 o site público vive em ride.theworldkeys.com (Cloudflare Pages, a partir do repositório).
   // A Central só redireciona para lá, caminho por caminho, para links antigos (/ride/, /ride/img/partage.jpg) continuarem valendo.
-  // Para voltar a servir daqui (RIDE_LOCAL=on), serveSiteRide continua no código.
   if (u.pathname === '/ride' || u.pathname.startsWith('/ride/')) {
-    if (process.env.RIDE_LOCAL !== 'on') {
-      const resto = u.pathname === '/ride' ? '/' : u.pathname.slice('/ride'.length);
-      res.writeHead(301, { location: 'https://ride.theworldkeys.com' + resto + u.search, 'cache-control': 'public, max-age=3600' });
-      return res.end();
-    }
-    if (u.pathname === '/ride') { res.writeHead(301, { location: '/ride/' + u.search }); return res.end(); } // os caminhos do site são relativos
-    return serveSiteRide(u, res);
+    const resto = u.pathname === '/ride' ? '/' : u.pathname.slice('/ride'.length);
+    res.writeHead(301, { location: 'https://ride.theworldkeys.com' + resto + u.search, 'cache-control': 'public, max-age=3600' });
+    return res.end();
   }
   serveStatic(req, res);
 });

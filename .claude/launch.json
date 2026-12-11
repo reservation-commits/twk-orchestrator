@@ -46,6 +46,14 @@
         "orchestrator/sites/wanted-chauffeur-ride/servidor-dev.cjs"
       ],
       "port": 8792
+    },
+    {
+      "name": "wanted-dev",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "orchestrator/wanted-central/dev-local.cjs"
+      ],
+      "port": 8791
     }
   ]
 }

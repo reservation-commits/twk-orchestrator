@@ -8,9 +8,9 @@ const path = require('node:path');
 const http = require('node:http');
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-criar-'));
-const AG = path.join(__dirname, '..', '..', '..', 'agents', 'estudio-viral');
+const AG = path.join(__dirname, '..', '..', 'agents', 'estudio-viral');
 const runMod = require(path.join(AG, 'run.js'));
-const { criar } = require('../../estudio.js');
+const { criar } = require('../estudio.js');
 const env = { CHAUFFEUR_CONFIRMA_URL: 'https://central.test', CHAUFFEUR_CONFIRMA_SECRET: 'segredo-do-link' };
 const PECA = { titre: 'Annonce', image: { fond: 'nuit', titre: 'TOULOUSE · mardi 9:00 PM', sous_titre: '3 h à bord', bas: '58 € chacun' }, legende: 'Mardi, Game Night à Toulouse. 350 € la voiture, 58 € chacun à six.\nLien en bio.', hashtags: ['#Toulouse', '#WantedChauffeur'], pourquoi: 'x', traduction_pt: 'y' };
 const st = criar({ stateDir: raiz, env, llm: { disponivel: true, modelo: 'sim', effort: 'high', chamar: async () => ({ texto: JSON.stringify(PECA), modelo: 'sim', usage: {} }) } });

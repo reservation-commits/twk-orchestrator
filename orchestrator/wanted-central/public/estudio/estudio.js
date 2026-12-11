@@ -6,7 +6,7 @@
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const S = { token: '', rota: 'hoje', saude: null, dias: [], dia: null, dados: null, sel: null, aba: 'roteiro', rascunho: null, medida: null, sujo: false, formulas: null, controles: null, player: null, minis: [], labTexto: '', iaGanchos: null, quadro: null, timerProg: 0, timerMedir: 0 };
-  try { S.token = localStorage.getItem('mc_key') || ''; S.labTexto = localStorage.getItem('wc_lab') || ''; } catch { /* armazenamento bloqueado */ }
+  try { S.labTexto = localStorage.getItem('wc_lab') || ''; } catch { /* armazenamento bloqueado */ }
 
   const STATUS = { a_filmer: 'A filmar', filme: 'Filmado', publie: 'Publicado', ecarte: 'Descartado' };
   const PILAR = { entree: 'A entrada', nuit: 'O carro à noite', 'a-bord': 'A bordo', coulisses: 'Bastidores', toulouse: 'A noite em Toulouse' };
@@ -23,7 +23,7 @@
 
   // ------------------------------------------------------------------ utilidades
   async function api(caminho, { method = 'GET', body } = {}) {
-    const r = await fetch(caminho, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}), ...(S.token ? { 'x-center-key': S.token } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const r = await fetch(caminho, { method, headers: { ...(body ? { 'content-type': 'application/json' } : {}) }, body: body ? JSON.stringify(body) : undefined });
     if (r.status === 401) { portao(true); const e = new Error('chave da Central'); e.status = 401; throw e; }
     const j = await r.json().catch(() => ({}));
     if (!r.ok) { const e = new Error(j.error || `HTTP ${r.status}`); e.status = r.status; e.dados = j; throw e; }
@@ -35,7 +35,7 @@
     try { await navigator.clipboard.writeText(texto); toast(ok); }
     catch { const ta = document.createElement('textarea'); ta.value = texto; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); toast(ok); } catch { toast('Não consegui copiar: selecione o texto à mão', true); } ta.remove(); }
   }
-  function portao(on) { $('#gate').hidden = !on; $('#app').style.visibility = on ? 'hidden' : 'visible'; if (on) $('#gate-key').focus(); }
+  function portao(on) { if (on) location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash); } // sessão por cookie: sem ela, a Central Wanted manda ao login
   function anel(nota, grande = false) {
     const C = 163.36; const off = nota == null ? C : C * (1 - Math.max(0, Math.min(100, nota)) / 100);
     return `<div class="anel${grande ? ' g' : ''}" style="--c:${cor(nota)}" title="nota do gancho, de 0 a 100"><svg viewBox="0 0 60 60" aria-hidden="true"><circle class="tr" cx="30" cy="30" r="26"/><circle class="va" cx="30" cy="30" r="26" stroke-dasharray="${C}" stroke-dashoffset="${off}"/></svg><b>${nota == null ? '—' : nota}</b></div>`;
@@ -313,7 +313,7 @@
       `Tournage : ${tg.camera || 'caméra fixe'} · ${tg.voiture_arret === false ? 'voiture en mouvement, pas de LED' : 'voiture à l\'arrêt'} · musique : ${tg.musique || 'thème original ou bibliothèque'}`].join('\n');
   }
   async function baixarSrt() {
-    try { const r = await fetch(`/api/estudio/srt?dia=${S.dia}&reel=${encodeURIComponent(S.sel)}`, { headers: S.token ? { 'x-center-key': S.token } : {} }); if (!r.ok) throw new Error('não achei o Reel salvo');
+    try { const r = await fetch(`/api/estudio/srt?dia=${S.dia}&reel=${encodeURIComponent(S.sel)}`, {}); if (!r.ok) throw new Error('não achei o Reel salvo');
       const url = URL.createObjectURL(new Blob([await r.text()], { type: 'application/x-subrip' })); const a = document.createElement('a'); a.href = url; a.download = `wanted-chauffeur-${S.dia}-${S.sel}.srt`; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000);
       toast(S.sujo ? 'Baixei as legendas da versão salva (há alterações não salvas)' : 'Legendas baixadas: no CapCut, Texto → Legendas → Importar'); } catch (e) { toast(e.message, true); }
   }
@@ -526,7 +526,6 @@
   $('#btn-link').addEventListener('click', () => { if (S.dados && S.dados.link) copiar(S.dados.link, 'Link da página do Julien copiado'); else { toast('Sem link: falta CHAUFFEUR_CONFIRMA_URL na Central. Veja Sistema.', true); } });
   $('#dia-ant').addEventListener('click', () => trocarDia(1)); $('#dia-prox').addEventListener('click', () => trocarDia(-1));
   function trocarDia(passo) { const i = S.dias.findIndex((d) => d.dia === S.dia); const alvo = S.dias[i + passo]; if (!alvo) return; if (S.sujo && !window.confirm('Há alterações não salvas. Descartar?')) return; S.dia = alvo.dia; S.dados = null; rota(); }
-  $('#gate-form').addEventListener('submit', (e) => { e.preventDefault(); S.token = $('#gate-key').value.trim(); try { localStorage.setItem('mc_key', S.token); } catch { /* sem armazenamento */ } portao(false); iniciar(); });
   document.addEventListener('wc:idioma', () => { if (!S.sujo) window.dispatchEvent(new HashChangeEvent('hashchange')); });
   window.addEventListener('hashchange', rota);
   window.addEventListener('beforeunload', (e) => { if (S.sujo) { e.preventDefault(); e.returnValue = ''; } });

@@ -141,6 +141,63 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
     return true;
   }
 
+  // ---------------------------------------------------------------- camada 1 (11/12/2026): a operação do dia e a ficha do cliente
+  /** O que o Julien abre de manhã: as corridas do dia em ordem de hora, os pedidos parados (qualquer dia, ainda por responder),
+   *  o que vem amanhã e os bloqueios do dia. Nunca envia nada; cada decisão continua passando por mudarStatus. */
+  async function hoje({ dia } = {}) {
+    const s = await armazem();
+    const ref = agendaMod.paris(agora());
+    const d = dia || ref.data;
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) return { status: 400, erro: 'dia AAAA-MM-DD' };
+    const amanha = agendaMod.somarDias(d, 1);
+    const [doDia, deAmanha, vivas] = await Promise.all([s.doDia(d), s.doDia(amanha), s.listar({ dias: 90 })]);
+    const corridas = doDia.filter((r) => !['perdido', 'cancelado'].includes(r.status));
+    const encerradas = doDia.filter((r) => ['perdido', 'cancelado'].includes(r.status));
+    const limite = agora() - cfgAviso.pendenteMin * 60_000;
+    // Parado = ainda `pedido`, chegou há mais de pendente_min e a corrida ainda não passou (data ≥ hoje, ou sem data).
+    const parados = vivas.filter((r) => r.status === 'pedido' && Date.parse(r.criado_em) <= limite && (!r.data || r.data >= ref.data))
+      .map((r) => ({ ...r, parado_min: Math.round((agora() - Date.parse(r.criado_em)) / 60_000) }))
+      .sort((a, b) => b.parado_min - a.parado_min);
+    const aResponder = vivas.filter((r) => ['pedido', 'orcado'].includes(r.status) && (!r.data || r.data >= ref.data)).length;
+    const minAgora = d === ref.data ? ref.min : null;
+    const proxima = minAgora == null ? null : corridas.find((r) => ['confirmado', 'orcado', 'pedido'].includes(r.status) && agendaMod.horaParaMin(r.hora) != null && agendaMod.horaParaMin(r.hora) >= minAgora) || null;
+    const bloqueios = agendaMod.lerBloqueios(dir).filter((b) => b.data <= d && (b.ate_data || b.data) >= d);
+    return {
+      status: 200, dia: d, hoje: ref.data, agora_paris: agendaMod.minParaHora(ref.min), gerado_em: new Date(agora()).toISOString(),
+      corridas, encerradas, proxima, parados, pendente_min: cfgAviso.pendenteMin,
+      amanha: { dia: amanha, total: deAmanha.filter((r) => !['perdido', 'cancelado'].includes(r.status)).length, confirmadas: deAmanha.filter((r) => r.status === 'confirmado').length },
+      a_responder: aResponder, bloqueios,
+      totais: { confirmadas: corridas.filter((r) => r.status === 'confirmado').length, feitas: corridas.filter((r) => r.status === 'feito').length, por_responder: corridas.filter((r) => ['pedido', 'orcado'].includes(r.status)).length, valor_confirmado_cent: corridas.filter((r) => ['confirmado', 'feito'].includes(r.status)).reduce((t, r) => t + (r.valor_cent || 0), 0) },
+      modo: s.modo,
+    };
+  }
+
+  /** A ficha de um cliente: todas as corridas de um WhatsApp (ou de um nome, quando não há WhatsApp), do mais recente ao mais antigo,
+   *  com o resumo que faz a segunda corrida parecer serviço de hotel: idioma, de onde costuma partir, produtos, última corrida.
+   *  Nunca sai daqui: é leitura para quem está logado. */
+  async function fichaCliente({ whatsapp, nome, codigo } = {}) {
+    const s = await armazem();
+    let w = whatsapp ? reservasMod.normalizarWhatsapp(String(whatsapp)) : null;
+    if (w && w.erro) return { status: 400, erro: w.erro };
+    w = w && w.valor ? w.valor : (typeof w === 'string' ? w : null);
+    if (codigo) { const r = await s.obter(String(codigo).toUpperCase()); if (!r) return { status: 404, erro: `${codigo} não está nas reservas` }; w = r.whatsapp || null; nome = nome || r.nome; }
+    const k = nome ? reservasMod.chaveNome(nome) : '';
+    if (!w && k.length < 2) return { status: 400, erro: 'informe o WhatsApp, o nome ou o código' };
+    const todas = (await s.listar({ dias: 365 })).filter((r) => !r.anonimizado_em && (w ? r.whatsapp === w : (r.nome && reservasMod.chaveNome(r.nome) === k)));
+    if (!todas.length) return { status: 404, erro: 'nenhuma corrida deste cliente nos últimos 365 dias' };
+    const porData = todas.slice().sort((a, b) => ((a.data || a.criado_em) < (b.data || b.criado_em) ? 1 : -1));
+    const contar = (chave) => { const c = {}; for (const r of todas) { const v = r[chave]; if (v) c[v] = (c[v] || 0) + 1; } return Object.entries(c).sort((a, b) => b[1] - a[1]); };
+    const feitas = todas.filter((r) => r.status === 'feito');
+    const ultima = porData.find((r) => ['feito', 'confirmado'].includes(r.status)) || porData[0];
+    return {
+      status: 200,
+      cliente: { nome: ultima.nome || porData[0].nome || null, whatsapp: w, whatsapp_mascarado: porData[0].whatsapp_mascarado, idioma: (contar('idioma')[0] || [null])[0], partida_habitual: (contar('partida')[0] || [null])[0], origem_habitual: (contar('origem_nome')[0] || [null])[0] },
+      resumo: { corridas: todas.length, feitas: feitas.length, confirmadas: todas.filter((r) => r.status === 'confirmado').length, canceladas: todas.filter((r) => r.status === 'cancelado').length, perdidas: todas.filter((r) => r.status === 'perdido').length, valor_feito_cent: feitas.reduce((t, r) => t + (r.valor_cent || 0), 0), primeira: porData[porData.length - 1].data || porData[porData.length - 1].criado_em.slice(0, 10), ultima: ultima.data || ultima.criado_em.slice(0, 10), produtos: contar('produto_nome').map(([p, n]) => `${p} ×${n}`) },
+      recados: todas.filter((r) => r.recado).map((r) => ({ codigo: r.codigo, data: r.data, recado: r.recado })).slice(0, 10),
+      corridas: porData,
+    };
+  }
+
   /** Lista e contagens para o painel. `dias` conta pela data de criação. */
   async function painel({ dias = 30 } = {}) {
     const s = await armazem();
@@ -344,6 +401,9 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
         const lista = await (await armazem()).buscarPorNome(nome, { dias: Number(u.searchParams.get('dias')) || 120 });
         return json(res, 200, { nome, total: lista.length, reservas: lista.slice(0, 20) });
       }
+      // camada 1 (11/12): a operação do dia e a ficha do cliente
+      if (u.pathname === '/api/chauffeur/hoje' && req.method === 'GET') { const r = await hoje({ dia: u.searchParams.get('dia') || undefined }); return json(res, r.status, r.erro ? { error: r.erro } : r); }
+      if (u.pathname === '/api/chauffeur/cliente' && req.method === 'GET') { const r = await fichaCliente({ whatsapp: u.searchParams.get('whatsapp') || undefined, nome: u.searchParams.get('nome') || undefined, codigo: u.searchParams.get('codigo') || undefined }); return json(res, r.status, r.erro ? { error: r.erro } : r); }
       if (u.pathname === '/api/chauffeur/dia' && req.method === 'GET') {
         const dia = u.searchParams.get('dia') || agendaMod.paris(agora()).data;
         if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) return json(res, 400, { error: 'dia AAAA-MM-DD' });
@@ -391,7 +451,7 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
     };
   }
 
-  return { tratarPublico, tratar, painel, links, saude, armazem, avisarNova, mudarStatus, registrarPelaEquipe, alterar, resumo, ORIGENS, PRODUTOS, RESULTADOS };
+  return { tratarPublico, tratar, painel, links, saude, armazem, avisarNova, mudarStatus, registrarPelaEquipe, alterar, resumo, hoje, fichaCliente, ORIGENS, PRODUTOS, RESULTADOS };
 }
 
 module.exports = { criar, ORIGENS, PRODUTOS, RE_CODIGO };

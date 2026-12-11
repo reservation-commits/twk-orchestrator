@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0714">
+  <title>Central Wanted Chauffeur</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%238b5cf6'/><stop offset='.5' stop-color='%23ff4fa3'/><stop offset='1' stop-color='%236fd3ff'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='%230b0714'/><path d='M6 20l3-7h14l3 7v5H6z' fill='none' stroke='url(%23g)' stroke-width='2'/><circle cx='11' cy='24' r='2' fill='url(%23g)'/><circle cx='21' cy='24' r='2' fill='url(%23g)'/></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="/estudio/estudio.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="hub">
+    <header class="hub-topo">
+      <a class="marca" href="/"><span>Wanted Chauffeur</span><i>Central</i></a>
+      <div class="hub-quem"><span id="quem">…</span><button class="btn mini" id="sair" type="button">Sair</button></div>
+    </header>
+    <section class="cartoes">
+      <a class="cartao" href="/chauffeur"><h2>Hoje · Corridas e pedidos</h2><p>A operação do dia: as corridas em ordem, os pedidos parados, a ficha de cada cliente, a agenda e os bloqueios do Julien, os links por rede.</p><span class="n" id="n-site">—</span></a>
+      <a class="cartao" href="/estudio"><h2>Studio</h2><p>O pacote de conteúdo do dia, a bancada de Reels, a área Criar com fotos reais, o laboratório de ganchos e o desempenho.</p><span class="n" id="n-studio">—</span></a>
+      <a class="cartao" href="/redes"><h2>Redes</h2><p>Instagram lido pela API oficial (seguidores, Reels, comentários esperando) e as próximas redes, cada uma com o que falta para ligar.</p><span class="n" id="n-redes">—</span></a>
+      <a class="cartao" href="/sistema"><h2>Sistema</h2><p>Rotinas (Olheiro, Estúdio, agenda das 9:00 AM, vigias), relato ao MAESTRO, ações que precisam de uma pessoa e o que falta no ambiente.</p><span class="n" id="n-sistema">—</span></a>
+    </section>
+    <p class="rodape" id="rodape"></p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

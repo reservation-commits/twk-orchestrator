@@ -8,7 +8,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-chauffeur-'));
-const { criar } = require('../../chauffeur.js');
+const { criar } = require('../chauffeur.js');
 let relogio = Date.parse('2026-11-19T20:00:00Z');
 const avisos = []; // o que foi mandado à Aria
 const fetchImpl = async (url, init) => { avisos.push({ url, corpo: JSON.parse(init.body), segredo: init.headers['x-aria-secret'] }); return { ok: true, status: 200, json: async () => ({ ok: true, desfecho: 'alerta_equipe_enviado' }) }; };
@@ -116,7 +116,7 @@ test('status por código e painel: contagens por origem, produto, dia, conversã
 test('aviso ao Julien falhou: fica registrado na reserva e abre Ação na Central; a resposta à página não muda', async () => {
   const ch2 = criar({ stateDir: fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-chauffeur2-')), env: { ARIA_TEAM_ALERT_SECRET: 'seg' }, fetchImpl: async () => ({ ok: false, status: 503, json: async () => ({ ok: false, motivo: 'aria_fora' }) }), log: () => {}, sentinels });
   const s = await ch2.armazem();
-  const v = require(path.join('..', '..', '..', 'agents', 'wanted-chauffeur', 'reservas.js')).validar({ codigo: 'WTD-H-F4LH', produto: 'transfer', nome: 'Paul Durand' }, { exigirPessoa: true });
+  const v = require(path.join('..', '..', 'agents', 'wanted-chauffeur', 'reservas.js')).validar({ codigo: 'WTD-H-F4LH', produto: 'transfer', nome: 'Paul Durand' }, { exigirPessoa: true });
   await s.criar(v.reserva);
   await ch2.avisarNova(v.reserva);
   const r = await s.obter('WTD-H-F4LH');
@@ -173,7 +173,7 @@ test('Fase 2: marcar confirmado no painel manda a confirmação ao cliente pela 
   const metaEnvios = [];
   const ch4 = criar({ stateDir: raiz3, env: { WC_WA_TOKEN: 'tok', WC_WA_PHONE_NUMBER_ID: '123', WC_TEMPLATE_CONFIRMED: 'wc_ride_confirmed', WC_TEMPLATE_REMINDER: 'wc_ride_reminder' }, fetchImpl: async (url, init) => { metaEnvios.push({ url, corpo: JSON.parse(init.body) }); return { ok: true, status: 200, json: async () => ({ messages: [{ id: 'wamid.X' }] }) }; }, log: () => {}, sentinels });
   const s = await ch4.armazem();
-  const v = require(path.join('..', '..', '..', 'agents', 'wanted-chauffeur', 'reservas.js')).validar({ codigo: 'WTD-S-PANL', produto: 'night', data: '2026-11-26', hora: '10:00 PM', pessoas: 4, nome: 'Ana Souza', whatsapp: '+33600000001', partida: 'Pont Neuf', idioma: 'en' }, { exigirPessoa: true });
+  const v = require(path.join('..', '..', 'agents', 'wanted-chauffeur', 'reservas.js')).validar({ codigo: 'WTD-S-PANL', produto: 'night', data: '2026-11-26', hora: '10:00 PM', pessoas: 4, nome: 'Ana Souza', whatsapp: '+33600000001', partida: 'Pont Neuf', idioma: 'en' }, { exigirPessoa: true });
   await s.criar(v.reserva);
   const r = await ch4.mudarStatus({ codigo: 'WTD-S-PANL', status: 'confirmado', por: 'marlon' });
   assert.equal(r.status, 200); assert.equal(r.cliente.enviado, true);

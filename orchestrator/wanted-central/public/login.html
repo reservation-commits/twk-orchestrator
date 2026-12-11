@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0714">
+  <title>Entrar · Central Wanted Chauffeur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="/estudio/estudio.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="login-pagina">
+    <form class="login-card" id="entrar" autocomplete="on">
+      <p class="marca"><span>Wanted Chauffeur</span><i>Central</i></p>
+      <label>Quem é você <select id="usuario" name="username" autocomplete="username" required></select></label>
+      <label>Senha <input id="senha" name="password" type="password" autocomplete="current-password" required></label>
+      <p class="erro" id="erro"></p>
+      <button class="btn pri" type="submit">Entrar</button>
+      <p class="nota">Site, Studio e redes do Wanted Chauffeur. Esqueceu a senha? Peça ao Márlon uma senha provisória nova.</p>
+    </form>
+    <form class="login-card" id="trocar" hidden autocomplete="on">
+      <p class="marca"><span>Wanted Chauffeur</span><i>Central</i></p>
+      <h2 style="margin:0;font-size:16px">Escolha a sua senha</h2>
+      <p class="nota" id="trocar-nota">A senha provisória vale só para esta tela. Escolha uma senha sua, com pelo menos 10 caracteres.</p>
+      <label>Senha atual (provisória) <input id="t-atual" type="password" autocomplete="current-password" required></label>
+      <label>Senha nova <input id="t-nova" type="password" autocomplete="new-password" required minlength="10"></label>
+      <label>Repita a senha nova <input id="t-conf" type="password" autocomplete="new-password" required minlength="10"></label>
+      <p class="erro" id="t-erro"></p>
+      <button class="btn pri" type="submit">Salvar senha</button>
+    </form>
+  </main>
+  <script src="/login.js"></script>
+</body>
+</html>

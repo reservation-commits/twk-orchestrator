@@ -30,13 +30,10 @@ COPY agents/chave-girada/n8n ./agents/chave-girada/n8n
 # ADR-018: retenção antes da exclusão (MAESTRO) e a porta única de escrita que ela usa (TWK_DBA_URL no ambiente).
 COPY agents/maestro-atendimento ./agents/maestro-atendimento
 COPY agents/dba-escrita ./agents/dba-escrita
+# Wanted Chauffeur (reservas, Olheiro, Estúdio, site /ride) saiu desta imagem em 11/12/2026: vive em wanted-central/Dockerfile.
 # Olheiro do Instagram (14/11): leitura diária do @wantedchauffeur pela API da Meta; a chave vem do ambiente.
-COPY agents/olheiro-instagram ./agents/olheiro-instagram
-COPY agents/wanted-chauffeur ./agents/wanted-chauffeur
 # Site /ride do Wanted Chauffeur (22/11): só a pasta public/, a mesma que o dev hospeda em outro lugar se quiser.
-COPY sites/wanted-chauffeur-ride/public ./sites/wanted-chauffeur-ride/public
 # Estúdio Viral (19/11): pacote diário de conteúdo com IA; a cópia da skill (agents/estudio-viral/skill) vai junto.
-COPY agents/estudio-viral ./agents/estudio-viral
 # DURABILIDADE (v4.4): a carga-semente vai para /app/SEED (dentro da imagem),
 # NUNCA para /app/state. O /app/state é o diretório VIVO — deve ser um VOLUME
 # PERSISTENTE montado no EasyPanel, senão as conversas somem a cada deploy.

@@ -9,7 +9,7 @@ const path = require('node:path');
 const contexto = require('../contexto.js');
 const pecas = require('../pecas.js');
 const midia = require('../midia.js');
-const zip = require('../../../command-center/public/estudio/zip-store.js');
+const zip = require('../../../wanted-central/public/estudio/zip-store.js');
 const skill = contexto.carregarSkill();
 const fixture = () => JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'pacote-2026-11-20.json'), 'utf8'));
 

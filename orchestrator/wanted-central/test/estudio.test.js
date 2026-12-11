@@ -9,10 +9,10 @@ const http = require('node:http');
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-estudio-'));
 const dir = path.join(raiz, 'agents', 'estudio-viral');
-const AG = path.join(__dirname, '..', '..', '..', 'agents', 'estudio-viral');
+const AG = path.join(__dirname, '..', '..', 'agents', 'estudio-viral');
 const FIXTURE = path.join(AG, 'test', 'fixtures', 'pacote-2026-11-20.json');
 const runMod = require(path.join(AG, 'run.js'));
-const { criar } = require('../../estudio.js');
+const { criar } = require('../estudio.js');
 const env = { CHAUFFEUR_CONFIRMA_URL: 'https://central.test', CHAUFFEUR_CONFIRMA_SECRET: 'segredo-do-link' };
 const fx = () => JSON.parse(fs.readFileSync(FIXTURE, 'utf8'));
 

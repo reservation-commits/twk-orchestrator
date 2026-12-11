@@ -1,5 +1,5 @@
 'use strict';
-/** Central · Instagram: rotas de leitura com chave, anotação validada, diário refeito na hora, coletor da Regência. */
+/** Central · Instagram: rotas de leitura com chave, anotação validada, diário refeito na hora. */
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
@@ -9,8 +9,8 @@ const http = require('node:http');
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-ig-'));
 const dirIg = path.join(raiz, 'agents', 'olheiro-instagram');
-const AGENTS = path.join(__dirname, '..', '..', '..', 'agents');
-const { criar } = require('../../instagram.js');
+const AGENTS = path.join(__dirname, '..', '..', 'agents');
+const { criar } = require('../instagram.js');
 const cerebro = require(path.join(AGENTS, 'olheiro-instagram', 'cerebro.js'));
 
 const estado = { atualizado_em: '2026-11-14T08:00:00Z', conta: { username: 'wantedchauffeur', seguidores: 1240 }, posts: { 17900000001: { id: '17900000001', tipo: 'REELS', media_type: 'VIDEO', permalink: 'https://www.instagram.com/reel/X/', timestamp: '2026-11-13T19:00:00Z', legenda: 'Minuit à Monaco. Le Vice au volant.', metricas: { views: 4200, reach: 3000 }, historico: [] } }, comentarios: [{ id: 'c1', media_id: '17900000001', texto: 'Combien pour samedi ?', ts: '2026-11-14T02:00:00Z', respondido: false, classe: 'reserva' }, { id: 'c2', media_id: '17900000001', texto: 'Top', ts: '2026-11-14T03:00:00Z', respondido: false, classe: 'elogio' }], conta_historico: [] };
@@ -77,29 +77,13 @@ test('vigia de comentários na Central: roda o Olheiro com --comentarios e grava
   const st = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-vigia-'));
   const antes = { st: process.env.STATE_DIR, tok: process.env.IG_ACCESS_TOKEN };
   process.env.STATE_DIR = st; delete process.env.IG_ACCESS_TOKEN;
-  delete require.cache[require.resolve('../../rotinas.js')];
-  const rot = require('../../rotinas.js');
+  delete require.cache[require.resolve('../rotinas.js')];
+  const rot = require('../rotinas.js');
   const e = await rot.vigiarInstagram();
   assert.equal(e.exit, 0, 'sem chave a vigia sai 0 (nada a fazer), sem derrubar nada');
   assert.match(e.ultima_linha, /sem chave do Instagram/);
   assert.ok(fs.existsSync(path.join(st, 'olheiro-vigia.json')));
   if (antes.st === undefined) delete process.env.STATE_DIR; else process.env.STATE_DIR = antes.st;
   if (antes.tok !== undefined) process.env.IG_ACCESS_TOKEN = antes.tok;
-  delete require.cache[require.resolve('../../rotinas.js')];
-});
-
-test('coletor da Regência: sem chave é lacuna declarada; com relato de hoje, repassa o relato', () => {
-  const antes = { root: process.env.TWK_STATE_ROOT, tok: process.env.IG_ACCESS_TOKEN };
-  process.env.TWK_STATE_ROOT = raiz; delete process.env.IG_ACCESS_TOKEN;
-  delete require.cache[require.resolve('../coletores.js')];
-  const col = require('../coletores.js');
-  const sem = col.olheiroInstagram({ trace: 't1' });
-  assert.equal(sem.status, 'sem_credencial'); assert.match(sem.cobertura.lacunas[0], /não ligado/);
-  const hoje = new Date().toISOString().slice(0, 10);
-  fs.writeFileSync(path.join(dirIg, `relato-${hoje}.json`), JSON.stringify(cerebro.relato(cerebro.resumo(estado, { agora: Date.now() }), { agora: Date.now() })));
-  const com = col.olheiroInstagram({ trace: 't2' });
-  assert.equal(com.agente, 'olheiro-instagram'); assert.equal(com.trace_id, 't2'); assert.equal(com.kpis.seguidores, 1240);
-  if (antes.root === undefined) delete process.env.TWK_STATE_ROOT; else process.env.TWK_STATE_ROOT = antes.root;
-  if (antes.tok !== undefined) process.env.IG_ACCESS_TOKEN = antes.tok;
-  delete require.cache[require.resolve('../coletores.js')];
+  delete require.cache[require.resolve('../rotinas.js')];
 });

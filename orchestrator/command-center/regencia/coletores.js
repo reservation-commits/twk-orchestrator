@@ -39,6 +39,7 @@ const localDisponivel = () => fs.existsSync(path.join(ORCH, 'state')) || (!!HOSP
 const hoje = () => new Date().toISOString().slice(0, 10);
 const lerJsonl = (f) => { try { return fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean).map((l) => { try { return JSON.parse(l); } catch { return null; } }).filter(Boolean); } catch { return []; } };
 const lerJson = (f) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return null; } };
+const relatoEmpurrado = (agente) => { const dir = path.join(HOSP || path.join(ORCH, 'state'), 'relatos', hoje()); let fs_; try { fs_ = fs.readdirSync(dir).filter((f) => f.startsWith(agente + '-push-') && f.endsWith('.json')).sort(); } catch { return null; } return fs_.length ? lerJson(path.join(dir, fs_[fs_.length - 1])) : null; };
 const lerCsv = (f) => { try { const [h, ...ls] = fs.readFileSync(f, 'utf8').split(/\r?\n/).filter(Boolean); const cols = h.split(';').map((s) => s.replace(/"/g, '').trim()); return ls.map((l) => Object.fromEntries(l.split(';').map((v, i) => [cols[i], v.replace(/"/g, '').trim()]))); } catch { return null; } };
 
 function base(agente, trace) {
@@ -298,6 +299,9 @@ function olheiroInstagram(ctx) {
   const st = estadoAgente('olheiro-instagram');
   const rel = lerJson(path.join(st, `relato-${hoje()}.json`));
   if (rel && rel.agente === 'olheiro-instagram') return { ...r, ...rel, trace_id: ctx.trace || rel.trace_id };
+  // 11/12: o Olheiro roda na Central Wanted e empurra o relato (POST /api/relatos) → relatos/<dia>/olheiro-instagram-push-HHMM.json; vale o mais recente.
+  const push = relatoEmpurrado('olheiro-instagram');
+  if (push) return { ...r, ...push, trace_id: ctx.trace || push.trace_id };
   if (!process.env.IG_ACCESS_TOKEN) { r.status = 'sem_credencial'; r.cobertura.lacunas.push('Olheiro do Instagram ainda não ligado (IG_ACCESS_TOKEN ausente no ambiente da Central)'); return r; }
   r.status = 'sem_fonte'; r.cobertura.lacunas.push('o Olheiro do Instagram não gravou relato hoje (ver rotina olheiro-instagram em /api/rotinas)');
   return r;

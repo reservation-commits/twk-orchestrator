@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#0b0714">
+  <title>Sistema · Central Wanted Chauffeur</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="/estudio/estudio.css">
+  <link rel="stylesheet" href="/app.css">
+</head>
+<body>
+  <main class="hub">
+    <header class="hub-topo">
+      <a class="marca" href="/"><span>Wanted Chauffeur</span><i>Sistema</i></a>
+      <div class="hub-quem"><a class="btn mini" href="/">← Central Wanted</a><button class="btn mini" id="atualizar" type="button">Atualizar</button></div>
+    </header>
+    <section class="bloco"><header><h2>Ações que precisam de uma pessoa</h2></header><p class="lede">O que os vigias encontraram e não conseguem resolver sozinhos: aviso que não saiu, rotina que falhou, leitura do Instagram parada. Fechar exige motivo; fica na auditoria.</p><div id="acoes" class="skel"></div></section>
+    <section class="bloco"><header><h2>Rotinas</h2></header><p class="lede">Diárias às 9:00 AM de Paris (Olheiro, Estúdio) e contínuas (vigia de comentários, leitura de hora em hora, vigia das reservas, agenda do Julien). O relato do Olheiro e do Estúdio é empurrado à Central TWK para o Despacho do MAESTRO.</p><div class="linha-acoes" style="margin-bottom:10px"><button class="btn mini" id="rodar" type="button">Rodar as diárias agora</button><span class="nota" id="rodar-msg"></span></div><div id="rotinas" class="skel"></div></section>
+    <section class="bloco"><header><h2>Ambiente</h2></header><p class="lede">Só nomes de variáveis, nunca valores. O que falta aqui é o que impede uma função de funcionar.</p><div id="ambiente" class="skel"></div></section>
+    <section class="bloco"><header><h2>Log de uma rotina</h2></header><div class="linha-acoes"><input id="log-job" class="mono" placeholder="olheiro-instagram" style="padding:8px 10px;border-radius:8px;border:1px solid var(--borda,rgba(255,255,255,.14));background:rgba(0,0,0,.25);color:inherit"><input id="log-dia" class="mono" placeholder="AAAAMMDD (hoje)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--borda,rgba(255,255,255,.14));background:rgba(0,0,0,.25);color:inherit"><button class="btn mini" id="log-ver" type="button">Ver</button></div><pre class="pre" id="log" hidden></pre></section>
+    <p class="rodape" id="rodape"></p>
+  </main>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script src="/sistema/sistema.js"></script>
+</body>
+</html>

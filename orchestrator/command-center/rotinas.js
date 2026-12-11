@@ -66,12 +66,7 @@ function jobs() {
     { job: 'retencao', script: path.join(AGENTS_DIR, 'maestro-atendimento', 'retencao-run.js'), args: process.env.EMAIL_WEBHOOK_URL && process.env.TWK_DBA_URL ? ['--apply'] : [] },
     { job: 'sentinela', script: path.join(AGENTS_DIR, 'sentinela-silencio', 'verificar.js'), args: ['--relato'], relato: ['sentinela-silencio', 'sentinela-silencio.json'] },
     { job: 'zelador', script: path.join(AGENTS_DIR, 'zelador-privilegios', 'verificar.js'), args: ['--relato'], relato: ['zelador-privilegios', 'zelador-privilegios.json'] },
-    // Olheiro do Instagram (14/11): lê a conta do @wantedchauffeur pela API oficial, só leitura. Entra quando a chave
-    // existe no ambiente (IG_ACCESS_TOKEN + IG_USER_ID); sem ela não roda, e o coletor da Regência declara a lacuna.
-    // Estúdio Viral (19/11): o pacote de conteúdo do dia (3 Reels medidos) para o Julien. Entra com ESTUDIO_VIRAL=on e a chave da
-    // Anthropic no ambiente; --avisar manda ao Julien UMA linha com o link assinado (exige o segredo da Aria e CHAUFFEUR_CONFIRMA_URL).
-    ...(process.env.ESTUDIO_VIRAL === 'on' && process.env.ANTHROPIC_API_KEY ? [{ job: 'estudio-viral', script: path.join(AGENTS_DIR, 'estudio-viral', 'run.js'), args: ['--relato', ...(process.env.ESTUDIO_AVISAR === 'on' ? ['--avisar'] : [])], relato: ['estudio-viral', 'estudio-viral.json'] }] : []),
-    ...(process.env.IG_ACCESS_TOKEN ? [{ job: 'olheiro-instagram', script: path.join(AGENTS_DIR, 'olheiro-instagram', 'run.js'), args: ['--relato'], relato: ['olheiro-instagram', 'olheiro-instagram.json'] }] : []),
+    // Olheiro do Instagram e Estúdio Viral saíram daqui em 11/12: rodam na Central Wanted e empurram o relato por /api/relatos.
   ];
 }
 
@@ -176,10 +171,6 @@ function saude() {
     jobs: e.jobs.map((j) => `${j.job}:${j.ok ? 'ok' : 'FALHOU'}${j.modo ? ':' + j.modo : ''}`),
     guardiao_exportado: e.guardiao_exportado,
     zelador_acoes: (() => { try { const z = require('./zelador-acoes.js').ultimo(STATE_DIR); return z ? { em: z.em, aprovacoes_negadas: z.aprovacoes_negadas, acoes_descartadas: z.acoes_descartadas } : null; } catch { return null; } })(),
-    vigia_instagram: process.env.IG_ACCESS_TOKEN ? { a_cada_min: VIGIA_MIN, aviso_ligado: !!process.env.ARIA_TEAM_ALERT_SECRET, ultima: estadoVigia() } : null,
-    leitura_instagram: process.env.IG_ACCESS_TOKEN ? { a_cada_min: LEITURA_MIN, ultima: estadoLeitura() } : null,
-    vigia_reservas: process.env.CHAUFFEUR_VIGIA === 'off' ? null : { a_cada_min: 5, pendente_min: Number(process.env.CHAUFFEUR_PENDENTE_MIN || 30), aviso_ligado: !!process.env.ARIA_TEAM_ALERT_SECRET, ultima: estadoVigiaReservas.ultima, falhas_seguidas: estadoVigiaReservas.falhas_seguidas },
-    agenda_julien: process.env.CHAUFFEUR_AGENDA === 'on' ? { hora_paris: AGENDA_HORA, fonte: process.env.CHAUFFEUR_AGENDA_FONTE === 'planilha' ? 'planilha' : 'reservas', enviada_hoje: agendaEnviadaHoje() } : null,
     // O que falta no ambiente para cada job agir de verdade (nomes de variáveis, nunca valores).
     faltam: [
       ...(process.env.CICLO_APROVACAO ? [] : ['CICLO_APROVACAO (Ciclo do Cliente em ensaio)']),
@@ -206,157 +197,12 @@ function start() {
     }
   }, 5 * 60_000).unref();
   console.log(`[rotinas] ligadas: Guardião (gate), Ciclo do Cliente${process.env.CICLO_APROVACAO ? ' (envio aprovado)' : ' (dry-run)'}, Sentinela e Zelador às ${HORA}h Paris · agentes em ${AGENTS_DIR}`);
-  startVigiaInstagram();
-  startAgendaJulien();
-  startVigiaReservas();
 }
 
-// ---------------------------------------------------------------- vigia das reservas do Wanted Chauffeur (19/11)
-// A cada 5 min: reserva parada em `pedido` há 30 min (CHAUFFEUR_PENDENTE_MIN) → um aviso ao Márlon pela Aria; uma vez por
-// dia, anonimiza reservas com mais de 365 dias. Mesmo armazém da Central (agents/wanted-chauffeur/reservas.js).
-// Desliga com CHAUFFEUR_VIGIA=off. Sem ARIA_TEAM_ALERT_SECRET, só anonimiza e o /health diz.
-const estadoVigiaReservas = { anonimizado_em: null, ultima: null, falhas_seguidas: 0 };
-let vigiandoReservas = false;
-let storeReservas = null;
-async function vigiarReservas() {
-  if (vigiandoReservas) return null;
-  vigiandoReservas = true;
-  try {
-    if (!storeReservas) {
-      const reservasMod = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'reservas.js'));
-      storeReservas = await reservasMod.abrir({ dir: path.join(STATE_DIR, 'agents', 'wanted-chauffeur'), log: console.log });
-    }
-    const vigia = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'vigia-reservas.js'));
-    const r = await vigia.rodar({ store: storeReservas, log: console.log, hojeIso, estado: estadoVigiaReservas });
-    estadoVigiaReservas.ultima = { em: new Date().toISOString(), pendentes: r.pendentes, avisados: r.avisados.length, falhas: r.falhas.length, anonimizadas: r.anonimizadas, ultima_falha: r.falhas.length ? `${r.falhas[0].codigo}: ${r.falhas[0].motivo}`.slice(0, 200) : null };
-    estadoVigiaReservas.falhas_seguidas = r.falhas.length ? estadoVigiaReservas.falhas_seguidas + 1 : 0;
-    if (r.falhas.length && sentinels && estadoVigiaReservas.falhas_seguidas >= 2) {
-      try { sentinels.upsert(STATE_DIR, { origem: 'vigia', agente: 'wanted-chauffeur', regra: 'aviso_pendente_falhou', severidade: 'alta', titulo: 'Pedido de corrida parado e o aviso ao Márlon não saiu', detalhe: r.falhas.map((f) => `${f.codigo}: ${f.motivo}`).join(' · ').slice(0, 400), evidencia: [{ metrica: 'falhas', antes: '', depois: String(r.falhas.length) }] }); } catch { /* fila */ }
-    }
-    return r;
-  } catch (err) {
-    estadoVigiaReservas.falhas_seguidas++;
-    console.error('[vigia-reservas]', String(err && err.message || err));
-    return null;
-  } finally { vigiandoReservas = false; }
-}
-function startVigiaReservas() {
-  if (process.env.CHAUFFEUR_VIGIA === 'off') { console.log('[rotinas] vigia das reservas desligada (CHAUFFEUR_VIGIA=off)'); return; }
-  setInterval(() => { vigiarReservas().catch((err) => console.error('[vigia-reservas]', String(err && err.message || err))); }, 5 * 60_000).unref();
-  setTimeout(() => { vigiarReservas().catch(() => {}); }, 60_000).unref(); // primeira passada 1 min após subir
-  console.log(`[rotinas] vigia das reservas a cada 5 min (pedido parado ≥ ${process.env.CHAUFFEUR_PENDENTE_MIN || 30} min → aviso ao ${process.env.CHAUFFEUR_PENDENTE_PARA || 'marlon'} pela Aria${process.env.ARIA_TEAM_ALERT_SECRET ? '' : ' — SEM SEGREDO: falta ARIA_TEAM_ALERT_SECRET'})`);
-}
+// Vigias e rotinas do Wanted Chauffeur (reservas, agenda do Julien, Olheiro do Instagram, Estúdio Viral) rodam na Central Wanted
+// desde 11/12/2026 (orchestrator/wanted-central/rotinas.js). O relato do Olheiro e do Estúdio chega por POST /api/relatos.
 
-// ---------------------------------------------------------------- vigia de comentários do Instagram (14/11)
-// Pedido de reserva num post do @wantedchauffeur sem resposta há 30 min → a Aria avisa o Julien no WhatsApp.
-// Uma leitura por dia não chega a 30 min: esta vigia curta roda a cada OLHEIRO_VIGIA_MIN minutos (padrão 5).
-const VIGIA_MIN = Math.max(2, Number(process.env.OLHEIRO_VIGIA_MIN) || 5);
-let vigiando = false;
-function estadoVigia() { try { return JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'olheiro-vigia.json'), 'utf8')); } catch { return null; } }
-async function vigiarInstagram() {
-  if (vigiando || rodando) return null;
-  vigiando = true;
-  try {
-    const logDir = path.join(STATE_DIR, 'logs', 'tarefas');
-    fs.mkdirSync(logDir, { recursive: true });
-    const logFile = path.join(logDir, `olheiro-vigia-${diaCompacto()}.log`);
-    fs.appendFileSync(logFile, `\n=== ${new Date().toISOString()} · vigia de comentários\n`, 'utf8');
-    const r = await rodarUmaVez({ job: 'olheiro-vigia', script: path.join(AGENTS_DIR, 'olheiro-instagram', 'run.js'), args: ['--comentarios'] }, logFile);
-    const antes = estadoVigia() || {};
-    // exit 1 = rodou, mas algum aviso ao Julien não saiu (tenta de novo na próxima); 2+ = a vigia falhou.
-    const falhasSeguidas = r.exit === 0 ? 0 : (antes.falhas_seguidas || 0) + 1;
-    const e = { em: new Date().toISOString(), exit: r.exit, ms: r.ms, falhas_seguidas: falhasSeguidas, ultima_linha: r.saida.split(/\r?\n/).filter(Boolean).slice(-1)[0] || '', log: path.relative(STATE_DIR, logFile) };
-    fs.writeFileSync(path.join(STATE_DIR, 'olheiro-vigia.json'), JSON.stringify(e, null, 1), 'utf8');
-    if (falhasSeguidas === 3 && sentinels) {
-      try { sentinels.upsert(STATE_DIR, { origem: 'vigia', agente: 'olheiro-instagram', regra: 'olheiro_vigia_falhando', severidade: 'alta', titulo: 'Vigia de comentários do Instagram falhou 3 vezes seguidas: avisos de reserva ao Julien podem não estar saindo', detalhe: `${e.ultima_linha} · log: ${e.log}`, evidencia: [{ metrica: 'exit', antes: '', depois: String(r.exit) }] }); } catch { /* fila */ }
-    }
-    return e;
-  } finally { vigiando = false; }
-}
-// ---------------------------------------------------------------- agenda do Julien às 9:00 AM (18/11)
-// Lê a planilha de clientes e pede à Aria a agenda do dia no WhatsApp do Julien. Horário próprio (CHAUFFEUR_AGENDA_HORA,
-// padrão 9 Paris), para não esperar o Guardião e o Ciclo terminarem. Ligada só com CHAUFFEUR_AGENDA=on; o script
-// decide o resto (planilha, segredo, 1 envio por dia). Estado em STATE_DIR/agents/wanted-chauffeur/agenda-<dia>.json.
-const AGENDA_HORA = Number(process.env.CHAUFFEUR_AGENDA_HORA || 9);
-let agendando = false;
-function agendaEnviadaHoje() { try { return !!JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'agents', 'wanted-chauffeur', `agenda-${hojeIso()}.json`), 'utf8')).enviado; } catch { return false; } }
-async function agendaJulien() {
-  if (agendando) return null;
-  agendando = true;
-  try {
-    const logDir = path.join(STATE_DIR, 'logs', 'tarefas');
-    fs.mkdirSync(logDir, { recursive: true });
-    const logFile = path.join(logDir, `agenda-julien-${diaCompacto()}.log`);
-    fs.appendFileSync(logFile, `\n=== ${new Date().toISOString()} · agenda do Julien\n`, 'utf8');
-    const r = await rodarUmaVez({ job: 'agenda-julien', script: path.join(AGENTS_DIR, 'wanted-chauffeur', 'agenda-run.js'), args: [] }, logFile);
-    if (r.exit !== 0 && sentinels) {
-      try { sentinels.upsert(STATE_DIR, { origem: 'vigia', agente: 'wanted-chauffeur', regra: 'agenda_julien_falhou', severidade: 'alta', titulo: 'A agenda do dia não chegou ao Julien', detalhe: `${r.saida.split(/\r?\n/).filter(Boolean).slice(-1)[0] || ''} · log: ${path.relative(STATE_DIR, logFile)}`, evidencia: [{ metrica: 'exit', antes: '', depois: String(r.exit) }] }); } catch { /* fila */ }
-    }
-    return r;
-  } finally { agendando = false; }
-}
-function startAgendaJulien() {
-  if (process.env.CHAUFFEUR_AGENDA !== 'on') { console.log('[rotinas] agenda do Julien desligada (CHAUFFEUR_AGENDA=off)'); return; }
-  let tentativas = 0;
-  setInterval(() => {
-    const h = horaParis();
-    if (h !== AGENDA_HORA) { tentativas = 0; return; }
-    if (agendaEnviadaHoje() || tentativas >= 3) return; // 3 tentativas na hora marcada (planilha fora do ar, Aria lenta); depois a Ação na Central avisa
-    tentativas++;
-    agendaJulien().catch((err) => console.error('[agenda-julien]', String(err && err.message || err)));
-  }, 5 * 60_000).unref();
-  const fonte = process.env.CHAUFFEUR_AGENDA_FONTE === 'planilha' ? (process.env.CHAUFFEUR_AGENDA_CSV_URL ? 'planilha' : 'planilha — SEM URL: falta CHAUFFEUR_AGENDA_CSV_URL') : 'reservas da Central';
-  console.log(`[rotinas] agenda do Julien às ${AGENDA_HORA}h Paris pela Aria (fonte: ${fonte})${process.env.ARIA_TEAM_ALERT_SECRET ? '' : ' — SEM SEGREDO: falta ARIA_TEAM_ALERT_SECRET'}`);
-}
-function startVigiaInstagram() {
-  if (!process.env.IG_ACCESS_TOKEN) { console.log('[rotinas] vigia do Instagram desligada (sem IG_ACCESS_TOKEN)'); return; }
-  setInterval(() => { vigiarInstagram().catch((err) => console.error('[olheiro-vigia]', String(err && err.message || err))); }, VIGIA_MIN * 60_000).unref();
-  console.log(`[rotinas] vigia do Instagram a cada ${VIGIA_MIN} min (aviso ao ${process.env.OLHEIRO_AVISAR || 'julien'} pela Aria${process.env.ARIA_TEAM_ALERT_SECRET ? '' : ' — DESLIGADO: falta ARIA_TEAM_ALERT_SECRET'})`);
-  startLeituraInstagram();
-}
-
-// ---------------------------------------------------------------- leitura da conta do Instagram de hora em hora (07/12)
-// A rotina das 9h continua sendo a leitura com relato ao MAESTRO. Esta aqui é a mesma leitura, sem relato, a cada
-// OLHEIRO_CONTA_MIN minutos (padrão 60, mínimo 15), para o Studio mostrar seguidores e visualizações com atraso de
-// no máximo uma hora. O botão « Ler agora » do Studio chama `lerInstagramAgora` (teto: uma leitura a cada 2 min).
-const LEITURA_MIN = Math.max(15, Number(process.env.OLHEIRO_CONTA_MIN) || 60);
-const LEITURA_MANUAL_INTERVALO_MS = 2 * 60_000;
-let lendo = false;
-function estadoLeitura() { try { return JSON.parse(fs.readFileSync(path.join(STATE_DIR, 'olheiro-conta.json'), 'utf8')); } catch { return null; } }
-async function lerInstagram({ origem = 'hora' } = {}) {
-  if (lendo || rodando) return { ocupado: true };
-  lendo = true;
-  try {
-    const logDir = path.join(STATE_DIR, 'logs', 'tarefas');
-    fs.mkdirSync(logDir, { recursive: true });
-    const logFile = path.join(logDir, `olheiro-conta-${diaCompacto()}.log`);
-    fs.appendFileSync(logFile, `\n=== ${new Date().toISOString()} · leitura da conta (${origem})\n`, 'utf8');
-    const r = await rodarUmaVez({ job: 'olheiro-conta', script: path.join(AGENTS_DIR, 'olheiro-instagram', 'run.js'), args: [] }, logFile);
-    const antes = estadoLeitura() || {};
-    const falhasSeguidas = r.exit === 0 ? 0 : (antes.falhas_seguidas || 0) + 1;
-    const e = { em: new Date().toISOString(), origem, exit: r.exit, ms: r.ms, falhas_seguidas: falhasSeguidas, ultima_linha: r.saida.split(/\r?\n/).filter(Boolean).slice(-1)[0] || '', log: path.relative(STATE_DIR, logFile) };
-    fs.writeFileSync(path.join(STATE_DIR, 'olheiro-conta.json'), JSON.stringify(e, null, 1), 'utf8');
-    if (falhasSeguidas === 3 && sentinels) {
-      try { sentinels.upsert(STATE_DIR, { origem: 'vigia', agente: 'olheiro-instagram', regra: 'olheiro_conta_falhando', severidade: 'media', titulo: 'Leitura de hora em hora do Instagram falhou 3 vezes seguidas: o Studio mostra números velhos', detalhe: `${e.ultima_linha} · log: ${e.log}`, evidencia: [{ metrica: 'exit', antes: '', depois: String(r.exit) }] }); } catch { /* fila */ }
-    }
-    return e;
-  } finally { lendo = false; }
-}
-/** Leitura pedida por uma pessoa (botão do Studio). Dentro de 2 min da última, devolve a última sem ir à Meta. */
-async function lerInstagramAgora() {
-  if (!process.env.IG_ACCESS_TOKEN) return { erro: 'sem_chave' };
-  const ultima = estadoLeitura();
-  if (ultima && ultima.exit === 0 && Date.now() - Date.parse(ultima.em) < LEITURA_MANUAL_INTERVALO_MS) return { ...ultima, recente: true };
-  const e = await lerInstagram({ origem: 'botao' });
-  if (e.ocupado) return { erro: 'ocupado' };
-  return e;
-}
-function startLeituraInstagram() {
-  setInterval(() => { lerInstagram().catch((err) => console.error('[olheiro-conta]', String(err && err.message || err))); }, LEITURA_MIN * 60_000).unref();
-  console.log(`[rotinas] leitura da conta do Instagram a cada ${LEITURA_MIN} min (OLHEIRO_CONTA_MIN)`);
-}
-
-module.exports = { start, executar, estado, saude, enabled, jobs, AGENTS_DIR, vigiarInstagram, lerInstagram, lerInstagramAgora, agendaJulien, vigiarReservas };
+module.exports = { start, executar, estado, saude, enabled, jobs, AGENTS_DIR };
 
 if (require.main === module) {
   // Execução manual (local ou dentro do container): node rotinas.js [--so <job>]

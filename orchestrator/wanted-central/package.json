@@ -1,0 +1,19 @@
+{
+  "name": "wanted-central",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Central Wanted Chauffeur - site /ride (reservas, agenda, links), Instagram (Olheiro), Studio (Estudio Viral) e redes sociais, num app proprio para o Julien e o Marlon",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node dev-local.cjs",
+    "test": "node --test test/*.test.js",
+    "senha": "node auth.js --senha"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.116.0"
+  },
+  "optionalDependencies": {
+    "pg": "^8.13.0"
+  }
+}

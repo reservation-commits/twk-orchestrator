@@ -8,7 +8,7 @@ const path = require('node:path');
 const http = require('node:http');
 
 const raiz = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-assistente-'));
-const { criar } = require('../../chauffeur.js');
+const { criar } = require('../chauffeur.js');
 let relogio = Date.parse('2026-12-09T10:00:00Z'); // 11:00 AM Paris, quarta
 const metaEnvios = [];
 const fetchImpl = async (url, init) => {

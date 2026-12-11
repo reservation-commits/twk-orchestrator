@@ -31,7 +31,7 @@
   const comoDataUrl = (blob) => new Promise((ok, erro) => { const fr = new FileReader(); fr.onload = () => ok(fr.result); fr.onerror = () => erro(new Error('leitura da foto')); fr.readAsDataURL(blob); });
   async function garantirFotos(ids) {
     const faltam = [...new Set(ids.filter((id) => id && !fotoUrl.has(id)))];
-    await Promise.all(faltam.map(async (id) => { try { const r = await fetch(`/api/estudio/midia/arquivo?id=${encodeURIComponent(id)}`, { headers: H.S.token ? { 'x-center-key': H.S.token } : {} }); if (!r.ok) throw new Error(); fotoUrl.set(id, await comoDataUrl(await r.blob())); } catch { fotoUrl.set(id, null); } }));
+    await Promise.all(faltam.map(async (id) => { try { const r = await fetch(`/api/estudio/midia/arquivo?id=${encodeURIComponent(id)}`, {}); if (!r.ok) throw new Error(); fotoUrl.set(id, await comoDataUrl(await r.blob())); } catch { fotoUrl.set(id, null); } }));
   }
   const idsDe = (p) => window.WCKit.quadrosDe(p).map((q) => q.photo).filter(Boolean);
   const urlFoto = (id) => fotoUrl.get(id) || null;
@@ -44,7 +44,7 @@
   }
   async function baixarKit(dia, p) {
     let srt = null;
-    if (p.formato === 'reel') { try { const r = await fetch(`/api/estudio/srt?dia=${dia}&reel=${encodeURIComponent(p.id)}`, { headers: H.S.token ? { 'x-center-key': H.S.token } : {} }); if (r.ok) srt = await r.text(); } catch { /* sem srt */ } }
+    if (p.formato === 'reel') { try { const r = await fetch(`/api/estudio/srt?dia=${dia}&reel=${encodeURIComponent(p.id)}`, {}); if (r.ok) srt = await r.text(); } catch { /* sem srt */ } }
     await fontes(); await garantirFotos(idsDe(p));
     await window.WCKit.baixar({ dia, peca: p, urlFoto, srt, prevoo: p.prevoo, idioma: 'pt', aoAvisar: (n) => H.toast(`Kit baixado: ${n} arquivo(s). Abra o LEIA-ME.`) });
   }
@@ -182,7 +182,7 @@
   document.addEventListener('click', async (ev) => {
     const b = ev.target.closest('button, a'); if (!b || !H) return;
     if (b.dataset.sug !== undefined && $('#c-dir')) { const t = $('#c-dir'); t.value = t.value.trim() ? `${t.value.trim()}; ${b.dataset.sug}` : b.dataset.sug; t.focus(); return; }
-    if (b.dataset.srt !== undefined) { ev.preventDefault(); try { const r = await fetch(b.getAttribute('href'), { headers: H.S.token ? { 'x-center-key': H.S.token } : {} }); if (!r.ok) throw new Error('não achei o Reel'); const url = URL.createObjectURL(new Blob([await r.text()], { type: 'application/x-subrip' })); const a = document.createElement('a'); a.href = url; a.download = `${b.getAttribute('href').split('reel=')[1]}.srt`; document.body.appendChild(a); a.click(); a.remove(); H.toast('Legendas baixadas'); } catch (e) { H.toast(e.message, true); } return; }
+    if (b.dataset.srt !== undefined) { ev.preventDefault(); try { const r = await fetch(b.getAttribute('href'), {}); if (!r.ok) throw new Error('não achei o Reel'); const url = URL.createObjectURL(new Blob([await r.text()], { type: 'application/x-subrip' })); const a = document.createElement('a'); a.href = url; a.download = `${b.getAttribute('href').split('reel=')[1]}.srt`; document.body.appendChild(a); a.click(); a.remove(); H.toast('Legendas baixadas'); } catch (e) { H.toast(e.message, true); } return; }
     if (b.dataset.a === 'desenhar-pacote') return desenharDoPacote(b.dataset.dia, b.dataset.tipo, b);
   });
   document.addEventListener('wc:idioma', (ev) => { idioma = ev.detail.lang; if (!H) return; for (const card of $$('.peca-c')) { const p = completa(card.dataset.peca); if (!p) continue; const dia = (card.querySelector('[data-a="kit"]') || {}).dataset ? card.querySelector('[data-a="kit"]').dataset.dia : ''; const comRemover = !!card.querySelector('[data-a="remover-peca"]'); const prev = card.querySelector('.peca-prev'); const html = cartaoPeca(p, dia, { comRemover }); const tmp = document.createElement('div'); tmp.innerHTML = html; const novo = tmp.firstElementChild; if (prev && prev.dataset.feito) { novo.querySelector('.peca-prev').replaceWith(prev); } card.replaceWith(novo); } });

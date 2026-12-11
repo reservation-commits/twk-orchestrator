@@ -2,11 +2,11 @@
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
-  const S = { token: localStorage.getItem('mc_key') || '', snap: null, links: null, periodo: 30, carregando: false };
+  const S = { snap: null, links: null, periodo: 30, carregando: false, hoje: null, dia: null };
   const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const n = (v) => Number(v || 0).toLocaleString('pt-BR');
   const pct = (a, b) => (b ? Math.round((100 * a) / b) : 0);
-  const headers = () => (S.token ? { 'x-center-key': S.token } : {});
+  const headers = () => ({}); // sessão por cookie (login da Central Wanted); 401 → /login
   const dataBr = (iso) => (iso ? new Date(iso).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'Europe/Paris' }) : '—');
   const quandoBr = (iso) => (iso ? new Date(iso).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', timeZone: 'Europe/Paris' }) : '—');
   const RES = { pedido: 'pedido', orcado: 'orçado', confirmado: 'confirmado', feito: 'feito', perdido: 'perdido', cancelado: 'cancelado' };
@@ -50,7 +50,7 @@
     const sel = (p) => `<select data-codigo="${esc(p.codigo)}" aria-label="resultado de ${esc(p.codigo)}">${Object.entries(RES).filter(([k]) => k !== 'pedido' || p.status === 'pedido').map(([k, v]) => `<option value="${k}" ${p.status === k ? 'selected' : ''}>${v}</option>`).join('')}</select>`;
     const PILLS = [['nova_reserva', 'ok', 'J', 'Julien avisado pela Aria'], ['nova_reserva_falhou', 'bad', 'J', 'aviso ao Julien falhou'], ['confirmacao_cliente', 'ok', 'C', 'cliente recebeu a confirmação no WhatsApp'], ['confirmacao_cliente_falhou', 'bad', 'C', 'confirmação ao cliente recusada pela Meta'], ['lembrete_vespera', 'ok', 'V', 'lembrete da véspera enviado'], ['lembrete_2h', 'ok', '2h', 'lembrete de 2 h enviado'], ['sem_canal', 'bad', '—', 'mensagens ao cliente desligadas (sem canal da Meta)'], ['nao_contatar', 'bad', '⊘', 'cliente pediu para não ser contatado'], ['sem_whatsapp', 'bad', '?', 'reserva sem WhatsApp']];
     const aviso = (p) => PILLS.filter(([k]) => (p.avisos || []).includes(k)).map(([, cls, txt, tit]) => `<span class="pill ${cls}" title="${esc(tit)}">${esc(txt)}</span>`).join('');
-    const pessoa = (p) => p.anonimizado_em ? '<i>apagado</i>' : `${esc(p.nome || '—')}${p.whatsapp_mascarado ? `<br><small>${esc(p.whatsapp_mascarado)}</small>` : ''}`;
+    const pessoa = (p) => p.anonimizado_em ? '<i>apagado</i>' : `<button class="nome" type="button" data-ficha="${esc(p.codigo)}" title="Abrir a ficha do cliente">${esc(p.nome || '—')}</button>${p.whatsapp_mascarado ? `<br><small>${esc(p.whatsapp_mascarado)}</small>` : ''}`;
     const trajeto = (p) => p.partida ? `${esc(p.partida)}${p.destino ? ` → ${esc(p.destino)}` : ''}${p.recado ? `<br><small title="${esc(p.recado)}">“${esc(p.recado.slice(0, 60))}${p.recado.length > 60 ? '…' : ''}”</small>` : ''}` : '—';
     $('#pedidos-body').innerHTML = `<div class="scroll"><table class="ped"><thead><tr><th>Código</th><th>Origem</th><th>Produto</th><th>Para quando</th><th>Quem embarca</th><th>Trajeto</th><th>Valor</th><th>Chegou</th><th>Resultado</th></tr></thead><tbody>
       ${s.pedidos.map((p) => `<tr><td class="cod">${esc(p.codigo)} ${aviso(p)}</td><td>${esc(p.origem_nome)}</td><td>${esc(p.produto_nome)}${p.horas ? ` · ${p.horas} h` : ''}${p.pessoas ? ` · ${p.pessoas} pess.` : ''}${p.imagens === 'ok' ? ' · 📷' : ''}</td><td>${p.data ? dataBr(p.data + 'T12:00:00') : '—'}${p.hora ? ` · ${esc(p.hora)}` : ''}</td><td>${pessoa(p)}</td><td>${trajeto(p)}</td><td>${eur(p.valor_cent)}${p.produto === 'soiree' ? ' + dîner' : ''}</td><td>${quandoBr(p.criado_em)}</td><td class="res-${esc(p.status)}">${sel(p)}</td></tr>`).join('')}
@@ -113,6 +113,89 @@
     await carregarAgenda();
   });
 
+  // ---------------------------------------------------------------- Hoje (camada 1, 11/12): a operação do dia e a ficha do cliente
+  const ACOES = { pedido: [['confirmado', 'Confirmar', 'pri'], ['orcado', 'Orçado', ''], ['perdido', 'Recusar', 'perigo']], orcado: [['confirmado', 'Confirmar', 'pri'], ['perdido', 'Recusar', 'perigo']], confirmado: [['feito', 'Feita', 'pri'], ['cancelado', 'Cancelar', 'perigo']], feito: [], perdido: [], cancelado: [] };
+  const PERGUNTA = { perdido: 'Recusar este pedido? O cliente NÃO é avisado automaticamente: a Aria ou o Julien respondem a ele.', cancelado: 'Cancelar esta corrida confirmada? O cliente NÃO é avisado automaticamente.' };
+  const pessoaLink = (p) => p.anonimizado_em ? '<i>apagado</i>' : `<button class="nome" type="button" data-ficha="${esc(p.codigo)}" title="Abrir a ficha do cliente">${esc(p.nome || '—')}</button>${p.whatsapp_mascarado ? `<small>${esc(p.whatsapp_mascarado)}</small>` : ''}`;
+  const botoes = (p) => (ACOES[p.status] || []).map(([st, rot, cls]) => `<button class="btn mini ${cls}" type="button" data-status="${st}" data-codigo="${esc(p.codigo)}">${rot}</button>`).join('');
+  const idiomaFlag = { fr: 'FR', en: 'EN', pt: 'PT' };
+  function linhaCorrida(p, { parado = false } = {}) {
+    return `<article class="corrida st-${esc(p.status)}${parado ? ' parada' : ''}" data-codigo="${esc(p.codigo)}">
+      <div class="hora"><b>${esc(p.hora || '—')}</b><span>${parado ? esc(dataBr(p.data ? p.data + 'T12:00:00Z' : null)) : esc(p.produto_nome)}</span></div>
+      <div class="quem">${pessoaLink(p)}<span class="meta">${parado ? esc(p.produto_nome) + ' · ' : ''}${p.pessoas ? p.pessoas + ' pess. · ' : ''}${p.idioma ? (idiomaFlag[p.idioma] || p.idioma) + ' · ' : ''}${esc(p.origem_nome)}${p.horas ? ` · ${p.horas} h` : ''}</span></div>
+      <div class="rota">${p.partida ? esc(p.partida) : '<i>partida não informada</i>'}${p.destino ? ` → ${esc(p.destino)}` : ''}${p.recado ? `<small title="${esc(p.recado)}">“${esc(p.recado.slice(0, 90))}${p.recado.length > 90 ? '…' : ''}”</small>` : ''}</div>
+      <div class="estado"><span class="pill st">${esc(RES[p.status] || p.status)}</span>${parado ? `<span class="pill bad">parado ${p.parado_min >= 60 ? Math.floor(p.parado_min / 60) + ' h' : p.parado_min + ' min'}</span>` : ''}<span class="valor">${eur(p.valor_cent)}</span></div>
+      <div class="acoes">${botoes(p)}<code>${esc(p.codigo)}</code></div>
+    </article>`;
+  }
+  function hoje() {
+    const h = S.hoje; const alvo = $('#hoje-body'); alvo.className = '';
+    if (!h) { alvo.innerHTML = '<p class="vazio">Não consegui ler o dia.</p>'; return; }
+    const ehHoje = h.dia === h.hoje;
+    $('#hoje-lede').textContent = `${ehHoje ? 'Hoje' : diaFr(h.dia)} · ${h.corridas.length} corrida(s) · ${h.a_responder} pedido(s) esperando resposta · ${h.amanha.total} amanhã (${h.amanha.confirmadas} confirmada(s)) · agora ${h.agora_paris} em Paris`;
+    const prox = h.proxima ? `${h.proxima.hora} · ${esc(h.proxima.produto_nome)} · ${esc(h.proxima.nome || '')}${h.proxima.partida ? ' · ' + esc(h.proxima.partida) : ''}` : (ehHoje ? 'nada mais hoje' : '—');
+    alvo.innerHTML = `
+      <div class="kpis hoje-kpis">
+        <div class="kpi destaque"><b>${h.proxima ? esc(h.proxima.hora) : '—'}</b><span>próxima corrida</span><span class="s">${prox}</span></div>
+        <div class="kpi ${h.totais.por_responder ? 'atencao' : 'bom'}"><b>${n(h.totais.confirmadas + h.totais.feitas)}</b><span>confirmadas ou feitas</span><span class="s">${n(h.totais.por_responder)} do dia sem resposta · ${eur(h.totais.valor_confirmado_cent)} confirmados</span></div>
+        <div class="kpi ${h.parados.length ? 'ruim' : 'bom'}"><b>${n(h.parados.length)}</b><span>pedidos parados</span><span class="s">mais de ${h.pendente_min} min sem resposta, de qualquer dia</span></div>
+        <div class="kpi"><b>${n(h.amanha.total)}</b><span>amanhã</span><span class="s">${n(h.amanha.confirmadas)} confirmada(s) · ${esc(diaFr(h.amanha.dia))}</span></div>
+      </div>
+      ${h.bloqueios.length ? `<p class="aviso">Bloqueio neste dia: ${h.bloqueios.map((b) => esc(b.de ? `${b.de}–${b.ate}` : 'dia inteiro') + (b.motivo ? ` (${esc(b.motivo)})` : '')).join(' · ')}.</p>` : ''}
+      ${h.parados.length ? `<h3 class="eyebrow ruim">Parados · responder agora</h3><div class="corridas">${h.parados.map((p) => linhaCorrida(p, { parado: true })).join('')}</div>` : ''}
+      <h3 class="eyebrow">${ehHoje ? 'As corridas de hoje' : 'As corridas do dia'}</h3>
+      ${h.corridas.length ? `<div class="corridas">${h.corridas.map((p) => linhaCorrida(p)).join('')}</div>` : '<p class="vazio">Nenhuma corrida neste dia.</p>'}
+      ${h.encerradas.length ? `<p class="nota">Encerradas neste dia: ${h.encerradas.map((p) => `${esc(p.codigo)} (${esc(RES[p.status])})`).join(' · ')}.</p>` : ''}
+      <p class="nota">Confirmar manda a confirmação ao cliente pela Meta quando o canal está ligado (uma vez). Recusar e Cancelar só mudam o status aqui: a resposta ao cliente é da Aria ou do Julien.</p>`;
+    alvo.querySelectorAll('[data-status]').forEach((b) => b.addEventListener('click', () => mudar(b.dataset.codigo, b.dataset.status, b)));
+  }
+  async function mudar(codigo, status, btn) {
+    if (PERGUNTA[status] && !confirm(PERGUNTA[status])) return;
+    if (btn) btn.disabled = true;
+    try {
+      const r = await fetch('/api/chauffeur/lead/resultado', { method: 'POST', headers: { 'content-type': 'application/json', ...headers() }, body: JSON.stringify({ codigo, resultado: status, por: 'painel' }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) { toast(`Não marcou ${codigo}: ${j.erro || j.error || r.status}`); return; }
+      toast(status === 'confirmado' ? (j.cliente && j.cliente.enviado ? `${codigo} confirmada · cliente avisado` : `${codigo} confirmada${j.cliente && j.cliente.motivo ? ' · cliente não avisado: ' + j.cliente.motivo : ''}`) : `${codigo}: ${RES[status]}`);
+      await Promise.all([carregarHoje(), carregar(true)]);
+    } finally { if (btn) btn.disabled = false; }
+  }
+  async function carregarHoje() {
+    const q = S.dia ? `?dia=${encodeURIComponent(S.dia)}` : '';
+    try { const r = await fetch('/api/chauffeur/hoje' + q, { headers: headers() }); if (r.status === 401) return gate(true); S.hoje = r.ok ? await r.json() : null; } catch { S.hoje = null; }
+    hoje();
+  }
+  let toastT = null;
+  function toast(msg) { const t = $('#toast'); if (!t) return alert(msg); t.textContent = msg; t.classList.add('on'); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('on'), 4200); }
+  // Ficha do cliente: abre num <dialog> a partir de qualquer nome clicável (Hoje e Pedidos).
+  async function abrirFicha(codigo) {
+    const d = $('#ficha'); const corpo = $('#ficha-body');
+    corpo.innerHTML = '<p class="vazio">Lendo a ficha…</p>'; if (!d.open) d.showModal();
+    const r = await fetch(`/api/chauffeur/cliente?codigo=${encodeURIComponent(codigo)}`, { headers: headers() });
+    const f = await r.json().catch(() => ({}));
+    if (!r.ok) { corpo.innerHTML = `<p class="vazio">${esc(f.error || 'ficha indisponível')}</p>`; return; }
+    const c = f.cliente, s = f.resumo;
+    corpo.innerHTML = `
+      <header class="ficha-topo"><h2>${esc(c.nome || 'Cliente')}</h2><p>${c.whatsapp ? `<code>${esc(c.whatsapp)}</code> · ` : ''}${c.idioma ? `fala ${esc(idiomaFlag[c.idioma] || c.idioma)} · ` : ''}${c.origem_habitual ? `chega por ${esc(c.origem_habitual)}` : ''}${c.partida_habitual ? ` · costuma partir de ${esc(c.partida_habitual)}` : ''}</p></header>
+      <div class="kpis ficha-kpis">
+        <div class="kpi"><b>${n(s.corridas)}</b><span>corridas</span><span class="s">${n(s.feitas)} feitas · ${n(s.confirmadas)} confirmadas</span></div>
+        <div class="kpi"><b>${eur(s.valor_feito_cent)}</b><span>já pagos em corridas feitas</span><span class="s">tabela aprovada em 16/11</span></div>
+        <div class="kpi ${s.canceladas + s.perdidas ? 'atencao' : ''}"><b>${n(s.canceladas + s.perdidas)}</b><span>canceladas ou perdidas</span><span class="s">primeira ${esc(s.primeira)} · última ${esc(s.ultima)}</span></div>
+      </div>
+      ${s.produtos.length ? `<p class="nota">O que pede: ${s.produtos.map(esc).join(' · ')}.</p>` : ''}
+      ${f.recados.length ? `<h3 class="eyebrow">Recados que deixou</h3><ul class="recados">${f.recados.map((x) => `<li><code>${esc(x.codigo)}</code> ${esc(x.data || '')} — “${esc(x.recado)}”</li>`).join('')}</ul>` : ''}
+      <h3 class="eyebrow">Corridas</h3>
+      <div class="scroll"><table class="ped"><thead><tr><th>Quando</th><th>Produto</th><th>Trajeto</th><th>Status</th><th>Valor</th><th>Código</th></tr></thead><tbody>
+        ${f.corridas.map((r) => `<tr><td>${esc(r.data || dataBr(r.criado_em))}${r.hora ? ' ' + esc(r.hora) : ''}</td><td>${esc(r.produto_nome)}${r.pessoas ? ` · ${r.pessoas} pess.` : ''}</td><td>${esc(r.partida || '—')}${r.destino ? ' → ' + esc(r.destino) : ''}</td><td class="res-${esc(r.status)}">${esc(RES[r.status] || r.status)}</td><td>${eur(r.valor_cent)}</td><td class="cod">${esc(r.codigo)}</td></tr>`).join('')}
+      </tbody></table></div>
+      <p class="nota">Leitura para quem está logado. Nada daqui é enviado ao cliente; a Aria só recebe o que a conversa pede.</p>`;
+  }
+  document.addEventListener('click', (e) => { const b = e.target.closest('[data-ficha]'); if (b) abrirFicha(b.dataset.ficha); });
+  $('#ficha-fechar').addEventListener('click', () => $('#ficha').close());
+  $('#ficha').addEventListener('click', (e) => { if (e.target === e.currentTarget) e.currentTarget.close(); });
+  $('#hoje-dia').addEventListener('change', (e) => { S.dia = e.target.value || null; carregarHoje(); });
+  $('#hoje-volta').addEventListener('click', () => { S.dia = null; $('#hoje-dia').value = ''; carregarHoje(); });
+
   function render(s) {
     $('#live').dataset.s = 'ok'; $('#live-t').textContent = 'ao vivo';
     pulso(s); origem(s); produto(s); pedidos(s); links();
@@ -125,21 +208,21 @@
     if (S.carregando) return; S.carregando = true;
     try {
       const r = await fetch(`/api/chauffeur/leads?dias=${S.periodo}`, { headers: headers() });
-      if (r.status === 401) return gate(true);
+      if (r.status === 401) return gate(true); // sem sessão: a Central Wanted manda ao login
       S.snap = await r.json();
       if (!S.links || fresco) { const l = await fetch('/api/chauffeur/links', { headers: headers() }); if (l.ok) S.links = await l.json(); }
       if (!S.agenda || fresco) carregarAgenda();
+      if (!S.hoje || fresco) carregarHoje();
       gate(false); render(S.snap);
     } catch (e) { $('#live').dataset.s = 'erro'; $('#live-t').textContent = 'falha: ' + e.message; }
     finally { S.carregando = false; }
   }
-  function gate(on) { $('#gate').hidden = !on; $('#app').style.visibility = on ? 'hidden' : 'visible'; }
+  function gate(on) { if (on) location.href = '/login?volta=' + encodeURIComponent(location.pathname + location.hash); }
     $('#atualizar').addEventListener('click', () => carregar(true));
   $('#periodo').addEventListener('click', () => { S.periodo = S.periodo === 30 ? 7 : 30; $('#periodo').textContent = `${S.periodo} dias`; carregar(true); });
-  $('#gate form').addEventListener('submit', (e) => { e.preventDefault(); S.token = $('#gate input').value.trim(); localStorage.setItem('mc_key', S.token); gate(false); carregar(true); });
   document.querySelectorAll('#nav a').forEach((a) => a.addEventListener('click', () => { document.querySelectorAll('#nav a').forEach((x) => x.classList.toggle('on', x === a)); }));
   const obs = new IntersectionObserver((es) => { for (const x of es) if (x.isIntersecting) { $('#topo-t').textContent = x.target.querySelector('h2').textContent; document.querySelectorAll('#nav a').forEach((a) => a.classList.toggle('on', a.getAttribute('href') === '#' + x.target.id)); } }, { rootMargin: '-40% 0px -55% 0px' });
   document.querySelectorAll('.sec').forEach((s) => obs.observe(s));
   carregar(false);
-  setInterval(() => { if (!document.hidden) carregar(false); }, 60_000);
+  setInterval(() => { if (!document.hidden) { carregar(false); carregarHoje(); } }, 60_000);
 })();
