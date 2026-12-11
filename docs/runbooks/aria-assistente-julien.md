@@ -47,7 +47,7 @@ Conferir que já existem (sem elas o modo não abre ou o áudio não é transcri
 - `OPENAI_API_KEY` — a transcrição do áudio (Whisper). Sem ela a Aria pede ao Julien para escrever.
 - `GOOGLE_MAPS_API_KEY` — para `wc_trajet`; sem ela o trajeto devolve só o link.
 
-Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-11-v30.1-idioma-como-trava`).
+Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-11-v30.2-idioma-exclusivo`; v30.2 corrige o detector, que classificava « Pode me dar o link do mapa desse local? » como inglês por « me » e « do »: só vocabulário exclusivo de um idioma conta).
 
 ### 2. Serviço da Central (`theworldkeys-maestro`)
 
