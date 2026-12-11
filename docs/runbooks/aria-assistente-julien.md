@@ -37,6 +37,8 @@ WANTED_EQUIPE=julien,marlon
 ```
 
 > v30 (10/12/2026): `julien,marlon` já é o padrão no código; a variável só precisa existir se for para restringir. O Márlon entra pelo próprio número em `TEAM_ALERT_WHATSAPP` e a Aria responde **no idioma da mensagem recebida** (francês ao Julien, português ou inglês ao Márlon), inclusive a leitura da ficha e a frase de resposta retida. O OUI vale também em português (« sim », « pode gravar », « isso ») e inglês (« yes »).
+>
+> v30.1 (11/12/2026): o idioma virou **trava de código**, não só prompt. Caso real: a v30 subiu com o histórico da conversa em francês e respondeu « Je viens de revérifier… » a « O que eu tenho para hoje? ». Agora `src/wanted/idioma.ts` detecta o idioma das frases curtas do balcão (pt/fr/en/es), o servidor avisa o modelo a cada turno em que idioma responder (a conversa lembra o último idioma para « sim » sozinho), e a saída é comparada com a entrada: divergiu → segunda tentativa estrita sem ferramentas; registro em `aria_outbound_log` evento `wanted:idioma`. Se ainda divergir, a primeira resposta sai mesmo assim (equipe: melhor em francês que nada) e fica registrada.
 
 Conferir que já existem (sem elas o modo não abre ou o áudio não é transcrito):
 
@@ -45,7 +47,7 @@ Conferir que já existem (sem elas o modo não abre ou o áudio não é transcri
 - `OPENAI_API_KEY` — a transcrição do áudio (Whisper). Sem ela a Aria pede ao Julien para escrever.
 - `GOOGLE_MAPS_API_KEY` — para `wc_trajet`; sem ela o trajeto devolve só o link.
 
-Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-10-v30-assistente-da-equipe`).
+Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-11-v30.1-idioma-como-trava`).
 
 ### 2. Serviço da Central (`theworldkeys-maestro`)
 
