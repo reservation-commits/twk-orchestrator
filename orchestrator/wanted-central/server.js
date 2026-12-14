@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const BUILD = '1.0.0-central-wanted-20261210';
+const BUILD = '1.0.1-central-wanted-20261214';
 const PORT = Number(process.env.PORT || 8791);
 const IS_PROD = process.env.NODE_ENV === 'production';
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
