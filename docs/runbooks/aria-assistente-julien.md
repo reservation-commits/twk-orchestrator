@@ -47,7 +47,7 @@ Conferir que já existem (sem elas o modo não abre ou o áudio não é transcri
 - `OPENAI_API_KEY` — a transcrição do áudio (Whisper). Sem ela a Aria pede ao Julien para escrever.
 - `GOOGLE_MAPS_API_KEY` — para `wc_trajet`; sem ela o trajeto devolve só o link.
 
-Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-14-v31-assistente-de-elite`; antes dela, `2026-12-11-v30.2-idioma-exclusivo`; v30.2 corrige o detector, que classificava « Pode me dar o link do mapa desse local? » como inglês por « me » e « do »: só vocabulário exclusivo de um idioma conta).
+Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-14-v32-faca-depois`; antes dela, `2026-12-14-v31-assistente-de-elite` e `2026-12-11-v30.2-idioma-exclusivo`; v30.2 corrige o detector, que classificava « Pode me dar o link do mapa desse local? » como inglês por « me » e « do »: só vocabulário exclusivo de um idioma conta).
 
 ### 2. Serviço da Central (`theworldkeys-maestro`)
 
@@ -81,6 +81,98 @@ Relatório: `reports/Assistentes pessoais de elite para a Aria.md`. Oito mudanç
 **Frase para o Julien** (conferir o texto oficial do art. R412-6-1 do Code de la route antes de publicar; fonte secundária: 135 € + 3 pontos): « Enregistre tes vocaux à l'arrêt — au volant, c'est 135 € et 3 points. La voiture te lit mes réponses. »
 
 Testes: `test/wanted.test.ts` passa a 15 blocos (hora, ticket/hash/idempotência, porta de conclusão, annule, leitura pt, nomes próprios).
+
+## v32 (14/12/2026) — o bloco « Faça depois » da pesquisa « Assistentes pessoais de elite para a Aria »
+
+Relatório: `reports/Assistentes pessoais de elite para a Aria.md` (itens 9 a 18). Dez mudanças; as que exigem aprovação externa
+(templates na Meta, troca do fornecedor de transcrição) estão **preparadas e desligadas**, com o que falta escrito aqui.
+`BUILD = 2026-12-14-v32-faca-depois`. O prompt do suporte não mudou (`promptHash` igual). Duas peças compartilhadas mudaram: `neutralizeSystemMarkers` (format.ts) passa a neutralizar também « [System: » e « [Système : » escritos por quem envia, e o webhook acrescenta a marca de mensagem encaminhada — que o turno de suporte descarta antes do modelo (index.ts).
+
+| # | Item da pesquisa | Onde | Estado |
+|---|---|---|---|
+| 9 | Teste comparativo de transcrição (Whisper × Voxtral × Scribe, keyterms de Toulouse) | `eval/bench-transcricao.ts`, régua pura em `src/wanted/transcricaoBench.ts`, `eval/transcricao/keyterms.json` | **preparado** — roda com as chaves; `src/media.ts` continua `whisper-1`. A troca é decisão do fundador, depois de 50 notas reais do Julien |
+| 10 | Briefing da véspera (~20h) e alerta de cliente não confirmado, por template | `src/wanted/briefing.ts` (puro), `src/wanted/briefingAgendador.ts` (relógio) | **preparado, desligado** — liga com `WANTED_BRIEFING=on` + 3 templates aprovados (abaixo) |
+| 11 | Conflito como janela ocupada ampliada, com buffer e explicação de uma linha | `src/wanted/agenda.ts`; `wc_disponibilite`, `wc_enregistrer`, `wc_modifier`, `wc_marge` | em código |
+| 12 | Memória de hábito oferecida (« Comme d'habitude ? »), com contador e expiração | `src/wanted/habitos.ts`; `wc_preparer`, `wc_memoire` | em código |
+| 13 | Validador separado com `justification` obrigatória em toda escrita | `src/wanted/validador.ts`; as 6 ferramentas de escrita; `webhook.ts` marca mensagem encaminhada | em código |
+| 14 | Botões Confirmer / Corriger / Annuler no read-back | `src/wanted/botoes.ts`; `agente.ts` (`sendInteractiveButtons`) | em código |
+| 15 | Compare-and-set no commit | `agenda.ts` (`diffRegistro`), `ficha.ts` (snapshots), `wc_modifier`, `wc_enregistrer` | em código |
+| 16 | Juiz binário por critério e taxa de correção após read-back | `src/wanted/juiz.ts`; `/health → etapas.wanted.taxa_correcao_30d`; log `wanted:juiz` | em código (o pass^k com cenários sintéticos precisa do modelo: fica para a bancada de evals) |
+| 17 | Resumo semanal, segunda 8:00 AM | `briefing.ts` (`resumoSemanal`), agendador | **preparado, desligado** (mesmo interruptor do item 10) |
+| 18 | Cotação com tabela × acordado, inclui, cancelamento e validade 24 h | `src/wanted/cotacao.ts`; `wc_devis`; `orcado` expira na agenda e no `wc_statut` | em código |
+
+### Como funciona agora, no WhatsApp do Julien
+
+1. **Leitura com botões.** A ficha de 3 linhas chega como mensagem interativa com **Confirmer / Corriger / Annuler**. « Confirmer »
+   vale OUI só para ESSA ficha (o id do botão carrega o ticket; um botão velho não aprova uma ficha nova). « Corriger » → « Quel
+   champ ? ». « Annuler » → « Fiche abandonnée, rien d'enregistré. » Ditar « oui » continua valendo.
+2. **Toda escrita cita a autorização.** `wc_enregistrer`, `wc_modifier`, `wc_statut`, `wc_bloquer`, `wc_debloquer` e
+   `wc_annuler_derniere` exigem `justification` = trecho literal da mensagem do Julien (deste turno ou do anterior). Um validador
+   sem modelo confere; « oui »/« ok » curtos só valem como palavra inteira. **Mensagem encaminhada** (a Meta marca; o webhook
+   acrescenta `[Système : message transféré]`) ou bloco citado (« X a écrit : », « > ») **nunca autoriza**: a Aria resume e pergunta
+   o que ele quer fazer. Regra 4 da constituição em código.
+3. **Conflito explicado.** Cada corrida ocupa `[partida − trajeto − marge, fim + marge]` (marge 15 min por padrão,
+   `WANTED_BUFFER_MIN`; « mets 20 minutes de marge » → `wc_marge`, e o ajuste dele nunca é sobrescrito). Choque devolve UMA linha:
+   « Chevauche la course de 9:00 PM · Mme Lefèvre : il faut 15 min de marge avant et après chaque course. » e os horários livres.
+   `wc_enregistrer` **relê a agenda antes de gravar**: conflito = explicação, não gravação; o ticket fica armado para o « quand même »
+   do Julien no message seguinte (`malgre_conflit=true`; a Central ainda pode recusar com 409). A Aria nunca replaneja sozinha.
+4. **Compare-and-set.** Tudo que o modelo leu (`wc_fiche`, `wc_agenda`, resultado de escrita) vira snapshot por código. `wc_modifier`
+   relê antes de escrever; se um campo crítico mudou (painel, outra corrida), devolve « La fiche a changé depuis ta lecture : heure
+   9:00 PM → 10:00 PM. » e não escreve; na chamada seguinte o snapshot já é o atual.
+5. **Hábito oferecido, nunca aplicado.** A memória aprende SÓ de corrida gravada após o OUI (nome, produto, partida, pessoas, hora,
+   preço acordado; sem telefone; partida/destino com marca de residência ou saúde ficam de fora). A partir da 2.ª corrida igual, com
+   só o nome, `wc_preparer` devolve a PERGUNTA « Comme d'habitude ? Night Ride · Grand Hôtel de l'Opéra · 2 personnes · 8:00 PM ».
+   Expira em 90 dias sem reconfirmação. « qu'est-ce que tu sais de X ? » lista; « oublie X » apaga. Persistência: `WANTED_HABITOS_PATH`
+   (arquivo JSON no volume); sem ela, some no deploy.
+6. **Cotação.** `wc_devis` devolve tabela e acordado separados, a diferença com motivo, e o texto para o cliente (o Julien repassa):
+   « Night Ride · 250 € (inclus 15 min d'attente, péages) · annulation gratuite jusqu'à 24 h avant, 50 % ensuite · Offre valable
+   jusqu'au mardi 15/12 11:00 AM. » Preço fora da tabela: só o Julien, e com motivo (o Márlon é recusado por código, também no
+   `wc_preparer` e no `wc_modifier`). Devis com mais de 24 h aparece « expiré » na agenda e não pode virar `confirmado` sem recotar.
+   **[suposição]** a política « grátis até 24 h antes, 50 % depois » está em `cotacao.ts` como constante: conferir com o Julien antes
+   de o primeiro devis sair.
+7. **Juiz binário.** A cada turno, sete critérios 0/1 por evidência (idioma da prosa, leitura = objeto, nenhum código sem
+   ferramenta, « feito » só com sucesso, autorização citada, concisão, nenhum prazo de terceiro); cada zero vai ao
+   `aria_outbound_log` como `wanted:juiz` com o motivo. A **taxa de correção após read-back** (corrigidas ÷ (confirmadas +
+   corrigidas), 30 dias) está em `/health → etapas.wanted.taxa_correcao_30d`. Meta: estável e baixa por algumas semanas antes de ligar
+   o briefing e o hábito (conclusão da pesquisa).
+
+### O que falta para ligar o briefing, o alerta e o resumo (fundador)
+
+1. Submeter **três templates utility** no WhatsApp Manager, em fr e pt (nomes sugeridos; se a Meta aprovar outros, é só pôr nas variáveis):
+   - `wanted_briefing_veille` — « Demain {{1}} : {{2}}, première à {{3}}. {{4}} Réponds « détail » pour les fiches. »
+     ({{1}} dia, {{2}} « 2 courses », {{3}} primeira hora, {{4}} « Tout est confirmé. » ou « 1 à confirmer. »)
+   - `wanted_client_non_confirme` — « Course {{1}} à {{2}} ({{3}}) : le client n'a pas confirmé. Tu veux que je relance ? »
+   - `wanted_resume_semaine` — « Semaine du {{1}} : {{2}} courses faites, {{3}} encaissés. Détail dans la conversation. »
+2. Na Aria (Easypanel → Environment): `WANTED_BRIEFING=on`, `WANTED_TPL_BRIEFING`, `WANTED_TPL_NAO_CONFIRMADO`, `WANTED_TPL_RESUMO`
+   (os nomes aprovados), opcional `WANTED_BRIEFING_HORA` (padrão `8:00 PM`, a hora é do Julien) e `WANTED_TPL_LOCALE` (vazio = fr
+   para o Julien, pt_BR para o Márlon). `/health → etapas.wanted.briefing.falta` lista o que ainda não está.
+3. Regras já em código: um briefing por pessoa por dia; silêncio em dia sem corrida; alerta de não-confirmado uma vez por corrida
+   (corridas nas próximas 24 h ainda `pedido`/`orcado`), conferido a cada hora cheia; resumo às segundas 8:00 AM (Paris); tudo em
+   `aria_outbound_log` (`wanted:briefing_veille`, `wanted:client_non_confirme`, `wanted:resume_semaine`). A ficha completa do dia
+   (texto livre) sai quando ele responde « détail » — é o turno normal.
+
+### O que falta para o teste de transcrição (fundador + Julien)
+
+1. Exportar 50 notas de voz reais do Julien para `eval/transcricao/amostras/NNN.ogg` e escrever a referência `NNN.txt` à mão
+   (nomes, hotéis e lugares com maiúscula). A pasta está no `.gitignore` (PII) e não entra no zip.
+2. Chaves no ambiente local, só as do fornecedor testado: `OPENAI_API_KEY`, `MISTRAL_API_KEY`, `ELEVENLABS_API_KEY`.
+3. `node --import tsx eval/bench-transcricao.ts eval/transcricao/amostras --fornecedores whisper,voxtral,scribe` → WER médio, acerto por
+   campo (hora, preço, nome, keyterms) e latência por fornecedor, gravados em JSON. **[suposição]** o nome do parâmetro de
+   keyterms do Scribe v2 e do Voxtral: o runner manda o campo documentado na data e anota se a API recusou; conferir antes de citar números.
+4. Decisão de trocar (ou não) é do fundador. Sem o teste próprio, não trocar (risco médio da pesquisa).
+
+### Lacunas conhecidas
+
+- A Central (`orchestrator/wanted-central/chauffeur.js`) ainda não lê `ignorar=<código>` no `GET /api/chauffeur/agenda` (o PATCH já
+  ignora). A Aria já manda o parâmetro e, enquanto a Central não o honra, retira ela mesma o bloco que contém a partida da própria
+  corrida ao modificar hora. Uma linha a mudar na Central, fora deste repositório.
+- A reação ✅ como recibo leve e o indicador de digitação só quando a resposta demora (item 14) não entraram: o turno do modo Wanted
+  não recebe o id da mensagem recebida; `markAsReadWithTyping` já roda no webhook para todos.
+- O pass^k com cenários sintéticos repetidos 5–8× (« change l'heure », « non, 10 heures », « comme d'habitude ») precisa do modelo e
+  de uma Central simulada: fica como bancada de evals, não como teste de unidade.
+
+Testes: `test/wanted.test.ts` passa a 25 blocos (+10 da v32: agenda e compare-and-set, validador, hábito, cotação, botões, juiz e
+métrica, briefing e resumo, agendador com relógio falso, bancada de transcrição, ferramentas novas).
 
 ## Travas que valem em todo áudio
 
