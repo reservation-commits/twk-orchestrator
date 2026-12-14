@@ -47,7 +47,7 @@ Conferir que já existem (sem elas o modo não abre ou o áudio não é transcri
 - `OPENAI_API_KEY` — a transcrição do áudio (Whisper). Sem ela a Aria pede ao Julien para escrever.
 - `GOOGLE_MAPS_API_KEY` — para `wc_trajet`; sem ela o trajeto devolve só o link.
 
-Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-11-v30.2-idioma-exclusivo`; v30.2 corrige o detector, que classificava « Pode me dar o link do mapa desse local? » como inglês por « me » e « do »: só vocabulário exclusivo de um idioma conta).
+Depois: **Deploy** da Aria (zip novo, `BUILD = 2026-12-14-v31-assistente-de-elite`; antes dela, `2026-12-11-v30.2-idioma-exclusivo`; v30.2 corrige o detector, que classificava « Pode me dar o link do mapa desse local? » como inglês por « me » e « do »: só vocabulário exclusivo de um idioma conta).
 
 ### 2. Serviço da Central (`theworldkeys-maestro`)
 
@@ -64,6 +64,23 @@ Nenhuma variável nova. **Deploy** com o commit 4.19 (Build Path `/orchestrator`
   3. « Oui » → « Enregistré : WTD-R-XXXX » e a pergunta pelo WhatsApp do cliente. Conferir em `/chauffeur` que a corrida está `confirmado` por `julien`.
   4. « Bloque dimanche » → bloqueado; a página /ride mostra o dia fechado.
   5. Marcar a corrida de teste como `cancelado` em `/chauffeur`.
+
+## v31 (14/12/2026) — o bloco « Faça agora » da pesquisa « Assistentes pessoais de elite para a Aria »
+
+Relatório: `reports/Assistentes pessoais de elite para a Aria.md`. Oito mudanças, todas em código, nenhuma só em prompt:
+
+1. **Ticket com hash dos campos críticos + idempotência.** `hashFicha` (produto, data, hora, pessoas, horas, nome, partida, destino, origem, valor, status, WhatsApp). Mesma ficha preparada de novo = mesmo ticket; campo diferente = ticket novo e o velho morre. O mesmo ticket gravado duas vezes devolve o mesmo código sem segunda escrita; a mesma corrida preparada de novo em 10 min é apontada como já gravada. A Central recebe `chave_idempotencia` (ignorada por ela hoje, pronta para quando a tratar).
+2. **« Enregistré » só com sucesso explícito.** As ferramentas marcam as escritas confirmadas no turno; a porta barra qualquer verbo de conclusão (enregistré, registrado, modifié, annulé, bloqué…) sem escrita confirmada, salvo negação (« je n'ai pas enregistré »). Erro da Central vira « enregistrement NON fait (…) ».
+3. **Leitura e recibo por template, a partir do objeto**, no idioma de quem fala (fr/pt/en/es): linha 1 data e hora; linha 2 produto, nome, pessoas, trajeto; linha 3 valor, origem, WhatsApp mascarado e a única pergunta. Recibo: « Enregistré · WTD-R-4Q7P · lundi 15/12 · 8:00 PM · Night Ride · 250 €. »
+4. **Hora por código** (`normalizarHora`): « 21h », « 21 h 30 », « 9h du soir », « 9 da noite », « 4 da tarde », « 12h », « 0h30 » resolvem; « 9 heures » nua é ambígua e volta como hipótese pelo produto (noturno → PM) com pergunta « matin ou soir ? ». Nunca grava hora não resolvida. Vale para preparar, modificar, disponibilidade e bloqueio.
+5. **Idioma em camadas**: mensagem com sinal claro → idioma lembrado da conversa → perfil fixo (Julien = fr, Márlon = pt). Nomes próprios no meio da frase e links não contam.
+6. **Correção em um passo e « annule ».** Correção de campo refaz a leitura só com o campo mudado (o hash cuida do ticket). « annule » / « desfaz » / « undo » → `wc_annuler_derniere`: corrida registrada → cancelada; modificação → valores de antes; statut → statut de antes; bloqueio → retirado. Janela de uma hora, só a última escrita.
+7. **Texto para o TTS do carro**: emoji retirado antes do envio; dias por extenso (« lundi 15/12 »), « personnes » em vez de « pers. »; turno fechado com ponto quando nada está pendente.
+8. **« ok » solto não aprova em lote**: o OUI só grava a ficha lida na mensagem imediatamente anterior; dois turnos depois, a Aria relê antes de qualquer gravação.
+
+**Frase para o Julien** (conferir o texto oficial do art. R412-6-1 do Code de la route antes de publicar; fonte secundária: 135 € + 3 pontos): « Enregistre tes vocaux à l'arrêt — au volant, c'est 135 € et 3 points. La voiture te lit mes réponses. »
+
+Testes: `test/wanted.test.ts` passa a 15 blocos (hora, ticket/hash/idempotência, porta de conclusão, annule, leitura pt, nomes próprios).
 
 ## Travas que valem em todo áudio
 
