@@ -9,25 +9,154 @@
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><defs><linearGradient id='g' x1='0' x2='1' y1='0' y2='1'><stop offset='0' stop-color='%238b5cf6'/><stop offset='.5' stop-color='%23ff4fa3'/><stop offset='1' stop-color='%236fd3ff'/></linearGradient></defs><rect width='32' height='32' rx='8' fill='%230b0714'/><path d='M6 20l3-7h14l3 7v5H6z' fill='none' stroke='url(%23g)' stroke-width='2'/><circle cx='11' cy='24' r='2' fill='url(%23g)'/><circle cx='21' cy='24' r='2' fill='url(%23g)'/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Yellowtail&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Yellowtail&display=swap">
   <link rel="stylesheet" href="/estudio/estudio.css">
-  <link rel="stylesheet" href="/app.css">
+  <link rel="stylesheet" href="/inicio.css?v=120">
 </head>
-<body>
-  <main class="hub">
-    <header class="hub-topo">
+<body class="inicio">
+  <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+
+  <div class="app" id="app">
+    <aside class="rail" aria-label="Áreas da Central">
       <a class="marca" href="/"><span>Wanted Chauffeur</span><i>Central</i></a>
-      <div class="hub-quem"><span id="quem">…</span><button class="btn mini" id="sair" type="button">Sair</button></div>
-    </header>
-    <section class="cartoes">
-      <a class="cartao" href="/chauffeur"><h2>Hoje · Corridas e pedidos</h2><p>A operação do dia: as corridas em ordem, os pedidos parados, a ficha de cada cliente, a agenda e os bloqueios do Julien, os links por rede.</p><span class="n" id="n-site">—</span></a>
-      <a class="cartao" href="/estudio"><h2>Studio</h2><p>O pacote de conteúdo do dia, a bancada de Reels, a área Criar com fotos reais, o laboratório de ganchos e o desempenho.</p><span class="n" id="n-studio">—</span></a>
-      <a class="cartao" href="/redes"><h2>Redes</h2><p>Instagram lido pela API oficial (seguidores, Reels, comentários esperando) e as próximas redes, cada uma com o que falta para ligar.</p><span class="n" id="n-redes">—</span></a>
-      <a class="cartao" href="/sistema"><h2>Sistema</h2><p>Rotinas (Olheiro, Estúdio, agenda das 9:00 AM, vigias), relato ao MAESTRO, ações que precisam de uma pessoa e o que falta no ambiente.</p><span class="n" id="n-sistema">—</span></a>
-    </section>
-    <p class="rodape" id="rodape"></p>
-  </main>
+      <nav id="nav" aria-label="Navegação">
+        <a href="/" class="on" data-tecla="i"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>Início</span><kbd>g i</kbd></a>
+        <a href="/chauffeur" data-tecla="h"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 17l2-6h10l2 6v3H5z"/><circle cx="8.5" cy="20" r="1.5"/><circle cx="15.5" cy="20" r="1.5"/></svg><span>Hoje · Corridas</span><kbd>g h</kbd></a>
+        <a href="/estudio" data-tecla="s"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9l5 3-5 3z"/></svg><span>Studio</span><kbd>g s</kbd></a>
+        <a href="/redes" data-tecla="r"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg><span>Redes</span><kbd>g r</kbd></a>
+        <a href="/sistema" data-tecla="t"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Sistema</span><kbd>g t</kbd></a>
+      </nav>
+      <div class="rail-relogio" aria-live="off">
+        <span class="eyebrow">Toulouse · Paris</span>
+        <b id="relogio" class="mono">--:--</b>
+        <small id="relogio-dia">—</small>
+      </div>
+      <div class="rail-pe">
+        <div class="quem"><i id="quem-ini">·</i><div><b id="quem">…</b><small id="build">Central Wanted</small></div><button class="btn mini fantasma" id="sair" type="button" title="Sair">Sair</button></div>
+      </div>
+    </aside>
+
+    <div class="palco">
+      <header class="topo">
+        <div class="topo-titulo">
+          <h1 class="topo-t" id="saudacao">Boa noite.</h1>
+          <p class="topo-s" id="topo-s">Lendo a operação…</p>
+        </div>
+        <div class="topo-acoes">
+          <button class="btn busca" id="abrir-busca" type="button" aria-label="Buscar ou ir para (Ctrl+K)"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><span>Buscar cliente, código, área…</span><kbd>Ctrl K</kbd></button>
+          <button class="btn mini anel" id="atualizar" type="button" title="Atualizar agora (r)"><svg class="anel-svg" viewBox="0 0 36 36" aria-hidden="true"><circle class="anel-fundo" cx="18" cy="18" r="15.5"/><circle class="anel-prog" id="anel-prog" cx="18" cy="18" r="15.5"/></svg><span id="atualizar-t">atualizar</span></button>
+        </div>
+      </header>
+
+      <div class="barra-estado" id="barra-estado" aria-label="Estado do sistema">
+        <span class="estado-item" data-s="?"><i></i><b>Aria</b><small>—</small></span>
+        <span class="estado-item" data-s="?"><i></i><b>Olheiro</b><small>—</small></span>
+        <span class="estado-item" data-s="?"><i></i><b>Chave da Meta</b><small>—</small></span>
+        <span class="estado-item" data-s="?"><i></i><b>Rotinas</b><small>—</small></span>
+        <span class="estado-item" data-s="?"><i></i><b>IA</b><small>—</small></span>
+        <span class="agora" id="agora">—</span>
+      </div>
+
+      <main class="cockpit" id="cockpit">
+
+        <!-- Linha A: a próxima corrida + os três números do dia -->
+        <section class="carta hero" id="hero" aria-labelledby="hero-t">
+          <div class="hero-luz" aria-hidden="true"></div>
+          <header>
+            <span class="eyebrow" id="hero-eyebrow">Próxima corrida</span>
+            <span class="chip" id="hero-chip">—</span>
+          </header>
+          <div class="hero-corpo" id="hero-corpo">
+            <div class="skel-linha"></div>
+          </div>
+          <footer class="hero-pe" id="hero-pe"></footer>
+        </section>
+
+        <section class="kpis-dia" aria-label="Os números do dia">
+          <article class="carta kpi" data-k="confirmadas">
+            <span class="eyebrow">Confirmadas hoje</span>
+            <b class="kpi-n mono" data-alvo="0">—</b>
+            <small class="kpi-s">—</small>
+          </article>
+          <article class="carta kpi" data-k="valor">
+            <span class="eyebrow">Valor do dia</span>
+            <b class="kpi-n mono" data-alvo="0">—</b>
+            <small class="kpi-s">—</small>
+          </article>
+          <article class="carta kpi" data-k="responder">
+            <span class="eyebrow">A responder</span>
+            <b class="kpi-n mono" data-alvo="0">—</b>
+            <small class="kpi-s">—</small>
+          </article>
+        </section>
+
+        <!-- Linha B: a linha do dia + o que está parado -->
+        <section class="carta linha-dia" id="linha-dia" aria-labelledby="linha-t">
+          <header><h2 id="linha-t">Linha do dia</h2><span class="sub" id="linha-s">—</span><a class="btn mini fantasma" href="/chauffeur#hoje">Abrir o dia →</a></header>
+          <ol class="timeline" id="timeline"><li class="skel-linha"></li><li class="skel-linha"></li></ol>
+        </section>
+
+        <section class="carta parados" id="parados" aria-labelledby="parados-t">
+          <header><h2 id="parados-t">Pedidos parados</h2><span class="chip" id="parados-chip">—</span></header>
+          <ul class="lista" id="parados-lista"><li class="skel-linha"></li></ul>
+          <footer><a class="btn mini" href="/chauffeur#pedidos">Ver todos os pedidos</a></footer>
+        </section>
+
+        <!-- Linha C: pulso de 30 dias -->
+        <section class="carta pulso" id="pulso" aria-labelledby="pulso-t">
+          <header><h2 id="pulso-t">Pulso · 30 dias</h2><span class="sub" id="pulso-s">de onde vêm os pedidos</span></header>
+          <div class="pulso-grid">
+            <div class="ck-funil" id="funil"></div>
+            <div class="origens" id="origens"></div>
+          </div>
+          <div class="spark" id="spark-pedidos"></div>
+        </section>
+
+        <section class="carta produtos" id="produtos" aria-labelledby="produtos-t">
+          <header><h2 id="produtos-t">O que pedem</h2><span class="sub">por produto · 30 dias</span></header>
+          <div class="donut-wrap" id="donut"></div>
+        </section>
+
+        <section class="carta instagram" id="instagram" aria-labelledby="ig-t">
+          <header><h2 id="ig-t">@wantedchauffeur</h2><span class="chip" id="ig-chip">—</span></header>
+          <div class="ig-corpo" id="ig-corpo"><div class="skel-linha"></div></div>
+          <footer class="ig-pe"><button class="btn mini" id="ig-ler" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span id="ig-ler-t">Ler agora</span></button><a class="btn mini fantasma" href="/estudio#desempenho">Desempenho →</a></footer>
+        </section>
+
+        <!-- Linha D: Studio, Sistema, amanhã -->
+        <section class="carta studio" id="studio" aria-labelledby="studio-t">
+          <header><h2 id="studio-t">Studio</h2><span class="chip" id="studio-chip">—</span></header>
+          <div class="studio-corpo" id="studio-corpo"><div class="skel-linha"></div></div>
+          <footer><a class="btn mini" href="/estudio">Abrir o Studio</a><a class="btn mini fantasma" href="/estudio#criar">Criar peça</a></footer>
+        </section>
+
+        <section class="carta sistema" id="sistema" aria-labelledby="sistema-t">
+          <header><h2 id="sistema-t">Sistema</h2><span class="chip" id="sistema-chip">—</span></header>
+          <ul class="sistema-lista" id="sistema-lista"><li class="skel-linha"></li></ul>
+          <footer><a class="btn mini" href="/sistema">Rotinas e ambiente</a></footer>
+        </section>
+
+        <section class="carta amanha" id="amanha" aria-labelledby="amanha-t">
+          <header><h2 id="amanha-t">Amanhã e agenda</h2><span class="sub" id="amanha-s">—</span></header>
+          <div class="amanha-corpo" id="amanha-corpo"><div class="skel-linha"></div></div>
+          <div class="agenda-14" id="agenda-14" aria-label="Próximos 14 dias"></div>
+          <footer><a class="btn mini fantasma" href="/chauffeur#agenda">Bloquear um dia →</a></footer>
+        </section>
+
+        <p class="rodape" id="rodape"></p>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="busca" class="busca-dialog" aria-label="Buscar ou ir para">
+    <form method="dialog" class="busca-card" id="busca-form">
+      <label class="busca-campo"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="busca-input" type="search" placeholder="Nome do cliente, código WTD-…, ou uma área" autocomplete="off" spellcheck="false"><kbd>Esc</kbd></label>
+      <ol class="busca-lista" id="busca-lista"></ol>
+      <p class="busca-dica"><kbd>↑</kbd><kbd>↓</kbd> navegar · <kbd>Enter</kbd> abrir · <kbd>g</kbd> + letra vai direto a uma área</p>
+    </form>
+  </dialog>
+
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="/app.js"></script>
+  <script src="/inicio.js?v=120"></script>
 </body>
 </html>
