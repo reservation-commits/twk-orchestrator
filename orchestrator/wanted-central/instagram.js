@@ -9,8 +9,11 @@
  *   GET  /api/instagram/diario        → linhas do journal.jsonl no formato da skill (para o balanço)
  *   GET  /api/instagram/comentarios   → fila do que espera resposta (?classe=reserva|pergunta|elogio|outro)
  *   POST /api/instagram/anotar        → { id: "IG-…", pilier?, personnage?, ville?, ecran?, accroche? }
- *   POST /api/instagram/ler           → pede ao Olheiro uma leitura da conta agora (botão « Ler agora » do Studio) e
- *                                       devolve o resumo novo; dentro de 2 min da última leitura, devolve a última.
+ *   POST /api/instagram/ler           → pede ao Olheiro uma leitura da conta agora (botão « Ler agora » do Studio).
+ *                                       Responde NA HORA (15/12): 202 { iniciada, id } e a leitura corre em segundo
+ *                                       plano; 202 { ja_rodando } se outra está em curso; 200 { recente, resumo } se a
+ *                                       última tem menos de 2 min. Nunca segura a conexão (o proxy cortava aos 120 s).
+ *   GET  /api/instagram/leitura       → estado da leitura: rodando / concluída às … / falhou: motivo, próxima automática
  *
  * As anotações valem na hora (o diário é refeito com elas) e na próxima rodada do Olheiro.
  */
@@ -21,7 +24,7 @@ const PILARES = ['entree', 'nuit', 'a-bord', 'coulisses', 'riviera'];
 const PERSONAGENS = ['Le Vice', 'Le Fugitif', 'L\'Agent', 'Le Partenaire', 'Le Tatoué'];
 const CAMPOS = ['pilier', 'personnage', 'ville', 'ecran', 'accroche'];
 
-function criar({ stateDir, agentsDir, lerAgora = null }) {
+function criar({ stateDir, agentsDir, lerAgora = null, estadoLeitura = null }) {
   const dir = () => path.join(stateDir, 'agents', 'olheiro-instagram');
   const lerJson = (f, padrao) => { try { return JSON.parse(fs.readFileSync(f, 'utf8')); } catch { return padrao; } };
   const lerDiario = () => { try { return fs.readFileSync(path.join(dir(), 'journal.jsonl'), 'utf8').split(/\r?\n/).filter(Boolean).map((l) => JSON.parse(l)); } catch { return []; } };
@@ -35,6 +38,12 @@ function criar({ stateDir, agentsDir, lerAgora = null }) {
     try { fs.unlinkSync(tmp); } catch { /* fica para trás, inofensivo */ }
   }
   const semDados = { erro: 'O Olheiro do Instagram ainda não leu a conta (sem chave no Easypanel ou rotina ainda não rodou).', ligado: !!process.env.IG_ACCESS_TOKEN };
+  /** Estado da leitura para o painel: rodando / concluída / falhou, próxima automática, e quando o resumo em disco foi lido. */
+  function estadoDaLeitura() {
+    const base = estadoLeitura ? estadoLeitura() : { ligado: !!process.env.IG_ACCESS_TOKEN, rodando: false, ultima: null, proxima_automatica_em: null };
+    const r = lerJson(path.join(dir(), 'resumo.json'), null);
+    return { ...base, ligado: !!process.env.IG_ACCESS_TOKEN, resumo_em: r ? r.atualizado_em || null : null, tem_resumo: !!r, chave_vence_em: /^\d{4}-\d{2}-\d{2}$/.test(process.env.IG_TOKEN_EXPIRA_EM || '') ? process.env.IG_TOKEN_EXPIRA_EM : null };
+  }
 
   function anotar(corpo) {
     const id = String(corpo && corpo.id || '');
@@ -97,17 +106,20 @@ function criar({ stateDir, agentsDir, lerAgora = null }) {
       });
       return true;
     }
+    if (u.pathname === '/api/instagram/leitura' && req.method === 'GET') {
+      json(res, 200, estadoDaLeitura());
+      return true;
+    }
     if (u.pathname === '/api/instagram/ler' && req.method === 'POST') {
-      const resumoAtual = () => { const r = lerJson(path.join(dir(), 'resumo.json'), null); return r ? { ...r, fila_comentarios: undefined, comentarios_na_fila: r.fila_comentarios.length } : null; };
+      const resumoAtual = () => { const r = lerJson(path.join(dir(), 'resumo.json'), null); return r ? { ...r, fila_comentarios: undefined, comentarios_na_fila: (r.fila_comentarios || []).length } : null; };
       if (!lerAgora || !process.env.IG_ACCESS_TOKEN) { json(res, 409, { erro: 'O Olheiro não está ligado nesta Central (sem IG_ACCESS_TOKEN no Easypanel).', ligado: false }); return true; }
-      lerAgora().then((e) => {
-        if (e && e.erro === 'ocupado') return json(res, 409, { erro: 'Outra leitura está em andamento: tente de novo em um minuto.', leitura: e });
-        if (e && e.erro) return json(res, 409, { erro: e.erro, leitura: e });
-        const r = resumoAtual();
-        if (!r) return json(res, 502, { erro: `A leitura rodou mas não deixou resumo (${e.ultima_linha || 'sem saída'}).`, leitura: e });
-        if (e.exit !== 0 && !e.recente) return json(res, 502, { erro: `A leitura falhou: ${e.ultima_linha || 'ver o log'}. Os números abaixo são da leitura anterior.`, leitura: e, resumo: r });
-        return json(res, 200, { ok: true, recente: !!e.recente, lida_em: e.em, ms: e.ms, resumo: r });
-      }).catch((err) => json(res, 500, { erro: `não consegui ler agora (${String(err && err.message || err).slice(0, 160)})` }));
+      Promise.resolve().then(() => lerAgora()).then((e) => {
+        if (!e || e.erro === 'sem_chave') return json(res, 409, { erro: 'O Olheiro não está ligado nesta Central (sem IG_ACCESS_TOKEN no Easypanel).', ligado: false });
+        if (e.erro) return json(res, 409, { erro: e.erro, leitura: e });
+        if (e.recente) return json(res, 200, { ok: true, recente: true, lida_em: e.em, ms: e.ms, resumo: resumoAtual(), estado: estadoDaLeitura() });
+        if (e.ocupado) return json(res, 202, { ok: true, ja_rodando: true, id: e.id || null, inicio: e.inicio || null, estado: estadoDaLeitura() });
+        return json(res, 202, { ok: true, iniciada: true, id: e.id || null, inicio: e.inicio || null, estado: estadoDaLeitura() });
+      }).catch((err) => json(res, 500, { erro: `não consegui iniciar a leitura (${String(err && err.message || err).slice(0, 160)})` }));
       return true;
     }
     json(res, 404, { erro: 'rota do Instagram desconhecida' });

@@ -54,14 +54,33 @@ function config(env = process.env) {
     avisoIdioma: v('OLHEIRO_AVISO_IDIOMA') === 'pt' ? 'pt' : 'fr' };
 }
 
+/** A trava grava o PID de quem a segura. Órfã = o processo já não existe (ou a trava tem mais de 20 min, caso o PID
+ *  tenha sido reaproveitado). 15/12/2026: uma leitura pendurada e morta pelo reinício do serviço deixou a trava no volume
+ *  e, por 20 min, todo « Ler agora » esperava 2 min e falhava — o proxy cortava a tela aos 120 s (HTTP 502). */
+function travaOrfa(trava) {
+  let st; try { st = fs.statSync(trava); } catch { return false; }
+  if (Date.now() - st.mtimeMs > 20 * 60_000) return true;
+  const pid = Number(String(fs.readFileSync(trava, 'utf8') || '').trim());
+  if (!Number.isInteger(pid) || pid <= 0) return false; // trava de versão antiga, sem PID: só a idade decide
+  if (pid === process.pid) return false;
+  try { process.kill(pid, 0); return false; } catch (e) { return !!e && e.code === 'ESRCH'; }
+}
+
+/** Remove a trava se quem a segurava já morreu. Devolve true quando limpou. A Central chama no arranque. */
+function limparTravaOrfa(stateDir = STATE) {
+  const trava = path.join(stateDir, '.olheiro.lock');
+  if (!travaOrfa(trava)) return false;
+  try { fs.unlinkSync(trava); return true; } catch { return false; }
+}
+
 /** Uma rodada por vez: a vigia (a cada poucos minutos) e a leitura diária gravam o mesmo estado. */
 async function comTrava(fn, { esperarMs = 0 } = {}) {
   fs.mkdirSync(STATE, { recursive: true });
   const trava = path.join(STATE, '.olheiro.lock');
   const limite = Date.now() + esperarMs;
   for (;;) {
-    try { fs.closeSync(fs.openSync(trava, 'wx')); break; } catch {
-      try { if (Date.now() - fs.statSync(trava).mtimeMs > 20 * 60_000) { fs.unlinkSync(trava); continue; } } catch { continue; }
+    try { fs.writeFileSync(trava, String(process.pid), { flag: 'wx' }); break; } catch {
+      if (limparTravaOrfa(STATE)) continue;
       if (Date.now() >= limite) return { ocupado: true };
       await new Promise((r) => setTimeout(r, 2000));
     }
@@ -196,4 +215,4 @@ if (require.main === module) {
   rodar().then((x) => { process.exitCode = x.codigo; }).catch((e) => { console.error('FALHA:', e.message); process.exitCode = 2; });
 }
 
-module.exports = { rodar, config, fetchDeFixture, STATE };
+module.exports = { rodar, config, fetchDeFixture, STATE, limparTravaOrfa, travaOrfa };

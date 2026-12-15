@@ -28,7 +28,6 @@
         <a href="#sistema" data-v="sistema"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg><span>Sistema</span></a>
       </nav>
       <div class="rail-pe">
-        <span class="ia" id="ia-pill" data-s="?"><i></i><b>lendo…</b></span>
         <a class="btn mini" href="/chauffeur">Pedidos de corrida</a>
         <a class="btn mini" href="/">← Central Wanted</a>
       </div>
@@ -42,13 +41,16 @@
           <div><b id="dia-t">—</b><span id="dia-s"></span></div>
           <button class="ic" id="dia-prox" type="button" aria-label="Dia seguinte"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
         </div>
-        <h1 class="topo-t" id="topo-t"></h1>
+        <div class="topo-titulo"><h1 class="topo-t" id="topo-t"></h1><p class="topo-s" id="topo-s"></p></div>
         <div class="topo-acoes">
+          <div class="seg periodo" id="periodo" role="group" aria-label="Período" hidden><button type="button" data-periodo="7">7 d</button><button type="button" data-periodo="30" class="on">30 d</button><button type="button" data-periodo="90">90 d</button></div>
+          <button class="btn" id="btn-ler" type="button" hidden title="Pede ao Olheiro uma leitura da conta agora"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/></svg><span id="btn-ler-t">Ler agora</span></button>
           <button class="btn" id="btn-link" type="button" hidden>Link do Julien</button>
           <button class="btn pri" id="btn-gerar" type="button">Gerar pacote</button>
         </div>
         <div class="seg idioma" role="group" aria-label="Idioma da página" title="PT para a equipe no Brasil · FR para o Julien"><button type="button" data-idioma-pagina="pt">PT</button><button type="button" data-idioma-pagina="fr">FR</button></div>
       </header>
+      <div class="barra-estado" id="barra-estado" aria-label="Estado do sistema"><span class="skel-linha"></span></div>
       <div class="progresso" id="progresso" hidden></div>
       <main id="view" tabindex="-1"></main>
     </div>

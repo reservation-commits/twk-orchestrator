@@ -21,7 +21,18 @@
     const card = (t, v, s) => `<div class="carta"><p class="nota">${esc(t)}</p><p style="font-family:'Unbounded',sans-serif;font-size:22px;margin:4px 0">${v}</p>${s ? `<p class="nota">${esc(s)}</p>` : ''}</div>`;
     el.innerHTML = `<div class="cartoes" style="margin-bottom:14px">${card('Seguidores', n(k.seguidores), k.seguidores_7d != null ? `${k.seguidores_7d >= 0 ? '+' : ''}${n(k.seguidores_7d)} em 7 dias` : '')}${card('Reels em 30 dias', n(k.reels_30d), k.mediana_views_reels_30d != null ? `mediana ${n(k.mediana_views_reels_30d)} visualizações` : '')}${card('Comentários esperando', n(k.comentarios_esperando), k.pedidos_reserva_esperando ? `${n(k.pedidos_reserva_esperando)} pedem reserva ou preço` : '')}${card('Lida em', quando(ig.atualizado_em), rede && rede.estado && rede.estado.chave_vence_em ? `chave vence em ${rede.estado.chave_vence_em}` : '')}</div>
       <div class="linha-acoes"><button class="btn mini" id="ler-agora" type="button">Ler agora</button><a class="btn mini" href="/estudio#desempenho">Desempenho no Studio</a>${(ig.lacunas || []).length ? `<span class="nota">Lacunas: ${esc(ig.lacunas.slice(0, 3).join(' · '))}</span>` : ''}</div>`;
-    $('#ler-agora').addEventListener('click', async () => { const b = $('#ler-agora'); b.disabled = true; b.textContent = 'Lendo…'; try { await api('/api/instagram/ler', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' }); toast('Conta lida'); await carregar(); } catch (e) { toast(e.message, true); } finally { b.disabled = false; b.textContent = 'Ler agora'; } });
+    // 15/12: o servidor responde na hora (202) e a leitura corre em segundo plano; aqui só acompanhamos o estado
+    $('#ler-agora').addEventListener('click', async () => {
+      const b = $('#ler-agora'); b.disabled = true; b.textContent = 'Lendo…';
+      try {
+        const r = await api('/api/instagram/ler', { method: 'POST', headers: { 'content-type': 'application/json' }, body: '{}' });
+        if (r.recente) { toast('Lida há menos de 2 minutos: os números já são os mais recentes'); b.disabled = false; b.textContent = 'Ler agora'; return; }
+        toast(r.ja_rodando ? 'Já há uma leitura em curso' : 'Leitura iniciada: leva de 2 a 4 minutos');
+        const t0 = Date.now();
+        const esperar = async () => { let e; try { e = await api('/api/instagram/leitura'); } catch { setTimeout(esperar, 5000); return; } if (e.rodando) { const s = Math.round((Date.now() - t0) / 1000); b.textContent = `Lendo… ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; setTimeout(esperar, 2500); return; } b.disabled = false; b.textContent = 'Ler agora'; if (e.ultima && e.ultima.exit !== 0) toast(`A leitura falhou: ${e.ultima.motivo || 'ver o log em Sistema'}`, true); else toast('Conta lida'); await carregar(); };
+        setTimeout(esperar, 2500);
+      } catch (e) { toast(e.message, true); b.disabled = false; b.textContent = 'Ler agora'; }
+    });
   }
   function redes(lista) {
     const el = $('#redes'); el.classList.remove('skel');

@@ -47,21 +47,60 @@ test('anotação: valida pilar e personagem, e o diário muda na hora', async ()
   assert.equal(l.ville, 'Monaco', 'cidade inferida da legenda'); assert.equal(l.personnage, 'Le Vice', 'personagem inferido da legenda');
 });
 
-test('« Ler agora » (07/12): sem chave recusa; com chave chama a leitura e devolve o resumo; dentro de 2 min devolve a última', async () => {
+test('« Ler agora » (15/12, assíncrono): sem chave recusa; com chave responde 202 na hora e a leitura corre em segundo plano; ocupado = 202 já rodando; dentro de 2 min = 200 com a última', async () => {
   assert.equal((await post('/api/instagram/ler', {})).status, 409, 'esta instância nasceu sem lerAgora: recusa com explicação');
   const chamadas = [];
   const antes = process.env.IG_ACCESS_TOKEN; process.env.IG_ACCESS_TOKEN = 'teste';
-  const comLeitura = criar({ stateDir: raiz, agentsDir: AGENTS, lerAgora: async () => { chamadas.push(1); return chamadas.length === 1 ? { em: new Date().toISOString(), exit: 0, ms: 1200 } : { em: new Date().toISOString(), exit: 0, ms: 0, recente: true }; } });
+  // simula rotinas.lerInstagramAgora: síncrono, nunca espera a Meta
+  let rodando = false; let ultima = null;
+  const lerAgora = () => {
+    chamadas.push(1);
+    if (rodando) return { ocupado: true, id: 'L-1', inicio: '2026-12-15T00:00:00.000Z' };
+    if (ultima && ultima.exit === 0 && Date.now() - Date.parse(ultima.em) < 120_000) return { ...ultima, recente: true };
+    rodando = true; setTimeout(() => { rodando = false; ultima = { em: new Date().toISOString(), exit: 0, ms: 1500, id: 'L-1' }; }, 1500); // a leitura simulada leva 1,5 s: a resposta tem de chegar bem antes
+    return { iniciada: true, id: 'L-1', inicio: '2026-12-15T00:00:00.000Z' };
+  };
+  const estadoLeitura = () => ({ ligado: true, a_cada_min: 60, rodando, id: rodando ? 'L-1' : null, inicio: rodando ? '2026-12-15T00:00:00.000Z' : null, ultima: ultima ? { ...ultima, situacao: 'concluida', motivo: null } : null, proxima_automatica_em: '2026-12-15T01:00:00.000Z' });
+  const comLeitura = criar({ stateDir: raiz, agentsDir: AGENTS, lerAgora, estadoLeitura });
   const s3 = http.createServer((req, res) => { comLeitura.tratar(req, res, new URL(req.url, 'http://x'), json); });
   await new Promise((ok) => s3.listen(0, '127.0.0.1', ok));
-  const url = `http://127.0.0.1:${s3.address().port}/api/instagram/ler`;
-  const r1 = await fetch(url, { method: 'POST' }); const j1 = await r1.json();
-  assert.equal(r1.status, 200); assert.equal(j1.ok, true); assert.equal(j1.recente, false); assert.equal(j1.resumo.conta.username, 'wantedchauffeur'); assert.equal(j1.resumo.fila_comentarios, undefined);
-  const r2 = await fetch(url, { method: 'POST' }); const j2 = await r2.json();
-  assert.equal(r2.status, 200); assert.equal(j2.recente, true);
-  assert.equal(chamadas.length, 2);
-  s3.close();
+  const base3 = `http://127.0.0.1:${s3.address().port}`;
+  try {
+  const t0 = Date.now();
+  const r1 = await fetch(`${base3}/api/instagram/ler`, { method: 'POST' }); const j1 = await r1.json();
+  assert.equal(r1.status, 202, 'responde na hora, sem esperar a leitura'); assert.equal(j1.iniciada, true); assert.equal(j1.id, 'L-1'); assert.ok(Date.now() - t0 < 1000, 'não esperou a leitura terminar (1,5 s)');
+  assert.equal(j1.estado.rodando, true);
+  const r2 = await fetch(`${base3}/api/instagram/ler`, { method: 'POST' }); const j2 = await r2.json();
+  assert.equal(r2.status, 202); assert.equal(j2.ja_rodando, true, 'segundo clique durante a leitura: não é erro, é "já rodando"');
+  const e1 = await (await fetch(`${base3}/api/instagram/leitura`)).json();
+  assert.equal(e1.rodando, true); assert.equal(e1.tem_resumo, true); assert.equal(e1.proxima_automatica_em, '2026-12-15T01:00:00.000Z');
+  await new Promise((ok) => setTimeout(ok, 1700));
+  const e2 = await (await fetch(`${base3}/api/instagram/leitura`)).json();
+  assert.equal(e2.rodando, false); assert.equal(e2.ultima.situacao, 'concluida'); assert.equal(e2.ultima.exit, 0);
+  const r3 = await fetch(`${base3}/api/instagram/ler`, { method: 'POST' }); const j3 = await r3.json();
+  assert.equal(r3.status, 200); assert.equal(j3.recente, true); assert.equal(j3.resumo.conta.username, 'wantedchauffeur'); assert.equal(j3.resumo.fila_comentarios, undefined);
+  assert.equal(chamadas.length, 3);
+  } finally { s3.close(); }
   if (antes === undefined) delete process.env.IG_ACCESS_TOKEN; else process.env.IG_ACCESS_TOKEN = antes;
+});
+
+test('estado da leitura sem Olheiro ligado: explica, nunca vazio', async () => {
+  const r = await get('/api/instagram/leitura');
+  assert.equal(r.status, 200); assert.equal(r.j.rodando, false); assert.equal(r.j.tem_resumo, true); assert.equal(r.j.ultima, null);
+});
+
+test('rotinas.lerInstagramAgora sem chave devolve erro na hora; o estado diz que o Olheiro está desligado', async () => {
+  const st = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-central-leitura-'));
+  const antes = { st: process.env.STATE_DIR, tok: process.env.IG_ACCESS_TOKEN };
+  process.env.STATE_DIR = st; delete process.env.IG_ACCESS_TOKEN;
+  delete require.cache[require.resolve('../rotinas.js')];
+  const rot = require('../rotinas.js');
+  assert.deepEqual(rot.lerInstagramAgora(), { erro: 'sem_chave' });
+  const e = rot.estadoLeituraInstagram();
+  assert.equal(e.ligado, false); assert.equal(e.rodando, false); assert.equal(e.ultima, null); assert.equal(e.proxima_automatica_em, null);
+  if (antes.st === undefined) delete process.env.STATE_DIR; else process.env.STATE_DIR = antes.st;
+  if (antes.tok !== undefined) process.env.IG_ACCESS_TOKEN = antes.tok;
+  delete require.cache[require.resolve('../rotinas.js')];
 });
 
 test('sem leitura ainda: 404 com explicação, nunca vazio silencioso', async () => {

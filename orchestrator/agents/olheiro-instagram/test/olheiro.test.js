@@ -220,3 +220,28 @@ test('contas de referência: só acima de 3× a mediana da própria conta, em cu
   const s = cerebro.referencias([{ conta: 'ref', seguidores: 5000, posts }]);
   assert.equal(s.length, 1); assert.equal(s[0].multiplo, 5.7, '60 contra a mediana 10,5'); assert.equal(s[0].gancho, 'Gancho 5');
 });
+
+test('trava órfã (15/12): com PID de processo morto, ou velha, é descartada; a de processo vivo fica; a rodada grava o próprio PID', async () => {
+  const { limparTravaOrfa, travaOrfa } = require('../run');
+  const st = fs.mkdtempSync(path.join(os.tmpdir(), 'twk-olheiro-trava-'));
+  const trava = path.join(st, '.olheiro.lock');
+  assert.equal(limparTravaOrfa(st), false, 'sem trava: nada a limpar');
+  // processo vivo (este): fica
+  fs.writeFileSync(trava, String(process.pid));
+  assert.equal(travaOrfa(trava), false); assert.equal(limparTravaOrfa(st), false); assert.ok(fs.existsSync(trava));
+  // PID que não existe mais: órfã — o caso do 502 de 15/12
+  fs.writeFileSync(trava, '999999');
+  assert.equal(travaOrfa(trava), true); assert.equal(limparTravaOrfa(st), true); assert.equal(fs.existsSync(trava), false);
+  // trava de versão antiga (sem PID) e recente: só a idade decide, e recente fica
+  fs.writeFileSync(trava, '');
+  assert.equal(limparTravaOrfa(st), false); assert.ok(fs.existsSync(trava));
+  // velha (> 20 min): sai, com ou sem PID
+  const velha = new Date(Date.now() - 21 * 60_000); fs.utimesSync(trava, velha, velha);
+  assert.equal(limparTravaOrfa(st), true);
+  // uma rodada real deixa o PID na trava enquanto roda e a remove no fim
+  const { fetchImpl } = metaFalsa();
+  let vista = null;
+  const x = await rodar({ argv: [], env: { IG_ACCESS_TOKEN: TOKEN, IG_USER_ID: 'me-id' }, fetchImpl: async (u) => { vista = vista ?? fs.readFileSync(path.join(dir, '.olheiro.lock'), 'utf8'); return fetchImpl(u); }, agora: AGORA + 2 * H, log: () => {} });
+  assert.equal(x.status, 'ok'); assert.equal(vista, String(process.pid), 'a trava guarda o PID da rodada');
+  assert.equal(fs.existsSync(path.join(dir, '.olheiro.lock')), false, 'trava liberada no fim');
+});

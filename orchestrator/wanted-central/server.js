@@ -23,7 +23,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 
-const BUILD = '1.0.1-central-wanted-20261214';
+const BUILD = '1.1.0-central-wanted-20261215';
 const PORT = Number(process.env.PORT || 8791);
 const IS_PROD = process.env.NODE_ENV === 'production';
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
@@ -66,7 +66,7 @@ try {
 
 const chauffeur = chauffeurMod.criar({ stateDir: STATE_DIR, sentinels: acoes });
 const estudio = estudioMod.criar({ stateDir: STATE_DIR });
-const instagram = instagramMod.criar({ stateDir: STATE_DIR, agentsDir: AGENTS_DIR, lerAgora: rotinas.lerInstagramAgora });
+const instagram = instagramMod.criar({ stateDir: STATE_DIR, agentsDir: AGENTS_DIR, lerAgora: rotinas.lerInstagramAgora, estadoLeitura: rotinas.estadoLeituraInstagram });
 
 // ---------- util ----------
 function json(res, code, obj, extra) {
