@@ -225,6 +225,18 @@ Item 1 da lista « o que resta » (16/12): o que mais poupa cabeça ao volante e
 ### Fora desta versão
 Os itens 2 a 5 da lista (pedido novo com botões, aviso ao cliente na troca de hora, estado do voo, posição ao vivo) e a ativação do briefing/alerta/resumo (templates da Meta).
 
+## Templates da Meta submetidos (16/12/2026)
+
+Seis templates UTILITY, fr e pt_BR, enviados pela Graph API com a credencial de `~/.twk/meta.env` (WABA da The World Keys). Corpos iguais aos do `briefing.ts`.
+
+| Nome | fr | pt_BR |
+|---|---|---|
+| `wanted_briefing_veille` | 1727090035682007 | 3863908547093129 |
+| `wanted_client_non_confirme` | 1157581916916667 | 1402685798439201 |
+| `wanted_resume_semaine` | 3034533690245947 | 1477706867804332 |
+
+Estado em 16/12 às 23h (Paris): os seis PENDING. Quando aprovados: `WANTED_BRIEFING=on`, `WANTED_TPL_BRIEFING=wanted_briefing_veille`, `WANTED_TPL_NAO_CONFIRMADO=wanted_client_non_confirme`, `WANTED_TPL_RESUMO=wanted_resume_semaine`, `WANTED_TPL_LOCALE` vazio (o agendador escolhe fr para o Julien e pt_BR para o Márlon). Conferir pelo `/health` → `briefing.falta: []`.
+
 ## Travas que valem em todo áudio
 
 1. Nunca grava sem ler de volta (a ferramenta recusa no mesmo turno).
