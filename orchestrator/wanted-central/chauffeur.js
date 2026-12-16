@@ -30,6 +30,8 @@ const avisar = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'avisar.js'));
 const confirmar = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'confirmar.js')); // Fase 2: link de confirmação do Julien (/c/<codigo>?t=…)
 const agendaMod = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'agenda.js')); // 22/11: datas e horários livres (corridas confirmadas + bloqueios)
 const cliente = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'cliente.js')); // Fase 2: confirmação e lembretes ao cliente pela Meta
+const despesasMod = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'despesas.js')); // 1.3.0 (16/12): despesas do carro e caixa por corrida (« terminé »)
+const calendario = require(path.join(AGENTS_DIR, 'wanted-chauffeur', 'calendario.js')); // 1.3.0: agenda em iCal para o calendário do celular
 
 const { ORIGENS, PRODUTOS, PRODUTO_NOME, STATUS, STATUS_FINAL, RE_CODIGO } = reservasMod;
 const RESULTADOS = STATUS.filter((s) => s !== 'pedido');
@@ -53,6 +55,7 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
     return s;
   });
   const armazem = () => pronto;
+  const caixa = despesasMod.abrir({ dir, agora }); // arquivos no mesmo diretório das reservas (vale em modo arquivo e banco)
 
   function excedeuTeto(ip) {
     const t = agora(); const lista = (porIp.get(ip) || []).filter((x) => t - x < 3_600_000);
@@ -98,13 +101,17 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
   }
 
   /** Mudança de status com os efeitos: confirmado → confirmação ao cliente (uma vez). Devolve o evento + `cliente`. */
-  async function mudarStatus({ codigo, status, nota, por }) {
+  async function mudarStatus({ codigo, status, nota, por, pagamento = null }) {
     const s = await armazem();
     const v = reservasMod.validarEvento({ codigo, status, nota, por });
     if (v.erro) return { status: 400, erro: v.erro };
     if (v.evento.valor === 'pedido') return { status: 400, erro: `resultado: ${RESULTADOS.join(', ')}` };
+    // 1.3.0: « terminé » traz o que foi recebido (centavos inteiros + forma). Só com status feito; validado ANTES do evento.
+    if (pagamento != null && v.evento.valor !== 'feito') return { status: 400, erro: 'pagamento só com status feito' };
+    if (pagamento != null) { const vp = despesasMod.validarPagamento(pagamento); if (vp.erro) return { status: 400, erro: vp.erro }; }
     const r = await s.evento(v.evento);
     if (r.status !== 200) return r;
+    if (pagamento != null) { const p = caixa.registrarPagamento({ codigo: v.evento.codigo, ...pagamento, por }); if (p.ok) r.pagamento = p.pagamento; }
     cacheAgenda.clear(); // confirmar ou cancelar (pelo painel ou pelo link do Julien) muda a agenda pública
     if (v.evento.valor === 'confirmado') {
       const reserva = await s.obter(v.evento.codigo);
@@ -246,8 +253,28 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
   }
 
   /** Rotas PÚBLICAS (antes da chave): a agenda, o POST da reserva e o POST do lead antigo. Devolve true se tratou. */
+  /** 1.3.0: GET /calendario/<usuario>.ics?t=<token> — a agenda assinável. Público por natureza (os apps de calendário não mandam cabeçalho), protegido pelo token HMAC por pessoa. */
+  function tratarCalendario(req, res, u) {
+    const m = /^\/calendario\/([a-z0-9_-]{2,24})\.ics$/.exec(u.pathname);
+    if (!m) return false;
+    const usuario = m[1]; const t = u.searchParams.get('t') || '';
+    (async () => {
+      if (!calendario.tokenValido(usuario, t, env)) { res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' }); return res.end('introuvable'); }
+      if (req.method !== 'GET' && req.method !== 'HEAD') { res.writeHead(405); return res.end(); }
+      const s = await armazem();
+      const hoje = agendaMod.paris(agora()).data;
+      const [confirmadas, feitas] = await Promise.all([s.porStatus('confirmado'), s.porStatus('feito', { desde: agendaMod.somarDias(hoje, -30) })]);
+      const cfg = agendaMod.config(env);
+      const corpo = calendario.ics({ reservas: [...confirmadas, ...feitas], bloqueios: agendaMod.lerBloqueios(dir), duracao: (p, h) => agendaMod.duracao(p, h, cfg), agora: agora() });
+      res.writeHead(200, { 'content-type': 'text/calendar; charset=utf-8', 'content-disposition': 'inline; filename="wanted.ics"', 'cache-control': 'private, max-age=300' });
+      res.end(req.method === 'HEAD' ? undefined : corpo);
+    })().catch((e) => { log(`[chauffeur] calendário falhou: ${e.message}`); try { res.writeHead(500); res.end(); } catch { /* já respondido */ } });
+    return true;
+  }
+
   function tratarPublico(req, res, u, json) {
     if (tratarConfirmacao(req, res, u)) return true;
+    if (tratarCalendario(req, res, u)) return true;
     if (u.pathname === '/api/chauffeur/disponibilidade') {
       const permitido = cors(req, res);
       if (req.method === 'OPTIONS') { res.writeHead(permitido ? 204 : 403); res.end(); return true; }
@@ -362,9 +389,14 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
     const soma = (cond) => lista.filter(cond).reduce((a, r) => a + (r.valor_cent || 0), 0);
     const contar = (chave, nomes) => { const c = {}; for (const r of lista) { const k = (nomes && nomes[r[chave]]) || r[chave] || '—'; c[k] = c[k] || { corridas: 0, valor_cent: 0 }; c[k].corridas++; c[k].valor_cent += (r.valor_cent || 0); } return c; };
     const pagas = lista.filter((r) => r.status === 'feito');
+    // 1.3.0: o caixa de verdade (recebido nas feitas, pela forma) e as despesas do período → margem
+    const recebido = caixa.recebidoDe(pagas.map((r) => r.codigo));
+    const desp = caixa.totalDespesas({ de: d0, ate: d1 });
     return {
       status: 200, de: d0, ate: d1, hoje, moeda: 'EUR',
       total: lista.length,
+      recebido_cent: recebido.recebido_cent, recebido_por_forma: recebido.por_forma, despesas_cent: desp.despesas_cent, despesas_por_categoria: desp.por_categoria, despesas_n: desp.n,
+      margem_cent: recebido.recebido_cent - desp.despesas_cent,
       por_status: Object.fromEntries(STATUS.map((st) => [st, lista.filter((r) => r.status === st).length])),
       feitas_cent: soma((r) => r.status === 'feito'), confirmadas_cent: soma((r) => r.status === 'confirmado'),
       feitas_e_confirmadas_cent: soma((r) => r.status === 'feito' || r.status === 'confirmado'),
@@ -433,8 +465,35 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
       if (u.pathname === '/api/chauffeur/lead/resultado' && req.method === 'POST') {
         const corpo = await lerCorpo(req, 4_000);
         if (!corpo) return json(res, 400, { error: 'JSON inválido' });
-        const r = await mudarStatus({ codigo: corpo.codigo, status: corpo.resultado, nota: corpo.nota, por: corpo.por || 'painel' });
-        return json(res, r.status, r);
+        const r = await mudarStatus({ codigo: corpo.codigo, status: corpo.resultado, nota: corpo.nota, por: corpo.por || 'painel', pagamento: corpo.pagamento ?? null });
+        return json(res, r.status, r.erro ? { error: r.erro, ...r } : r);
+      }
+      // 1.3.0: despesas do carro (recibo por foto lido pela Aria, ou digitado no painel) e caixa
+      if (u.pathname === '/api/chauffeur/despesas' && req.method === 'GET') {
+        const de = u.searchParams.get('de'), ate = u.searchParams.get('ate');
+        if ((de && !/^\d{4}-\d{2}-\d{2}$/.test(de)) || (ate && !/^\d{4}-\d{2}-\d{2}$/.test(ate))) return json(res, 400, { error: 'de/ate AAAA-MM-DD' });
+        const lista = caixa.listarDespesas({ de, ate }); const tot = caixa.totalDespesas({ de, ate });
+        return json(res, 200, { de: de || null, ate: ate || null, total: tot.n, despesas_cent: tot.despesas_cent, por_categoria: tot.por_categoria, despesas: lista.slice(0, 200), categorias: despesasMod.CATEGORIAS });
+      }
+      if (u.pathname === '/api/chauffeur/despesas' && req.method === 'POST') {
+        const corpo = await lerCorpo(req, 4_000);
+        if (!corpo) return json(res, 400, { error: 'JSON inválido' });
+        const r = caixa.criarDespesa({ ...corpo, por: corpo.por || 'painel' });
+        return json(res, r.status, r.erro ? { error: r.erro } : r);
+      }
+      const md = /^\/api\/chauffeur\/despesas\/(DEP-[A-Za-z0-9]{8})$/.exec(u.pathname);
+      if (md && req.method === 'DELETE') { const r = caixa.removerDespesa(md[1], u.searchParams.get('por') || 'painel'); return json(res, r.status, r.erro ? { error: r.erro } : r); }
+      if (u.pathname === '/api/chauffeur/pagamento' && req.method === 'GET') {
+        const codigo = String(u.searchParams.get('codigo') || '').toUpperCase();
+        if (!RE_CODIGO.test(codigo)) return json(res, 400, { error: 'codigo no formato WTD-<letra>-XXXX' });
+        return json(res, 200, { codigo, pagamento: caixa.pagamentoDe(codigo) });
+      }
+      // 1.3.0: o link de assinatura do calendário, por pessoa (nunca o segredo)
+      if (u.pathname === '/api/chauffeur/calendario/link' && req.method === 'GET') {
+        const usuario = String(u.searchParams.get('usuario') || '').toLowerCase();
+        if (!/^[a-z0-9_-]{2,24}$/.test(usuario)) return json(res, 400, { error: 'usuario inválido' });
+        const l = calendario.link(usuario, env);
+        return l ? json(res, 200, { usuario, link: l, instrucoes: 'iPhone : Réglages → Calendrier → Comptes → Ajouter un compte → Autre → Ajouter un cal. avec abonnement. Google : Autres agendas → À partir de l’URL.' }) : json(res, 503, { error: 'calendário indisponível (sem WANTED_URL ou segredo)' });
       }
       json(res, 404, { error: 'rota desconhecida em /api/chauffeur' });
     })().catch((e) => { log(`[chauffeur] erro: ${e.message}`); try { json(res, 500, { error: 'erro interno' }); } catch { /* resposta já enviada */ } });
@@ -448,6 +507,7 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
       aviso_julien: cfgAviso.segredo ? `on (${cfgAviso.julien})` : 'off (sem ARIA_TEAM_ALERT_SECRET)', pendente_min: cfgAviso.pendenteMin,
       link_confirmar: confirmar.link('WTD-R-AAAA', env) ? 'on' : 'off (sem CHAUFFEUR_CONFIRMA_URL ou segredo)',
       cliente: cliente.statusLinha(cliente.config(env)),
+      calendario: calendario.link('julien', env) ? 'on' : 'off (sem WANTED_URL ou segredo)',
     };
   }
 

@@ -174,6 +174,38 @@ Relatório: `reports/Assistentes pessoais de elite para a Aria.md` (itens 9 a 18
 Testes: `test/wanted.test.ts` passa a 25 blocos (+10 da v32: agenda e compare-and-set, validador, hábito, cotação, botões, juiz e
 métrica, briefing e resumo, agendador com relógio falso, bancada de transcrição, ferramentas novas).
 
+## v33 (16/12/2026) — terminer com caixa, recibo por foto e calendário no celular
+
+Os três primeiros itens da análise « o que mais a Aria pode fazer como assistente » (16/12): nenhum depende da Meta, nenhum
+muda o suporte. `BUILD = 2026-12-16-v33-terminer-depense-calendrier` na Aria; Central Wanted `1.3.0-central-wanted-20261216`.
+Dinheiro sempre em centavos inteiros; hora em AM/PM; toda escrita pelo validador (`justification`) e desfeita por « annule ».
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| **« Terminé » fecha a corrida e registra o caixa** | Aria `wc_terminer` (ferramentas.ts); Central `POST /api/chauffeur/lead/resultado` aceita `pagamento: { valor_cent, forma }` **só com `feito`**, validado antes do evento; `agents/wanted-chauffeur/despesas.js` (`caixa.jsonl`) | « terminé, 250 en carte » → status feito + recebido 25000 carte. Sem a forma, a Aria pergunta « payé comment ? » e não escreve. Sem valor, vale o da ficha; valor diferente vira écart dito em três palavras e nota na reserva. `non_paye` = 0. `GET /api/chauffeur/pagamento?codigo=` lê |
+| **Recibo por foto** | Aria `agente.ts` (aviso de sistema quando há bloco `image`), `wc_depense`; Central `POST/GET /api/chauffeur/despesas`, `DELETE /api/chauffeur/despesas/<DEP-…>` (lápide, nunca reescreve), `despesas.jsonl` | O Julien manda a foto do ticket; o modelo lê montante TTC, data e lugar, propõe **uma linha** « Dépense · Supercharge · 23,50 € · 16/12. Je note ? » e termina. Só no OUI do message seguinte grava (origem `foto`), com chave de idempotência `aria:<chat>:<data>:<categoria>:<centavos>`. Categorias fechadas: supercharge, carburant, peage, parking, lavage, entretien, assurance, autre. Data futura e float são recusados. Descrição não pode ter telefone |
+| **Resumo com margem** | Central `GET /api/chauffeur/resumo` → `recebido_cent`, `recebido_por_forma`, `despesas_cent`, `despesas_por_categoria`, `margem_cent` | O que entrou de verdade nas feitas, menos as despesas do período. A tela Início ainda não mostra (próxima versão da Central) |
+| **Calendário iCal assinável** | Central `agents/wanted-chauffeur/calendario.js`; `GET /calendario/<usuario>.ics?t=<token>` (público, token HMAC por pessoa com `WANTED_SECRET`), `GET /api/chauffeur/calendario/link?usuario=` (com chave); Aria `wc_calendrier` | « mets ça dans mon agenda » → o link de assinatura. Corridas confirmadas, feitas dos últimos 30 dias (marcadas ✓) e bloqueios, fuso Europe/Paris com VTIMEZONE, alarme 45 min antes, atualização a cada 15 min pedida ao app. Nunca telefone de cliente. Token errado = 404. Precisa de `WANTED_URL` na Central; sem ele o `/health` diz `calendario: off` |
+
+Prompt (`prompt.ts`): três linhas novas (TERMINER, DÉPENSE, CALENDRIER); « faite » agora prefere `wc_terminer` a `wc_statut`.
+`FERRAMENTAS_DE_ESCRITA` passa a 8 (+ `wc_terminer`, `wc_depense`); `wantedTools` a 18.
+
+Testes: Aria `test/wanted.test.ts` 26 blocos (326 no total); Central `wanted-central/test/despesas-calendario.test.js` (3 blocos: validação
+pura, terminé + despesas + resumo, calendário com token e RFC 5545) — 41 na Central.
+
+### Como ligar (fundador)
+
+Nada novo a configurar além do que a Central Wanted já exige: `WANTED_URL` (endereço público, para o link do calendário) e
+`WANTED_SECRET` (assina o token). Depois do deploy dos dois serviços, o Julien testa em três mensagens: um áudio « terminé, 250 en
+carte » com a corrida do dia; a foto de um ticket Supercharge e, na linha proposta, « oui »; e « envoie-moi le lien du calendrier »,
+que ele adiciona no iPhone em Réglages → Calendrier → Comptes → Autre → Ajouter un cal. avec abonnement.
+
+### Fora desta versão
+
+Os itens 4 a 8 da análise de 16/12 (hora de saída + link de navegação, pedido novo com botões Accepter / Devis / Refuser, aviso
+automático ao cliente na troca de hora, estado do voo nos transfers, posição ao vivo → ETA). Os três últimos exigem template da
+Meta ou API externa paga; nada começa sem a frase do fundador.
+
 ## Travas que valem em todo áudio
 
 1. Nunca grava sem ler de volta (a ferramenta recusa no mesmo turno).
