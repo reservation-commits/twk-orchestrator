@@ -206,6 +206,25 @@ Os itens 4 a 8 da análise de 16/12 (hora de saída + link de navegação, pedid
 automático ao cliente na troca de hora, estado do voo nos transfers, posição ao vivo → ETA). Os três últimos exigem template da
 Meta ou API externa paga; nada começa sem a frase do fundador.
 
+## v34 (16/12/2026) — « je pars à quelle heure ? » : hora de saída com trânsito e link de navegação
+
+Item 1 da lista « o que resta » (16/12): o que mais poupa cabeça ao volante e não depende da Meta nem da Central.
+`BUILD = 2026-12-16-v34-heure-de-depart` na Aria; a Central Wanted continua em 1.3.0 (nada mudou lá).
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| **`wc_depart`** (leitura) | Aria `ferramentas.ts` | Por código WTD-… ou, sem código, a próxima corrida viva de hoje (depois de amanhã) via `GET /api/chauffeur/dia`. Origem = « depuis » dito pelo Julien, senão `WANTED_BASE_ADRESSE`; sem os dois, a Aria pergunta « tu pars d'où ? ». Destino = o ponto de prise en charge da ficha (`partida`). Duas chamadas ao Maps: a primeira sem trânsito para saber a que horas ele estará na estrada, a segunda com `departure_time` nessa hora e `traffic_model=best_guess`. **Saída = prise en charge − trajeto − margem** (`WANTED_MARGE_DEPART_MIN`, 10 por padrão, 0–60). Se a saída já passou: « pars maintenant » com o atraso em minutos. Links Waze (`waze.com/ul?q=…&navigate=yes`) e Google Maps (dir) para o ponto do cliente. Nunca o telefone. |
+| **Trânsito no Maps** | Aria `maps.ts` `computeRoute({ departureTime })` | Só em `driving`; passado vira agora (a Google exige). Devolve `duration_in_traffic_seconds` quando a Google manda; sem ele a resposta diz « hors trafic ». |
+| **Hora civil de Paris → instante** | Aria `instanteParis(data, hora)` | AM/PM de Paris com o fuso certo do dia (inverno UTC+1, verão UTC+2). Testado nos dois. |
+| **Prompt** | `prompt.ts` linha DÉPART | Uma linha « Pars à 7:20 PM · 25 min avec trafic · Capitole » e o link Waze sozinho na linha seguinte. Nunca hora de saída sem a ferramenta. |
+
+### Como ligar
+- `WANTED_BASE_ADRESSE` = de onde o Julien sai por padrão (ex.: a rua de casa, Toulouse). Sem ela a ferramenta funciona, mas pergunta a origem a cada pedido.
+- `WANTED_MARGE_DEPART_MIN` = margem em minutos (10). A chave `GOOGLE_MAPS_API_KEY` já é a da Aria; a Distance Matrix com trânsito custa o mesmo que sem.
+
+### Fora desta versão
+Os itens 2 a 5 da lista (pedido novo com botões, aviso ao cliente na troca de hora, estado do voo, posição ao vivo) e a ativação do briefing/alerta/resumo (templates da Meta).
+
 ## Travas que valem em todo áudio
 
 1. Nunca grava sem ler de volta (a ferramenta recusa no mesmo turno).
