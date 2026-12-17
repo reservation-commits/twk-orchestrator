@@ -211,6 +211,12 @@ test('22/11 agenda: a página consulta a disponibilidade sem chave; o POST barra
     assert.equal(p3.status, 409); assert.equal((await p3.json()).motivo, 'antecedencia');
     const dj2 = await (await fetch(b5 + '/api/chauffeur/disponibilidade?de=2026-11-24&dias=1')).json();
     assert.deepEqual(dj2.dias[0].ocupado, [[1230, 1440]]); assert.ok(!JSON.stringify(dj2).includes('WTD-'));
+    // 1.3.1: a agenda interna com `ignorar=<código>` deixa de contar a própria corrida (a Aria usa ao mudar a hora); sem o parâmetro, conta
+    const kI = { 'x-center-key': 'chave' };
+    const agCom = await (await fetch(b5 + '/api/chauffeur/agenda?de=2026-11-24&dias=1', { headers: kI })).json();
+    assert.deepEqual(agCom.dias[0].ocupado, [[1230, 1440]]);
+    const agSem = await (await fetch(b5 + '/api/chauffeur/agenda?de=2026-11-24&dias=1&ignorar=wtd-t-agnd', { headers: kI })).json();
+    assert.deepEqual(agSem.dias[0].ocupado, []);
     // a rota antiga (sem pessoa) não é barrada pela agenda
     assert.equal((await fetch(b5 + '/api/chauffeur/lead', { method: 'POST', headers: pg, body: JSON.stringify({ codigo: 'WTD-I-LEGA', produto: 'transfer', data: '2026-11-24', hora: '8:00 PM' }) })).status, 201);
     // bloqueios: sem chave não; com chave cria, aparece na agenda interna com motivo, some da pública, e se retira

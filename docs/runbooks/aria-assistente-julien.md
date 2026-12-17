@@ -225,6 +225,22 @@ Item 1 da lista « o que resta » (16/12): o que mais poupa cabeça ao volante e
 ### Fora desta versão
 Os itens 2 a 5 da lista (pedido novo com botões, aviso ao cliente na troca de hora, estado do voo, posição ao vivo) e a ativação do briefing/alerta/resumo (templates da Meta).
 
+## v35 (17/12/2026) — recibo ✅ na mensagem do Julien; Central Wanted 1.3.1 lê `ignorar=`
+
+As duas lacunas de código que restavam da v32. `BUILD = 2026-12-17-v35-recibo-leve` na Aria; Central Wanted `1.3.1-central-wanted-20261217`.
+Prompt do suporte intacto (`promptHash` igual); o prompt do modo Wanted também não mudou.
+
+| Peça | Onde | O que faz |
+|---|---|---|
+| **Recibo leve** | Aria `src/wanted/recibo.ts` (regra pura `deveReagir`), `whatsapp.ts` `sendReaction`, `agente.ts`, `index.ts` | Quando o turno gravou algo (`escritas` > 0), a porta deixou a resposta sair e temos o id da mensagem recebida, a Aria reage com ✅ **na própria mensagem do Julien**. Leitura, pergunta, ficha pendente ou resposta retida: nenhuma reação — o ✅ nunca pode sugerir um « feito » que não houve. O id vem do webhook (`ultimaMensagemRecebida`, uma entrada por conversa, consumida no turno); no replay da fila não há id e não há reação. Falha da Meta é só log. |
+| **`ignorar=` na agenda** | Central `chauffeur.js` `GET /api/chauffeur/agenda` | O parâmetro que a Aria já mandava ao mudar a hora (`wc_modifier` → `central.agenda(data, 2, codigo)`) agora é honrado: a própria corrida sai da ocupação; sem o parâmetro, conta. Código normalizado em maiúsculas. |
+
+**Indicador de digitação** (segunda metade do item 14): fica como está — `markAsReadWithTyping` roda no webhook para todas as conversas, e a Meta prende
+o « digitando » ao recibo de leitura; separar os dois exigiria um segundo POST por mensagem para ganhar nada visível. Decisão: não fazer.
+
+Testes: Aria `test/wanted.test.ts` 27 blocos (328 no total); Central Wanted `test/chauffeur.test.js` ganha o caso com e sem `ignorar` (41 no total).
+Zip: `aria_agent_whatsapp-2026-12-17-v35.zip` (tar.exe, 177 entradas, barras normais).
+
 ## Templates da Meta aprovados (submetidos 16/12, aprovados até 17/12/2026)
 
 Seis templates UTILITY, fr e pt_BR, enviados pela Graph API com a credencial de `~/.twk/meta.env` (WABA da The World Keys). Corpos iguais aos do `briefing.ts`.
@@ -255,7 +271,26 @@ Conferido ao vivo: `/health` da Aria, da Central Wanted (`https://theworldkeys-w
 O briefing foi ligado antes de haver amostra da taxa de correção (a pesquisa pedia « estável e baixa por algumas semanas »); como não há corrida,
 ele cala em dia sem corrida e o ruído é zero. Rever quando as primeiras 10 corridas entrarem.
 
-### Pendências de operação (fundador, Easypanel)
+### Pendências de operação (fundador, Easypanel) — o que digitar, em ordem
+
+Nenhuma destas depende de código; todas são variáveis ou um comando no console do Easypanel. Valores de token: os de `~/.twk/central.env`
+(nunca neste arquivo).
+
+| # | Serviço no Easypanel | Variável | Valor | Confere em |
+|---|---|---|---|---|
+| 1 | `theworldkeys-maestro` (Central TWK) | `WANTED_URL` | `https://theworldkeys-wanted-central.xis4ee.easypanel.host` | `/health → wanted_ponte.wanted_url = on (repasse e redirecionamento)` |
+| 2 | `theworldkeys-wanted-central` | `CENTRAL_TWK_URL` | `https://theworldkeys-maestro.xis4ee.easypanel.host` | `/health → rotinas.relato_maestro.ultimo.*.ok = true` (próxima rotina das 9h, ou « Ler agora » no Studio) |
+| 2 | idem | `CENTRAL_TWK_INGEST_TOKEN` | o `INGEST_TOKEN` de `~/.twk/central.env` (o mesmo que o MAESTRO tem em `INGEST_TOKEN`) | idem |
+| 3 | idem | `WC_TEMPLATE_CONFIRMED` | `wc_ride_confirmed` (APPROVED fr/en) | `/health → wanted_chauffeur.cliente = on` |
+| 3 | idem | `WC_TEMPLATE_REMINDER` | `wc_ride_reminder` (APPROVED fr/en) | idem |
+| 4 | `theworldkeys-aria-whatsapp-agent` | `CENTER_URL` | `https://theworldkeys-wanted-central.xis4ee.easypanel.host` — **conferir**, não dá para ver de fora | o Julien manda « mon agenda » e recebe a agenda |
+| 4 | idem | `CENTER_TOKEN` | igual ao `WANTED_TOKEN` da Central Wanted | idem |
+| 5 | `theworldkeys-wanted-central` → Console | comando (uma vez) | `node migrar-da-central.js --de https://theworldkeys-maestro.xis4ee.easypanel.host --chave $WANTED_TOKEN` (ensaio) e depois com `--apply` | imprime a contagem de reservas antes/depois; só 4 de teste virão |
+| 6 | `theworldkeys-aria-whatsapp-agent` | deploy do zip `aria_agent_whatsapp-2026-12-17-v35.zip` | — | `/health → build = 2026-12-17-v35-recibo-leve` |
+| 7 | `theworldkeys-wanted-central` | redeploy (commit da 1.3.1 na `main`) | — | `/health → build = 1.3.1-central-wanted-20261217` |
+
+O passo 5 é opcional: o estado antigo só tem reservas de teste já passadas e leituras do Olheiro de 7–11/12. Rodar dentro do container
+(o script grava em `STATE_DIR`, que lá aponta para o volume); do computador ele gravaria num `state/` local.
 
 1. **Ponte do MAESTRO desligada.** A Central TWK 4.20 está sem `WANTED_URL`: `/health → wanted_ponte.wanted_url = off`; links antigos não
    redirecionam e **114 arquivos** do estado antigo esperam `migrar-da-central.js`. Conteúdo conferido em 17/12: só **4 reservas de teste**
@@ -271,15 +306,14 @@ ele cala em dia sem corrida e o ruído é zero. Rever quando as primeiras 10 cor
    (conferido com a chave em 17/12); se a Aria ainda apontar para lá, toda ferramenta `wc_*` falha com « la Central ne répond pas ». Teste
    de um minuto: o Julien manda « mon agenda » e recebe a agenda (ou o aviso de erro).
 
-### Lacunas de código (pequenas, nenhuma bloqueia)
+### Lacunas de código — estado depois da v35 (17/12)
 
-- Central Wanted: `GET /api/chauffeur/agenda` ainda não lê `ignorar=<código>` (`ocupacao` em `chauffeur.js`); a Aria retira ela mesma o bloco da
-  própria corrida ao modificar hora.
-- Central Wanted: a tela Início não mostra `margem_cent`, `recebido_cent` e `despesas_cent` que `GET /api/chauffeur/resumo` já devolve
-  (camada 2 do painel, « dinheiro », combinada para quando houver > 10 corridas/mês).
-- Aria: reação ✅ como recibo leve e indicador de digitação só quando a resposta demora (item 14 da pesquisa) — o turno do modo Wanted não
-  recebe o id da mensagem recebida.
-- Bancada de transcrição (item 9): preparada, espera 50 notas de voz reais do Julien; sem o teste, `media.ts` continua `whisper-1`.
+- ~~Central Wanted: `GET /api/chauffeur/agenda` não lê `ignorar=`~~ → **feito na 1.3.1** (ver v35).
+- ~~Aria: reação ✅ como recibo leve~~ → **feito na v35**. Indicador de digitação separado: decidido não fazer (ver v35).
+- Central Wanted: a tela Início não mostra `margem_cent`, `recebido_cent` e `despesas_cent` que `GET /api/chauffeur/resumo` já devolve —
+  **de propósito**: é a camada 2 do painel (« dinheiro »), combinada em 11/12 para quando houver > 10 corridas/mês. Hoje há 0.
+- Bancada de transcrição (item 9): preparada, espera 50 notas de voz reais do Julien; sem o teste, `media.ts` continua `whisper-1`. Só
+  começa a contar quando ele usar a assistente.
 
 ### Decisões do fundador ainda em aberto (plano de 09/12, seção 7)
 

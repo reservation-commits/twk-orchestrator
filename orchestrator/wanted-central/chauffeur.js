@@ -444,7 +444,8 @@ function criar({ stateDir, env = process.env, agora = () => Date.now(), fetchImp
       if (u.pathname === '/api/chauffeur/leads' && req.method === 'GET') return json(res, 200, await painel({ dias: u.searchParams.get('dias') || 30 }));
       if (u.pathname === '/api/chauffeur/links' && req.method === 'GET') return json(res, 200, links());
       // Agenda com detalhe (códigos e motivos) e bloqueios do Julien — só com a chave da Central.
-      if (u.pathname === '/api/chauffeur/agenda' && req.method === 'GET') return json(res, 200, { ...(await agendaMod.ocupacao({ store: await armazem(), dir, de: u.searchParams.get('de'), dias: u.searchParams.get('dias') || 14, agora: agora(), env, interno: true })), bloqueios: agendaMod.lerBloqueios(dir) });
+      // 1.3.1 (17/12): `ignorar=<código>` tira a própria corrida da ocupação — a Aria já mandava o parâmetro ao modificar a hora (wc_modifier); até aqui só o PATCH o honrava.
+      if (u.pathname === '/api/chauffeur/agenda' && req.method === 'GET') return json(res, 200, { ...(await agendaMod.ocupacao({ store: await armazem(), dir, de: u.searchParams.get('de'), dias: u.searchParams.get('dias') || 14, agora: agora(), env, interno: true, ignorar: String(u.searchParams.get('ignorar') || '').trim().toUpperCase() || null })), bloqueios: agendaMod.lerBloqueios(dir) });
       if (u.pathname === '/api/chauffeur/bloqueios' && req.method === 'GET') return json(res, 200, { bloqueios: agendaMod.lerBloqueios(dir) });
       if (u.pathname === '/api/chauffeur/bloqueios' && req.method === 'POST') {
         const corpo = await lerCorpo(req, 2_000);
