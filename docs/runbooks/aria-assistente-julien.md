@@ -1,6 +1,6 @@
 # Aria v29 — a assistente pessoal do Julien (Wanted Chauffeur), fase 1
 
-Escrito em 09/12/2026. O Julien fala com a Aria no WhatsApp da TWK, por áudio ou texto, em francês, e ela registra,
+Escrito em 09/12/2026; estado verificado ao vivo em 17/12/2026 (seção « Estado verificado »). O Julien fala com a Aria no WhatsApp da TWK, por áudio ou texto, em francês, e ela registra,
 consulta, altera e fecha corridas, bloqueia a agenda dele, calcula preços e trajetos. É uma **segunda personalidade** da
 Aria: o modo é decidido pelo NÚMERO do remetente antes do modelo, com prompt, ferramentas e porta próprios. O suporte e o
 concierge não mudam (prompt, 28 ferramentas e revisão intactos; o `promptHash` do `/health` da Aria continua igual).
@@ -225,7 +225,7 @@ Item 1 da lista « o que resta » (16/12): o que mais poupa cabeça ao volante e
 ### Fora desta versão
 Os itens 2 a 5 da lista (pedido novo com botões, aviso ao cliente na troca de hora, estado do voo, posição ao vivo) e a ativação do briefing/alerta/resumo (templates da Meta).
 
-## Templates da Meta submetidos (16/12/2026)
+## Templates da Meta aprovados (submetidos 16/12, aprovados até 17/12/2026)
 
 Seis templates UTILITY, fr e pt_BR, enviados pela Graph API com a credencial de `~/.twk/meta.env` (WABA da The World Keys). Corpos iguais aos do `briefing.ts`.
 
@@ -235,7 +235,58 @@ Seis templates UTILITY, fr e pt_BR, enviados pela Graph API com a credencial de 
 | `wanted_client_non_confirme` | 1157581916916667 | 1402685798439201 |
 | `wanted_resume_semaine` | 3034533690245947 | 1477706867804332 |
 
-Estado em 16/12 às 23h (Paris): os seis PENDING. Quando aprovados: `WANTED_BRIEFING=on`, `WANTED_TPL_BRIEFING=wanted_briefing_veille`, `WANTED_TPL_NAO_CONFIRMADO=wanted_client_non_confirme`, `WANTED_TPL_RESUMO=wanted_resume_semaine`, `WANTED_TPL_LOCALE` vazio (o agendador escolhe fr para o Julien e pt_BR para o Márlon). Conferir pelo `/health` → `briefing.falta: []`.
+Estado em 16/12 às 23h (Paris): os seis PENDING. **Em 17/12 (Graph API, `message_templates`): os seis APPROVED**, `rejected_reason: NONE`.
+Variáveis já na Aria (verificado no `/health` em 17/12 → `etapas.wanted.briefing`): `ligado: true`, `falta: []`, `hora: 8:00 PM`,
+`locale` vazio (fr para o Julien, pt_BR para o Márlon); `ultimos` registra o briefing de 17/12 para os dois. Os nomes usados são
+`WANTED_TPL_BRIEFING=wanted_briefing_veille`, `WANTED_TPL_NAO_CONFIRMADO=wanted_client_non_confirme`, `WANTED_TPL_RESUMO=wanted_resume_semaine`.
+
+## Estado verificado em 17/12/2026 e o que ainda falta
+
+Conferido ao vivo: `/health` da Aria, da Central Wanted (`https://theworldkeys-wanted-central.xis4ee.easypanel.host`) e da Central TWK
+(MAESTRO 4.20), mais a Graph API da Meta. Tudo que a pesquisa « Assistentes pessoais de elite » propôs (itens 1–18) está em código e no ar.
+
+| Peça | Estado | Fonte |
+|---|---|---|
+| Aria em produção | `BUILD 2026-12-16-v34-heure-de-depart` (o último commit) | `/health` da Aria |
+| Briefing, alerta e resumo semanal | **ligados**, templates aprovados, nada faltando | `/health` → `etapas.wanted.briefing` |
+| Central Wanted | `1.3.0-central-wanted-20261216`, volume montado, calendário on, 2 logins | `/health` da Central Wanted |
+| Uso real | **zero**: `taxa_correcao_30d.leituras = 0`, `habitos_memorizados = 0`, 0 reservas desde outubro na Central Wanted | `/health` da Aria; `GET /api/chauffeur/resumo` |
+
+O briefing foi ligado antes de haver amostra da taxa de correção (a pesquisa pedia « estável e baixa por algumas semanas »); como não há corrida,
+ele cala em dia sem corrida e o ruído é zero. Rever quando as primeiras 10 corridas entrarem.
+
+### Pendências de operação (fundador, Easypanel)
+
+1. **Ponte do MAESTRO desligada.** A Central TWK 4.20 está sem `WANTED_URL`: `/health → wanted_ponte.wanted_url = off`; links antigos não
+   redirecionam e **114 arquivos** do estado antigo esperam `migrar-da-central.js`. Conteúdo conferido em 17/12: só **4 reservas de teste**
+   (WTD-R-RMDS, QFT9, VFTP, 7VEY, de 9–11/12, todas passadas) e 13 eventos; nenhuma corrida real. Passos 2 e 3 do runbook
+   `wanted-central-separacao.md`.
+2. **Relato ao MAESTRO com 401.** `rotinas.relato_maestro.ultimo` do Olheiro e do Estúdio = `status 401, nao autorizado`. O
+   `CENTRAL_TWK_INGEST_TOKEN` da Central Wanted não bate com o que a Central TWK espera em `POST /api/relatos`. Enquanto isso, a Regência
+   não enxerga o Wanted.
+3. **Confirmação ao cliente sem template.** `/health` da Central Wanted → `wanted_chauffeur.cliente = "on, mas sem WC_TEMPLATE_CONFIRMED e
+   WC_TEMPLATE_REMINDER"`. Quando o Julien registrar uma corrida com o WhatsApp do cliente, a confirmação e o lembrete automáticos não saem.
+   Preencher com os templates da fase 2 de 19/11 (`twk_reservation_accepted`, `twk_reminder_2h`, ou os próprios do Wanted se aprovados).
+4. **Não verificado de fora:** o `CENTER_URL` da Aria em produção. As rotas `/api/chauffeur/*` do MAESTRO respondem **410** a máquinas
+   (conferido com a chave em 17/12); se a Aria ainda apontar para lá, toda ferramenta `wc_*` falha com « la Central ne répond pas ». Teste
+   de um minuto: o Julien manda « mon agenda » e recebe a agenda (ou o aviso de erro).
+
+### Lacunas de código (pequenas, nenhuma bloqueia)
+
+- Central Wanted: `GET /api/chauffeur/agenda` ainda não lê `ignorar=<código>` (`ocupacao` em `chauffeur.js`); a Aria retira ela mesma o bloco da
+  própria corrida ao modificar hora.
+- Central Wanted: a tela Início não mostra `margem_cent`, `recebido_cent` e `despesas_cent` que `GET /api/chauffeur/resumo` já devolve
+  (camada 2 do painel, « dinheiro », combinada para quando houver > 10 corridas/mês).
+- Aria: reação ✅ como recibo leve e indicador de digitação só quando a resposta demora (item 14 da pesquisa) — o turno do modo Wanted não
+  recebe o id da mensagem recebida.
+- Bancada de transcrição (item 9): preparada, espera 50 notas de voz reais do Julien; sem o teste, `media.ts` continua `whisper-1`.
+
+### Decisões do fundador ainda em aberto (plano de 09/12, seção 7)
+
+Telefone do cliente ao Julien 24 h antes (decisão 1); template `wc_ride_changed` de aviso ao cliente quando a hora muda (decisão 3);
+resposta em áudio (decisão 5, rever após 30 corridas); ordem da fase 3 (decisão 6). Os itens 2 a 5 da lista de 16/12 (pedido novo com
+botões Accepter / Devis / Refuser, aviso ao cliente na troca de hora, estado do voo nos transfers, posição ao vivo → ETA) esperam essas frases
+ou API externa paga; nada começa sem elas.
 
 ## Travas que valem em todo áudio
 
