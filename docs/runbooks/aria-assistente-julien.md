@@ -288,6 +288,14 @@ Nenhuma destas depende de código; todas são variáveis ou um comando no consol
 | 5 | `theworldkeys-wanted-central` → Console | comando (uma vez) | `node migrar-da-central.js --de https://theworldkeys-maestro.xis4ee.easypanel.host --chave $WANTED_TOKEN` (ensaio) e depois com `--apply` | imprime a contagem de reservas antes/depois; só 4 de teste virão |
 | 6 | `theworldkeys-aria-whatsapp-agent` | deploy do zip `aria_agent_whatsapp-2026-12-17-v35.zip` | — | `/health → build = 2026-12-17-v35-recibo-leve` |
 | 7 | `theworldkeys-wanted-central` | redeploy (commit da 1.3.1 na `main`) | — | `/health → build = 1.3.1-central-wanted-20261217` |
+| 8 | `theworldkeys-maestro` | **Deploy** (commit 4.20.1 na `main`) | — | `/health → build = 4.20.1-relato-push-20261218`; depois « Ler agora » no Studio da Central Wanted → `relato_maestro.ultimo.olheiro-instagram.ok = true` |
+
+**Estado em 18/12, 13h (Paris):** passos 1, 3, 4, 6 e 7 **feitos** (ponte `on`, `cliente: on`, Aria v35 no ar, Central Wanted 1.3.1 no ar).
+O passo 2 estava certo desde o início e **o 401 não era o token**: a rota `POST /api/relatos` do MAESTRO ficava atrás da porta
+`x-center-key` dos `/api/*`, que responde 401 antes de olhar o Bearer — desde 11/12 nenhum relato do Wanted podia entrar, com
+qualquer token (conferido em 18/12: o mesmo `INGEST_TOKEN` passa em `/api/ingest` e era barrado em `/api/relatos`). Corrigido no
+MAESTRO 4.20.1 (`handleRelatoPush` antes da porta, teste `regencia/test/relato-push.test.js` sobe o servidor de verdade). Falta só o
+passo 8. O passo 5 (migração) continua opcional.
 
 O passo 5 é opcional: o estado antigo só tem reservas de teste já passadas e leituras do Olheiro de 7–11/12. Rodar dentro do container
 (o script grava em `STATE_DIR`, que lá aponta para o volume); do computador ele gravaria num `state/` local.
@@ -296,9 +304,9 @@ O passo 5 é opcional: o estado antigo só tem reservas de teste já passadas e 
    redirecionam e **114 arquivos** do estado antigo esperam `migrar-da-central.js`. Conteúdo conferido em 17/12: só **4 reservas de teste**
    (WTD-R-RMDS, QFT9, VFTP, 7VEY, de 9–11/12, todas passadas) e 13 eventos; nenhuma corrida real. Passos 2 e 3 do runbook
    `wanted-central-separacao.md`.
-2. **Relato ao MAESTRO com 401.** `rotinas.relato_maestro.ultimo` do Olheiro e do Estúdio = `status 401, nao autorizado`. O
-   `CENTRAL_TWK_INGEST_TOKEN` da Central Wanted não bate com o que a Central TWK espera em `POST /api/relatos`. Enquanto isso, a Regência
-   não enxerga o Wanted.
+2. **Relato ao MAESTRO com 401.** `rotinas.relato_maestro.ultimo` do Olheiro e do Estúdio = `status 401, nao autorizado`. Diagnóstico de 17/12
+   (« token errado ») estava **errado**: a causa era a porta `x-center-key` do MAESTRO na frente da rota (ver « Estado em 18/12 »).
+   Corrigido no 4.20.1; enquanto o Deploy não sobe, a Regência não enxerga o Wanted.
 3. **Confirmação ao cliente sem template.** `/health` da Central Wanted → `wanted_chauffeur.cliente = "on, mas sem WC_TEMPLATE_CONFIRMED e
    WC_TEMPLATE_REMINDER"`. Quando o Julien registrar uma corrida com o WhatsApp do cliente, a confirmação e o lembrete automáticos não saem.
    Preencher com os templates da fase 2 de 19/11 (`twk_reservation_accepted`, `twk_reminder_2h`, ou os próprios do Wanted se aprovados).

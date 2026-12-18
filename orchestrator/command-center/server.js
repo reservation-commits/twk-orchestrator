@@ -28,7 +28,7 @@ const emailsMod = require('./emails.js'); // 1/12: rastreio de CLIQUES dos e-mai
 
 // Carimbo de build: aparece em /health e no rodapé do painel.
 // Serve para responder, em 1 segundo, "a versão que subi é a que está no ar?".
-const BUILD = '4.20.0-wanted-separado-20261211';
+const BUILD = '4.20.1-relato-push-20261218';
 
 const PORT = Number(process.env.PORT || 8787);
 const STATE_DIR = path.resolve(process.env.STATE_DIR || path.join(__dirname, 'state'));
@@ -234,6 +234,27 @@ function apiAuthorized(req, res) {
   return false;
 }
 
+// ---------- relato empurrado por um serviço (Regência, ADR-012) ----------
+// Um agente hospedado fora daqui (Central Wanted) empurra o próprio relato — mesmo token do ingest (Bearer INGEST_TOKEN).
+function handleRelatoPush(req, res) {
+  if (!INGEST_TOKEN) return json(res, 503, { error: 'INGEST_TOKEN ausente' });
+  const auth = String(req.headers.authorization || '');
+  if (!auth.startsWith('Bearer ') || !timingSafeEq(auth.slice(7), INGEST_TOKEN)) return json(res, 401, { error: 'nao autorizado' });
+  let body = '';
+  req.on('data', (c) => { body += c; if (body.length > 400_000) req.destroy(); });
+  req.on('end', () => {
+    try {
+      const r = JSON.parse(body);
+      if (!r || typeof r.agente !== 'string' || !/^[a-z-]+$/.test(r.agente) || !Array.isArray(r.achados) || !r.cobertura) return json(res, 400, { error: 'relato fora do contrato (relato.schema.json)' });
+      const date = new Date().toISOString().slice(0, 10);
+      const dir = path.join(STATE_DIR, 'relatos', date); fs.mkdirSync(dir, { recursive: true });
+      const f = path.join(dir, `${r.agente}-push-${new Date().toISOString().slice(11, 16).replace(':', '')}.json`);
+      fs.writeFileSync(f, JSON.stringify({ ...r, ts: r.ts || new Date().toISOString(), origem: 'push' }, null, 1), 'utf8');
+      return json(res, 200, { ok: true, arquivo: path.basename(f) });
+    } catch { return json(res, 400, { error: 'json invalido' }); }
+  });
+}
+
 // ---------- ingest ----------
 function handleIngest(req, res) {
   if (!INGEST_TOKEN) return json(res, 503, { error: 'INGEST_TOKEN ausente' });
@@ -362,6 +383,10 @@ const server = http.createServer(async (req, res) => {
     });
   }
   if (u.pathname === '/api/ingest' && req.method === 'POST') return handleIngest(req, res);
+  // 4.20.1 (18/12): o relato empurrado por um serviço (Central Wanted: Olheiro, Estúdio) autentica por Bearer INGEST_TOKEN,
+  // como o ingest — por isso vem ANTES da porta `x-center-key` dos /api/*. Desde 11/12 a rota ficava atrás dela e devolvia
+  // 401 a todo push, fosse qual fosse o token: o MAESTRO nunca recebeu um relato do Wanted.
+  if (u.pathname === '/api/relatos' && req.method === 'POST') return handleRelatoPush(req, res);
   // Wanted Chauffeur (sem chave): reserva e agenda vindas da página /ride e links assinados antigos → repasse/redirecionamento à Central Wanted.
   if (ponte.tratarPublico(req, res, u)) return;
   // Clique num link de e-mail marcado (/r/<id>/<chave>): grava e redireciona, sem chave.
@@ -446,26 +471,6 @@ const server = http.createServer(async (req, res) => {
       let relatos = [];
       try { relatos = fs.readdirSync(dir).filter((f) => f.endsWith('.json')).map((f) => { try { return JSON.parse(fs.readFileSync(path.join(dir, f), 'utf8')); } catch { return null; } }).filter(Boolean); } catch {}
       return json(res, 200, { date, relatos });
-    }
-    if (u.pathname === '/api/relatos' && req.method === 'POST') {
-      // Um agente (serviço) empurra o próprio relato — mesmo token do ingest (Bearer INGEST_TOKEN).
-      if (!INGEST_TOKEN) return json(res, 503, { error: 'INGEST_TOKEN ausente' });
-      const auth = String(req.headers.authorization || '');
-      if (!auth.startsWith('Bearer ') || !timingSafeEq(auth.slice(7), INGEST_TOKEN)) return json(res, 401, { error: 'nao autorizado' });
-      let body = '';
-      req.on('data', (c) => { body += c; if (body.length > 400_000) req.destroy(); });
-      req.on('end', () => {
-        try {
-          const r = JSON.parse(body);
-          if (!r || typeof r.agente !== 'string' || !/^[a-z-]+$/.test(r.agente) || !Array.isArray(r.achados) || !r.cobertura) return json(res, 400, { error: 'relato fora do contrato (relato.schema.json)' });
-          const date = new Date().toISOString().slice(0, 10);
-          const dir = path.join(STATE_DIR, 'relatos', date); fs.mkdirSync(dir, { recursive: true });
-          const f = path.join(dir, `${r.agente}-push-${new Date().toISOString().slice(11, 16).replace(':', '')}.json`);
-          fs.writeFileSync(f, JSON.stringify({ ...r, ts: r.ts || new Date().toISOString(), origem: 'push' }, null, 1), 'utf8');
-          return json(res, 200, { ok: true, arquivo: path.basename(f) });
-        } catch { return json(res, 400, { error: 'json invalido' }); }
-      });
-      return;
     }
     if (u.pathname === '/api/despachos') {
       const ddir = path.join(STATE_DIR, 'despachos');
