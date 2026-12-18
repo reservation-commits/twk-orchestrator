@@ -294,8 +294,12 @@ Nenhuma destas depende de código; todas são variáveis ou um comando no consol
 O passo 2 estava certo desde o início e **o 401 não era o token**: a rota `POST /api/relatos` do MAESTRO ficava atrás da porta
 `x-center-key` dos `/api/*`, que responde 401 antes de olhar o Bearer — desde 11/12 nenhum relato do Wanted podia entrar, com
 qualquer token (conferido em 18/12: o mesmo `INGEST_TOKEN` passa em `/api/ingest` e era barrado em `/api/relatos`). Corrigido no
-MAESTRO 4.20.1 (`handleRelatoPush` antes da porta, teste `regencia/test/relato-push.test.js` sobe o servidor de verdade). Falta só o
-passo 8. O passo 5 (migração) continua opcional.
+MAESTRO 4.20.1 (`handleRelatoPush` antes da porta, teste `regencia/test/relato-push.test.js` sobe o servidor de verdade).
+
+**Fechado em 18/12 às 13:45 (Paris 14:45):** MAESTRO 4.20.1 no ar; Olheiro forçado pela rota `/api/rotinas/run?so=olheiro-instagram`
+→ `relato_maestro: ok true, 200, olheiro-instagram-push-1345.json`; `GET /api/relatos` do MAESTRO lista `olheiro-instagram (push)`.
+**Primeiro relato do Wanted a chegar à Regência desde a separação de 11/12.** O do Estúdio chega na rotina das 9h de 19/12.
+Passos 1–4 e 6–8 feitos; o passo 5 (migração do estado antigo) continua opcional. A mensagem ao Julien pode sair.
 
 O passo 5 é opcional: o estado antigo só tem reservas de teste já passadas e leituras do Olheiro de 7–11/12. Rodar dentro do container
 (o script grava em `STATE_DIR`, que lá aponta para o volume); do computador ele gravaria num `state/` local.
